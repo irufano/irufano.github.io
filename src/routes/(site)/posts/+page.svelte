@@ -7,7 +7,7 @@
 
   const PAGE_SIZE = 8;
   const title = "Posts - irufano";
-  const description = "Developer notes, tutorials, and docs.";
+  const description = "Developer notes and docs.";
 
   let { data }: { data: PageData } = $props();
 
@@ -125,18 +125,18 @@
   class="w-full flex-1 overflow-y-auto px-4 py-10 sm:px-6 scrollbar-gutter-stable"
 >
   <div class="mx-auto w-full max-w-6xl">
-    <div class="mb-8">
-      <h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">
-        Posts
-      </h1>
-      <p class="mt-2 text-sm text-fg-muted">
-        Developer notes and documentations.
-      </p>
-    </div>
-
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
       <aside>
         <div class="flex flex-col gap-4 lg:sticky lg:top-0">
+          <div class="mb-4">
+            <h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">
+              Posts
+            </h1>
+            <p class="mt-2 text-sm text-fg-muted">
+              {description}
+            </p>
+          </div>
+
           <button
             type="button"
             onclick={() => (categoriesOpen = !categoriesOpen)}
@@ -285,7 +285,7 @@
         {/if}
 
         {#if filteredPosts.length}
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 pl-px pt-px *:-ml-px *:-mt-px *:hover:z-20">
             {#each paginatedPosts as post (post.slug + post.categorySlug)}
               <PostCard {post} />
             {/each}

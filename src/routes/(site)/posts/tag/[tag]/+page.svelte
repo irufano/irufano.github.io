@@ -111,7 +111,7 @@
 		</div>
 
 		{#if filteredPosts.length}
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 sm:grid-cols-2 pl-px pt-px *:-ml-px *:-mt-px *:hover:z-20">
 				{#each paginatedPosts as post (post.slug + post.categorySlug)}
 					<PostCard {post} />
 				{/each}
