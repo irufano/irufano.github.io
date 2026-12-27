@@ -308,22 +308,30 @@
 
 .mermaid-block {
 	margin: 1.5em 0;
+}
+.mermaid-block:not([data-rendered]) {
 	padding: 1rem;
-	overflow-x: auto;
-	border-radius: 0.6rem;
 	border: 1px solid var(--color-border);
 	background-color: var(--color-bg-alt);
-	display: flex;
-	justify-content: center;
 }
-.mermaid-block svg {
-	max-width: 100%;
-}
-.mermaid-block[data-mermaid]:not([data-rendered]) {
+.mermaid-block[data-mermaid]:not([data-rendered]),
+.mermaid-block > pre,
+.mermaid-block > p {
 	font-family: var(--font-mono);
 	font-size: 0.8rem;
 	color: var(--color-fg-muted);
 	white-space: pre-wrap;
+}
+.diagram-canvas svg {
+	display: block;
+	margin-inline: auto;
+	max-width: 100%;
+	height: auto;
+}
+/* Mermaid's "neo" look adds drop shadows through CSS, inline styles and `filter`
+   attributes; diagrams stay flat. `!important` also outranks the diagram's own <style>. */
+.diagram-canvas svg * {
+	filter: none !important;
 }
 
 /* ---------- katex ---------- */
