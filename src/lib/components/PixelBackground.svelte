@@ -1,5 +1,11 @@
 <script lang="ts">
+	// `avoid` returns viewport rects (e.g. border lines, opaque boxes) that pixels must not touch
+	let { avoid }: { avoid?: () => { x: number; y: number; w: number; h: number }[] } = $props();
+
 	let canvas: HTMLCanvasElement;
+	type Fits = (x: number, y: number, size: number) => boolean;
+	const MAX_TRIES = 30;
+	const AVOID_MARGIN = 2;
 
 	interface Pixel {
 		x: number;
@@ -20,21 +26,29 @@
 		return min + Math.random() * (max - min);
 	}
 
-	function spawnSingle(width: number, height: number): Pixel {
+	function spawnSingle(width: number, height: number, fits: Fits): Pixel {
+		const size = randomBetween(8, 18);
+		let x = 0;
+		let y = 0;
+		let found = false;
+		for (let i = 0; i < MAX_TRIES && !found; i++) {
+			x = randomBetween(0, width);
+			y = randomBetween(0, height);
+			found = fits(x, y, size);
+		}
 		return {
-			x: randomBetween(0, width),
-			y: randomBetween(0, height),
-			size: randomBetween(8, 18),
+			x,
+			y,
+			// no free spot found: spawn invisible rather than cross a border
+			size: found ? size : 0,
 			opacity: 0,
 			state: 'waiting',
 			timer: randomBetween(200, 5000)
 		};
 	}
 
-	function buildGroup(width: number, height: number): Pixel[] {
+	function buildGroup(width: number, height: number, fits: Fits): Pixel[] {
 		const span = GROUP_GRID * GROUP_CELL;
-		const originX = randomBetween(0, Math.max(0, width - span));
-		const originY = randomBetween(0, Math.max(0, height - span));
 		const cellCount = Math.round(randomBetween(GROUP_MIN_CELLS, GROUP_MAX_CELLS));
 
 		const cells = new Set<string>();
@@ -51,6 +65,19 @@
 		}
 
 		const order = Array.from(cells).sort(() => Math.random() - 0.5);
+
+		let originX = 0;
+		let originY = 0;
+		let found = false;
+		for (let i = 0; i < MAX_TRIES && !found; i++) {
+			originX = randomBetween(0, Math.max(0, width - span));
+			originY = randomBetween(0, Math.max(0, height - span));
+			found = order.every((key) => {
+				const [gx, gy] = key.split(',').map(Number);
+				return fits(originX + gx * GROUP_CELL, originY + gy * GROUP_CELL, GROUP_CELL - 2);
+			});
+		}
+		if (!found) return [];
 
 		return order.map((key, index) => {
 			const [gx, gy] = key.split(',').map(Number);
@@ -103,6 +130,20 @@
 		let group: Pixel[] = [];
 		let groupIdleTimer = randomBetween(500, 2000);
 
+		// true when a size x size square at (x, y) touches none of the avoided rects
+		const fits: Fits = (x, y, size) => {
+			const rects = avoid?.();
+			if (!rects?.length) return true;
+			const origin = canvas.parentElement!.getBoundingClientRect();
+			return rects.every(
+				(r) =>
+					x + size < r.x - origin.left - AVOID_MARGIN ||
+					x > r.x - origin.left + r.w + AVOID_MARGIN ||
+					y + size < r.y - origin.top - AVOID_MARGIN ||
+					y > r.y - origin.top + r.h + AVOID_MARGIN
+			);
+		};
+
 		function resize() {
 			const rect = canvas.parentElement!.getBoundingClientRect();
 			const dpr = window.devicePixelRatio || 1;
@@ -113,7 +154,7 @@
 			canvas.style.width = `${width}px`;
 			canvas.style.height = `${height}px`;
 			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-			singles = Array.from({ length: SINGLE_COUNT }, () => spawnSingle(width, height));
+			singles = Array.from({ length: SINGLE_COUNT }, () => spawnSingle(width, height, fits));
 			group = [];
 			groupIdleTimer = randomBetween(500, 2000);
 		}
@@ -136,7 +177,7 @@
 			ctx!.fillStyle = accent;
 
 			for (const p of singles) {
-				advance(p, dt, true, () => spawnSingle(width, height));
+				advance(p, dt, true, () => spawnSingle(width, height, fits));
 				if (p.opacity <= 0) continue;
 				ctx!.globalAlpha = p.opacity * 0.5;
 				ctx!.fillRect(p.x, p.y, p.size, p.size);
@@ -145,7 +186,8 @@
 			if (group.length === 0) {
 				groupIdleTimer -= dt;
 				if (groupIdleTimer <= 0) {
-					group = buildGroup(width, height);
+					group = buildGroup(width, height, fits);
+					if (group.length === 0) groupIdleTimer = randomBetween(500, 1500);
 				}
 			} else {
 				let allDone = true;

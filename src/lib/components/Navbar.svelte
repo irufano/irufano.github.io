@@ -11,6 +11,9 @@
 		{ label: 'Tools', href: '/tools' }
 	];
 
+	// the home hero already links to posts and tools, so the nav menu is hidden there
+	let isHome = $derived(page.url.pathname === '/');
+
 	let mobileOpen = $state(false);
 
 	$effect(() => {
@@ -27,19 +30,22 @@
 		</a>
 
 		<div class="flex items-center gap-3">
-			<nav class="hidden items-center gap-1 font-mono text-sm sm:flex">
-				{#each links as link (link.href)}
-					<a
-						href={link.href}
-						class="rounded-md px-3 py-1.5 transition {page.url.pathname.startsWith(link.href)
-							? 'text-accent'
-							: 'text-fg-muted hover:text-fg'}"
-					>
-						{link.label}
-					</a>
-				{/each}
-			</nav>
+			{#if !isHome}
+				<nav class="hidden items-center gap-1 font-mono text-sm sm:flex">
+					{#each links as link (link.href)}
+						<a
+							href={link.href}
+							class="rounded-md px-3 py-1.5 transition {page.url.pathname.startsWith(link.href)
+								? 'text-accent'
+								: 'text-fg-muted hover:text-fg'}"
+						>
+							{link.label}
+						</a>
+					{/each}
+				</nav>
+			{/if}
 			<ThemeMenu />
+			{#if !isHome}
 			<button
 				aria-label="Toggle menu"
 				aria-expanded={mobileOpen}
@@ -52,10 +58,11 @@
 					<Menu class="h-4 w-4" />
 				{/if}
 			</button>
+			{/if}
 		</div>
 	</div>
 
-	{#if mobileOpen}
+	{#if mobileOpen && !isHome}
 		<nav class="mx-auto mt-3 flex w-full max-w-6xl flex-col gap-1 font-mono text-sm sm:hidden">
 			{#each links as link (link.href)}
 				<a

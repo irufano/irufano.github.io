@@ -198,7 +198,7 @@ body {
 :root[data-theme="terminal-light"] {
   color-scheme: light;
   --color-bg: #fafafa;
-  --color-bg-alt: #f0f0f0;
+  --color-bg-alt: #f6f6f6;
   --color-fg: #171717;
   --color-fg-muted: #737373;
   --color-border: #e5e5e5;
