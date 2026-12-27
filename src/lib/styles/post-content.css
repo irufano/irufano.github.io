@@ -377,33 +377,36 @@
 
 .toc-link {
 	display: block;
-	padding: 0.3rem 0 0.3rem 0.75rem;
-	border-left: 2px solid var(--color-border);
+	padding: 0.4rem 0;
+	color: color-mix(in srgb, var(--color-fg) 75%, var(--color-fg-muted));
+	font-size: 0.75rem;
+	line-height: 1.4;
+	transition: color 0.15s;
+}
+.toc-link.depth-3,
+.toc-link.depth-4,
+.toc-link.depth-5,
+.toc-link.depth-6 {
 	color: var(--color-fg-muted);
-	font-size: 0.7rem;
-	line-height: 1.3;
-	transition:
-		color 0.15s,
-		border-color 0.15s;
-}
-.toc-link:hover {
-	color: var(--color-fg);
-}
-.toc-link.active {
-	color: var(--color-accent);
-	border-left-color: var(--color-accent);
 }
 .toc-link.depth-3 {
-	padding-left: 1.5rem;
+	padding-left: 1rem;
 }
 .toc-link.depth-4 {
-	padding-left: 2.25rem;
+	padding-left: 2rem;
 }
 .toc-link.depth-5 {
 	padding-left: 3rem;
 }
 .toc-link.depth-6 {
-	padding-left: 3.75rem;
+	padding-left: 4rem;
+}
+/* after the depth colors so hover and active win at every level */
+.toc-link:hover {
+	color: var(--color-fg);
+}
+.toc-link.active {
+	color: var(--color-accent);
 }
 
 /* ---------- in-post search ---------- */

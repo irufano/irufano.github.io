@@ -1,12 +1,11 @@
 <script lang="ts">
 	import type { TocItem } from '$lib/markdown';
-	import { TOC_ACTIVE_OFFSET, scrollToHeading } from '$lib/utils/scroll';
+	import { TOC_ACTIVE_OFFSET } from '$lib/utils/scroll';
 
 	let { items }: { items: TocItem[] } = $props();
 	let activeId = $state<string | null>(null);
 	let listEl: HTMLElement | undefined = $state();
 	let isScrolling = $state(false);
-	let hasSyncedInitialHash = false;
 
 	$effect(() => {
 		if (!listEl) return;
@@ -32,20 +31,20 @@
 			.filter((h): h is { id: string; el: HTMLElement } => !!h.el);
 		if (!headingEls.length) return;
 
-		// An IntersectionObserver only fires when isIntersecting *changes*, so a
-		// heading whose enter and exit both happen between two observer ticks
-		// (e.g. adjacent headings scrolled past quickly) never reports at all and
-		// gets skipped. Instead, recompute directly from live positions: the
-		// active item is the last heading (in document order) that has already
-		// scrolled up to/past the offset line.
+		const container = headingEls[0].el.closest<HTMLElement>('.overflow-y-auto');
+		if (!container) return;
+
+		// Active = the last heading (in document order) above the offset line,
+		// none before the first one gets there. At the very bottom the last
+		// heading wins, since a short closing section never reaches the line.
 		const updateActive = () => {
-			let current = headingEls[0].id;
+			if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
+				activeId = headingEls[headingEls.length - 1].id;
+				return;
+			}
+			let current: string | null = null;
 			for (const { id, el } of headingEls) {
-				if (el.getBoundingClientRect().top <= TOC_ACTIVE_OFFSET + 1) {
-					current = id;
-				} else {
-					break;
-				}
+				if (el.getBoundingClientRect().top <= TOC_ACTIVE_OFFSET) current = id;
 			}
 			activeId = current;
 		};
@@ -60,69 +59,30 @@
 			});
 		};
 
-		const container = headingEls[0].el.closest<HTMLElement>('.overflow-y-auto');
-		const scrollTarget: HTMLElement | Window = container ?? window;
-
 		updateActive();
-		scrollTarget.addEventListener('scroll', onScroll, { passive: true });
+		container.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll);
 		return () => {
-			scrollTarget.removeEventListener('scroll', onScroll);
+			container.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', onScroll);
 		};
 	});
-
-	$effect(() => {
-		// Reflect the currently-read heading in the URL so a refresh lands back
-		// where the reader left off. Skip the very first activeId assignment -
-		// that fires on mount, before the page's own hash-based scroll-restore
-		// effect has necessarily run, and writing here would race it.
-		if (!activeId) return;
-		if (!hasSyncedInitialHash) {
-			hasSyncedInitialHash = true;
-			return;
-		}
-		if (window.location.hash.slice(1) !== activeId) {
-			history.replaceState(null, '', `#${activeId}`);
-		}
-	});
-
-	$effect(() => {
-		if (!listEl || !activeId) return;
-		const activeEl = listEl.querySelector<HTMLElement>(`a[href="#${CSS.escape(activeId)}"]`);
-		if (!activeEl) return;
-
-		// Scroll listEl's own scrollTop directly rather than scrollIntoView:
-		// listEl sits inside the same outer .overflow-y-auto section the article
-		// scrolls within, so scrollIntoView's ancestor-walking would also nudge
-		// that shared container and fight with scrollToHeading's animation there.
-		const listRect = listEl.getBoundingClientRect();
-		const elRect = activeEl.getBoundingClientRect();
-		if (elRect.top < listRect.top) {
-			listEl.scrollTop -= listRect.top - elRect.top;
-		} else if (elRect.bottom > listRect.bottom) {
-			listEl.scrollTop += elRect.bottom - listRect.bottom;
-		}
-	});
-
-	function handleClick(event: MouseEvent, id: string) {
-		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-			return;
-		}
-		const target = document.getElementById(id);
-		if (!target) return;
-
-		event.preventDefault();
-		history.pushState(null, '', `#${id}`);
-		scrollToHeading(target, 'smooth');
-		// activeId is left to the IntersectionObserver - it flips once the
-		// heading actually arrives at the scrollspy threshold, not on click
-	}
 </script>
 
 {#if items.length}
-	<nav aria-label="Table of contents" class="flex min-h-0 flex-col text-sm">
-		<p class="mb-2 shrink-0 font-mono text-xs font-semibold uppercase tracking-wide text-fg-muted">
+	<nav aria-label="Table of contents" class="flex min-h-0 flex-col border-l border-border pl-4 text-sm">
+		<p class="mb-2 flex shrink-0 items-center gap-2 text-xs font-semibold text-fg">
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				class="h-3.5 w-3.5"
+			>
+				<path d="M4 6h16M4 12h10M4 18h16" />
+			</svg>
 			On this page
 		</p>
 		<ul
@@ -133,7 +93,7 @@
 				<li>
 					<a
 						href={`#${item.id}`}
-						onclick={(event) => handleClick(event, item.id)}
+						aria-current={activeId === item.id ? 'true' : undefined}
 						class="toc-link {item.depth === 3 ? 'depth-3' : ''} {item.depth === 4
 							? 'depth-4'
 							: ''} {activeId === item.id

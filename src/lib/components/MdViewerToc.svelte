@@ -112,7 +112,18 @@
 
 {#if items.length}
 	<nav aria-label="Table of contents" class="flex min-h-0 flex-col text-sm">
-		<p class="mb-2 shrink-0 font-mono text-xs font-semibold uppercase tracking-wide text-fg-muted">
+		<p class="mb-2 flex shrink-0 items-center gap-2 text-xs font-semibold text-fg">
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				class="h-3.5 w-3.5"
+			>
+				<path d="M4 6h16M4 12h10M4 18h16" />
+			</svg>
 			On this md
 		</p>
 		<ul
