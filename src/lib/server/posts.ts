@@ -1,6 +1,7 @@
 import matter from 'gray-matter';
 import { slugify } from '$lib/utils/slug';
 import { renderMarkdown, type TocItem } from '$lib/markdown';
+import { absoluteUrl, SITE_URL } from '$lib/seo';
 
 export interface PostFrontmatter {
 	title: string;
@@ -41,6 +42,7 @@ interface PostEntry {
 	slug: string;
 	frontmatter: PostFrontmatter;
 	content: string;
+	raw: string;
 	readingTime: number;
 }
 
@@ -75,6 +77,7 @@ const entries: PostEntry[] = Object.entries(rawModules).map(([path, raw]) => {
 			image: data.image
 		},
 		content,
+		raw,
 		readingTime: estimateReadingMinutes(content)
 	};
 });
@@ -142,6 +145,16 @@ export function getPostsByTag(tagSlug: string): PostSummary[] {
 
 export function getPostRawContent(categorySlug: string, slug: string): string | undefined {
 	return entries.find((e) => e.categorySlug === categorySlug && e.slug === slug)?.content;
+}
+
+/** The post file as authored, made usable off-site: source `url` in the frontmatter, absolute links. */
+export function getPostMarkdown(categorySlug: string, slug: string): string | undefined {
+	const entry = entries.find((e) => e.categorySlug === categorySlug && e.slug === slug);
+	if (!entry) return undefined;
+	const url = absoluteUrl(`/posts/${categorySlug}/${slug}`);
+	return entry.raw
+		.replace(/^---\r?\n/, `---\nurl: ${url}\n`)
+		.replace(/(\]\(|src=")\/(?!\/)/g, `$1${SITE_URL}/`);
 }
 
 export async function getPostBySlug(

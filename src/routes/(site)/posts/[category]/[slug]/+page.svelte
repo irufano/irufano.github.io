@@ -13,6 +13,33 @@
 
   let { data }: { data: PageData } = $props();
 
+  const markdownPath = $derived(
+    `/posts/${data.post.categorySlug}/${data.post.slug}.md`,
+  );
+  // reset to "idle" whenever the reader moves to another post
+  let copyState = $derived.by<"idle" | "copied" | "failed">(() => {
+    void markdownPath;
+    return "idle";
+  });
+
+  async function copyMarkdown() {
+    const text = fetch(markdownPath).then(async (response) => {
+      if (!response.ok) throw new Error(response.statusText);
+      return new Blob([await response.text()], { type: "text/plain" });
+    });
+    try {
+      // the promise goes into ClipboardItem because Safari rejects a write
+      // that only starts after the click's fetch has finished
+      await navigator.clipboard.write([
+        new ClipboardItem({ "text/plain": text }),
+      ]);
+      copyState = "copied";
+    } catch {
+      copyState = "failed";
+    }
+    setTimeout(() => (copyState = "idle"), 2000);
+  }
+
   const pageTitle = $derived(`${data.post.title} - irufano`);
   const canonicalUrl = $derived(`${SITE_URL}/posts/${data.post.categorySlug}/${data.post.slug}`);
   const ogImage = $derived(data.post.image ?? DEFAULT_OG_IMAGE);
@@ -103,7 +130,9 @@
     const walker = document.createTreeWalker(articleEl, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const tag = node.parentElement?.tagName;
-        return tag === "SCRIPT" || tag === "STYLE"
+        return tag === "SCRIPT" ||
+          tag === "STYLE" ||
+          node.parentElement?.closest("[data-no-search]")
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },
@@ -247,6 +276,11 @@
 <svelte:head>
   <title>{pageTitle}</title>
   <meta name="description" content={data.post.description} />
+  <link
+    rel="alternate"
+    type="text/markdown"
+    href="{SITE_URL}{markdownPath}"
+  />
   <link rel="canonical" href={canonicalUrl} />
 
   <meta property="og:type" content="article" />
@@ -306,6 +340,28 @@
               {/each}
             </div>
           {/if}
+          <div data-no-search class="mt-4 flex flex-wrap gap-2 font-mono text-xs">
+            <button
+              type="button"
+              onclick={copyMarkdown}
+              class="cursor-pointer border border-border px-2.5 py-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+            >
+              <span aria-live="polite">
+                {copyState === "copied"
+                  ? "Copied"
+                  : copyState === "failed"
+                    ? "Copy failed"
+                    : "Copy as Markdown"}
+              </span>
+            </button>
+            <a
+              href={markdownPath}
+              data-sveltekit-reload
+              class="border border-border px-2.5 py-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+            >
+              View raw
+            </a>
+          </div>
         </header>
 
         <div class="prose max-w-none">
