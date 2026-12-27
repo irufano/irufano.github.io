@@ -1,0 +1,42 @@
+# irufano
+
+> Developer notes and docs. Each link below is the raw Markdown of one post.
+
+## CAT
+
+- [Ability Estimation - MCAT (MLE, MAP, EAP)](https://irufano.is-a.dev/posts/cat/ability-estimation-mcat.md): Dokumen ini merangkum tiga metode estimasi kemampuan multidimensional CAT (MLE, MAP, EAP)
+- [Item Selection Criteria - MCAT (A-Optimal, D-Optimal, KL-Information)](https://irufano.is-a.dev/posts/cat/item-selection-criteria-mcat.md): Dokumen ini merangkum tiga metode item selection multidimensional CAT (A-Optimal, D-Optimal, KL-Information)
+- [Multidimensional Computer Adaptive Testing (MCAT): Procedure and Process](https://irufano.is-a.dev/posts/cat/multidimension-cat-procedure.md): Multidimensional Computer Adaptive Testing (MCAT) extends the classical unidimensional CAT framework to simultaneously estimate multiple latent traits. This document details the theoretical foundations, algorithmic procedures, item selection strategies, ability estimation methods, and stopping rules that govern the MCAT process, with every formula checked against freely-downloadable primary or secondary literature (page/equation numbers cited where verified).
+- [The Actual Procedure and Process of Unidimension Computer Adaptive Testing (CAT)](https://irufano.is-a.dev/posts/cat/unidimension-cat-procedure.md): omputerized Adaptive Testing (CAT) is a form of computer-based testing that adapts in real-time to each test-taker's ability level
+- [Building a CAT Test with Guessing Parameter (3PL IRT) in Concerto Platform](https://irufano.is-a.dev/posts/cat/cat-concerto-platform-build.md): Concerto Platform is open-source online adaptive testing platform.
+- [Computer Adaptive Testing (CAT) Theory](https://irufano.is-a.dev/posts/cat/cat-theory.md): Computer Adaptive Testing is a method of administering tests where **the difficulty of each question adapts in real-time based on the test-taker's ability**.
+
+## Claude Code
+
+- [Claude Code Tips](https://irufano.is-a.dev/posts/claude-code/claude-code-tips.md): Pengenalan Claude Code: instalasi, cara pakai via terminal/IDE/desktop, mengamankan workspace, permission mode, hingga commands, skills, MCP, plugins, subagents, hooks, dan headless.
+
+## Generative AI
+
+- [Developer Code Testing](https://irufano.is-a.dev/posts/generative-ai/developer_code_testing.md): Code testing memastikan software bekerja sesuai requirement, perubahan code tidak merusak behavior yang sudah ada, dan risiko bug ditemukan sebelum sampai ke user.
+- [Developer Testing Standard](https://irufano.is-a.dev/posts/generative-ai/dev_testing_standard.md): Testing yang harus ada di developer.
+- [LLMfy - Technical Features Overview](https://irufano.is-a.dev/posts/generative-ai/llmfy-features.md): A comprehensive technical overview of LLMfy, a Python framework for building LLM-powered applications with multi-provider support, workflow orchestration, vector storage, and more.
+- [Traditional RAG vs Agentic RAG](https://irufano.is-a.dev/posts/generative-ai/traditional-rag-vs-agentic-rag.md): Machine learning is a subset of AI that involves developing algorithms that allow computers to learn from & make predictions or decisions based on data.
+- [Build a Basic Chatbot](https://irufano.is-a.dev/posts/generative-ai/build_basic_chatbot.md): LangGraph` is a library for building stateful, multi-actor applications with LLMs, used to create agent and multi-agent workflows. Compared to other LLM frameworks, it offers these core benefits: cycles, controllability, and persistence. 
+- [Generative AI Key Concepts](https://irufano.is-a.dev/posts/generative-ai/gen-ai-concepts.md): Machine learning is a subset of AI that involves developing algorithms that allow computers to learn from & make predictions or decisions based on data.
+
+## Git
+
+- [Git Cheatsheet](https://irufano.is-a.dev/posts/git/git-cheatsheets.md): Git cheatsheet commonly used daily
+
+## Insights Docs
+
+- [Insight Posts Documentation](https://irufano.is-a.dev/posts/insights-docs/post-docs.md): Documentation about insight post creation with markdown include meta data, section, paragraph etc.
+
+## Machine Learning
+
+- [Decision Tree Classifier Concepts](https://irufano.is-a.dev/posts/machine-learning/supervised-decision-tree.md): Decision Tree atau pohon keputusan merupakan algoritma yang menggunakan graph berbentuk seperti pohon yang digunakan sebagai pendukung pengambilan keputusan.
+- [Machine Learning Key Concepts](https://irufano.is-a.dev/posts/machine-learning/machine-learning-concepts.md): Machine learning is a subset of AI that involves developing algorithms that allow computers to learn from & make predictions or decisions based on data.
+
+## NLP
+
+- [Text Classification for Survey Data Using SetFit](https://irufano.is-a.dev/posts/nlp/setfit-tutorial.md): SetFit (Sentence Transformer Fine-Tuning) is a framework for few-shot text classification.

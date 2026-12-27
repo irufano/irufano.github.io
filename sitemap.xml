@@ -1,355 +1,355 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
-		<loc>https://irufano.github.io/</loc>
+		<loc>https://irufano.is-a.dev/</loc>
 		<changefreq>monthly</changefreq>
 		<priority>1.0</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts</loc>
+		<loc>https://irufano.is-a.dev/posts</loc>
 		<changefreq>daily</changefreq>
 		<priority>0.8</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools</loc>
+		<loc>https://irufano.is-a.dev/tools</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.8</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/claude-code/claude-code-tips</loc>
+		<loc>https://irufano.is-a.dev/posts/claude-code/claude-code-tips</loc>
 		<lastmod>2026-11-02</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/developer_code_testing</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/developer_code_testing</loc>
 		<lastmod>2026-09-06</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/dev_testing_standard</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/dev_testing_standard</loc>
 		<lastmod>2026-09-04</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/ability-estimation-mcat</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/ability-estimation-mcat</loc>
 		<lastmod>2026-07-14</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/item-selection-criteria-mcat</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/item-selection-criteria-mcat</loc>
 		<lastmod>2026-07-13</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/multidimension-cat-procedure</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/multidimension-cat-procedure</loc>
 		<lastmod>2026-05-20</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/unidimension-cat-procedure</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/unidimension-cat-procedure</loc>
 		<lastmod>2026-05-07</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/cat-concerto-platform-build</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/cat-concerto-platform-build</loc>
 		<lastmod>2026-05-06</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/cat/cat-theory</loc>
+		<loc>https://irufano.is-a.dev/posts/cat/cat-theory</loc>
 		<lastmod>2026-05-05</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/nlp/setfit-tutorial</loc>
+		<loc>https://irufano.is-a.dev/posts/nlp/setfit-tutorial</loc>
 		<lastmod>2026-04-10</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/machine-learning/supervised-decision-tree</loc>
+		<loc>https://irufano.is-a.dev/posts/machine-learning/supervised-decision-tree</loc>
 		<lastmod>2026-04-09</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/llmfy-features</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/llmfy-features</loc>
 		<lastmod>2026-03-18</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/traditional-rag-vs-agentic-rag</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/traditional-rag-vs-agentic-rag</loc>
 		<lastmod>2025-09-09</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/build_basic_chatbot</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/build_basic_chatbot</loc>
 		<lastmod>2025-01-13</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/git/git-cheatsheets</loc>
+		<loc>https://irufano.is-a.dev/posts/git/git-cheatsheets</loc>
 		<lastmod>2024-11-01</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/generative-ai/gen-ai-concepts</loc>
+		<loc>https://irufano.is-a.dev/posts/generative-ai/gen-ai-concepts</loc>
 		<lastmod>2024-09-24</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/machine-learning/machine-learning-concepts</loc>
+		<loc>https://irufano.is-a.dev/posts/machine-learning/machine-learning-concepts</loc>
 		<lastmod>2024-09-17</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/insights-docs/post-docs</loc>
+		<loc>https://irufano.is-a.dev/posts/insights-docs/post-docs</loc>
 		<lastmod>2024-09-15</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.7</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/adaptive-test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/adaptive-test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/agent</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/agent</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/ai</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/ai</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/aws-bedrock</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/aws-bedrock</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/cat</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/cat</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/cheatheets</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/cheatheets</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/claude-code</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/claude-code</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/coding-agent</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/coding-agent</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/decision-tree</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/decision-tree</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/e2e-test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/e2e-test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/framework</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/framework</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/generative-ai</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/generative-ai</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/git</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/git</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/integration-test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/integration-test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/langchain</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/langchain</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/langgraph</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/langgraph</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/llm</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/llm</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/machine-learning</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/machine-learning</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/markdown</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/markdown</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/mcat</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/mcat</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/mermaid</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/mermaid</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/nlp</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/nlp</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/openai</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/openai</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/python</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/python</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/rag</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/rag</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/security-test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/security-test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/setfit</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/setfit</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/posts/tag/unit-test</loc>
+		<loc>https://irufano.is-a.dev/posts/tag/unit-test</loc>
 		<changefreq>weekly</changefreq>
 		<priority>0.5</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/character-counter</loc>
+		<loc>https://irufano.is-a.dev/tools/character-counter</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/regex-tester</loc>
+		<loc>https://irufano.is-a.dev/tools/regex-tester</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/tree-md-generator</loc>
+		<loc>https://irufano.is-a.dev/tools/tree-md-generator</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/table-md-generator</loc>
+		<loc>https://irufano.is-a.dev/tools/table-md-generator</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/json-formatter</loc>
+		<loc>https://irufano.is-a.dev/tools/json-formatter</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/json-string-escape</loc>
+		<loc>https://irufano.is-a.dev/tools/json-string-escape</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/html-viewer</loc>
+		<loc>https://irufano.is-a.dev/tools/html-viewer</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/md-viewer</loc>
+		<loc>https://irufano.is-a.dev/tools/md-viewer</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/md-slide-viewer</loc>
+		<loc>https://irufano.is-a.dev/tools/md-slide-viewer</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/rich-text-editor</loc>
+		<loc>https://irufano.is-a.dev/tools/rich-text-editor</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/aes-encryption</loc>
+		<loc>https://irufano.is-a.dev/tools/aes-encryption</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/base64</loc>
+		<loc>https://irufano.is-a.dev/tools/base64</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/base64-image</loc>
+		<loc>https://irufano.is-a.dev/tools/base64-image</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/jwt-decoder</loc>
+		<loc>https://irufano.is-a.dev/tools/jwt-decoder</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/hash-generator</loc>
+		<loc>https://irufano.is-a.dev/tools/hash-generator</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/color-converter</loc>
+		<loc>https://irufano.is-a.dev/tools/color-converter</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://irufano.github.io/tools/random-picker</loc>
+		<loc>https://irufano.is-a.dev/tools/random-picker</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>

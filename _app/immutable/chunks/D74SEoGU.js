@@ -1,0 +1,1 @@
+var e=`https://irufano.is-a.dev`,t=`${e}/og-image.png`;export{e as n,t};
