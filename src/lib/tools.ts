@@ -38,6 +38,7 @@ export type Tool = {
 	description: string;
 	icon: ComponentType<SvelteComponent>;
 	category: ToolCategory;
+	tags: string[];
 };
 
 export const TOOLS: Tool[] = [
@@ -46,49 +47,56 @@ export const TOOLS: Tool[] = [
 		label: 'Character Counter',
 		description: 'Count characters, words, and lines in your text.',
 		icon: CaseSensitive,
-		category: 'Text'
+		category: 'Text',
+		tags: ['count', 'words', 'lines']
 	},
 	{
 		slug: 'regex-tester',
 		label: 'Regex Tester',
 		description: 'Test a regular expression against a string and see matches highlighted.',
 		icon: RegexIcon,
-		category: 'Text'
+		category: 'Text',
+		tags: ['regex', 'match']
 	},
 	{
 		slug: 'tree-md-generator',
 		label: 'Tree MD Generator',
 		description: 'Generate a markdown directory tree from a file list.',
 		icon: FolderTree,
-		category: 'Text'
+		category: 'Text',
+		tags: ['markdown', 'tree']
 	},
 	{
 		slug: 'table-md-generator',
 		label: 'Table MD Generator',
 		description: 'Turn CSV, TSV, or delimited data into a clean Markdown table.',
 		icon: Table,
-		category: 'Text'
+		category: 'Text',
+		tags: ['markdown', 'csv', 'tsv']
 	},
 	{
 		slug: 'json-formatter',
 		label: 'JSON Formatter',
 		description: 'Format, validate, and minify JSON with instant error feedback.',
 		icon: Braces,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['format', 'validate', 'minify']
 	},
 	{
 		slug: 'json-string-escape',
 		label: 'JSON String Escaper',
 		description: 'Unescape a JSON-encoded string into valid JSON, or escape JSON back into a quoted string.',
 		icon: FileJson,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['escape', 'unescape']
 	},
 	{
 		slug: 'html-viewer',
 		label: 'HTML Viewer',
 		description: 'Write or paste HTML and see a live preview, or build a page from scratch.',
 		icon: CodeXml,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['html', 'preview']
 	},
 	{
 		slug: 'md-viewer',
@@ -96,7 +104,8 @@ export const TOOLS: Tool[] = [
 		description:
 			'Write or paste Markdown and see it rendered live.',
 		icon: FileText,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['markdown', 'preview']
 	},
 	{
 		slug: 'md-slide-viewer',
@@ -104,63 +113,72 @@ export const TOOLS: Tool[] = [
 		description:
 			'Write Markdown slides, present them as a live slideshow.',
 		icon: Presentation,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['markdown', 'slides']
 	},
 	{
 		slug: 'rich-text-editor',
 		label: 'Rich Text Editor',
 		description: 'Format text visually with a WYSIWYG editor and copy the generated HTML.',
 		icon: PenLine,
-		category: 'Code & Data'
+		category: 'Code & Data',
+		tags: ['wysiwyg', 'html']
 	},
 	{
 		slug: 'aes-encryption',
 		label: 'AES Encryption',
 		description: 'Encrypt and decrypt text with AES.',
 		icon: Lock,
-		category: 'Encoding & Security'
+		category: 'Encoding & Security',
+		tags: ['encrypt', 'decrypt']
 	},
 	{
 		slug: 'base64',
 		label: 'Base64 Encoder',
 		description: 'Encode text to Base64 or decode Base64 back to text.',
 		icon: Binary,
-		category: 'Encoding & Security'
+		category: 'Encoding & Security',
+		tags: ['encode', 'decode']
 	},
 	{
 		slug: 'base64-image',
 		label: 'Base64 Image Encoder',
 		description: 'Convert an image to a Base64 data URI, or decode Base64 back into an image.',
 		icon: Image,
-		category: 'Encoding & Security'
+		category: 'Encoding & Security',
+		tags: ['image', 'data-uri']
 	},
 	{
 		slug: 'jwt-decoder',
 		label: 'JWT Decoder',
 		description: "Decode a JWT's header and payload and inspect its claims.",
 		icon: KeyRound,
-		category: 'Encoding & Security'
+		category: 'Encoding & Security',
+		tags: ['jwt', 'decode']
 	},
 	{
 		slug: 'hash-generator',
 		label: 'Hash Generator',
 		description: 'Generate MD5, SHA-1, SHA-256, SHA-384, and SHA-512 hashes from text.',
 		icon: Hash,
-		category: 'Encoding & Security'
+		category: 'Encoding & Security',
+		tags: ['md5', 'sha']
 	},
 	{
 		slug: 'color-converter',
 		label: 'Color Converter',
 		description: 'Convert colors between HEX, RGB, and HSL, with a live preview and contrast ratio.',
 		icon: Palette,
-		category: 'Design & Random'
+		category: 'Design & Random',
+		tags: ['hex', 'rgb', 'hsl']
 	},
 	{
 		slug: 'random-picker',
 		label: 'Random Picker',
 		description: 'Pick a random winner from a list, with a spinning reveal and pick history.',
 		icon: Dices,
-		category: 'Design & Random'
+		category: 'Design & Random',
+		tags: ['random', 'winner']
 	}
 ];
 
