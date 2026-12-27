@@ -55,18 +55,11 @@
 	}
 
 	const stats = $derived.by(() => {
-		if (!input.trim()) return { status: 'Empty', keys: 0, size: '0 B' };
-		if (!parsed.ok) return { status: 'Invalid', keys: 0, size: '0 B' };
+		if (!input.trim() || !parsed.ok) return { keys: 0, size: '0 B' };
 		const bytes = new TextEncoder().encode(output).length;
 		const size = bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-		return { status: 'Valid', keys: countNodes(parsed.value), size };
+		return { keys: countNodes(parsed.value), size };
 	});
-
-	const summaryStats = $derived([
-		{ label: 'Status', value: stats.status },
-		{ label: 'Keys', value: stats.keys },
-		{ label: 'Size', value: stats.size }
-	]);
 
 	async function copyOutput() {
 		if (!output) return;
@@ -109,29 +102,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">JSON Formatter</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Paste JSON to validate, beautify, or minify it. Errors show up as you type.
-	</p>
-
-	<div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-sm">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p
-					class={`font-mono text-lg font-bold sm:text-xl ${
-						stat.label === 'Status' && stat.value === 'Invalid' ? 'text-red-400' : 'text-accent'
-					}`}
-				>
-					{stat.value}
-				</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">JSON Formatter</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => (indent = '2')}
@@ -168,9 +143,9 @@
 		</div>
 	</div>
 
-	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-y-0">
 		<!-- Input -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
 				<label for="json-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					Input
@@ -205,9 +180,8 @@
 				id="json-input"
 				bind:value={input}
 				placeholder={'{ "hello": "world" }'}
-				rows="20"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 
 			{#if input.trim() && !parsed.ok}
@@ -224,11 +198,18 @@
 		</div>
 
 		<!-- Output -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
-				<label for="json-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-					Output
-				</label>
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<label for="json-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+						Output
+					</label>
+					<p class="font-mono text-xs text-fg-muted" role="status">
+						<span class="font-bold text-accent">{stats.keys}</span>
+						{stats.keys === 1 ? 'key' : 'keys'} &middot;
+						<span class="font-bold text-accent">{stats.size}</span>
+					</p>
+				</div>
 				<button
 					onclick={copyOutput}
 					disabled={!output}
@@ -249,9 +230,8 @@
 				value={output}
 				readonly
 				placeholder="Formatted JSON will appear here..."
-				rows="20"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 		</div>
 	</div>

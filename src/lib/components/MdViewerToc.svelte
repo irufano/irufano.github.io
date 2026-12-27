@@ -5,6 +5,9 @@
 		html: string;
 		depth: 2 | 3 | 4 | 5 | 6;
 	}
+
+	// shared by every instance so the split view and fullscreen stay in step
+	export const mdToc = $state({ open: false });
 </script>
 
 <script lang="ts">
@@ -112,7 +115,16 @@
 
 {#if items.length}
 	<nav aria-label="Table of contents" class="flex min-h-0 flex-col text-sm">
-		<p class="mb-2 flex shrink-0 items-center gap-2 text-xs font-semibold text-fg">
+		<button
+			type="button"
+			onclick={() => (mdToc.open = !mdToc.open)}
+			aria-expanded={mdToc.open}
+			aria-label="On this md"
+			title={mdToc.open ? 'Collapse' : 'On this md'}
+			class="flex h-4 shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold text-fg transition hover:text-accent {mdToc.open
+				? 'mb-2'
+				: 'justify-center'}"
+		>
 			<svg
 				aria-hidden="true"
 				viewBox="0 0 24 24"
@@ -124,10 +136,13 @@
 			>
 				<path d="M4 6h16M4 12h10M4 18h16" />
 			</svg>
-			On this md
-		</p>
+			{#if mdToc.open}
+				On this md
+			{/if}
+		</button>
 		<ul
 			bind:this={listEl}
+			hidden={!mdToc.open}
 			class="toc-list min-h-0 overflow-y-auto {isScrolling ? 'is-scrolling' : ''}"
 		>
 			{#each items as item (item.id)}

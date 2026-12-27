@@ -50,12 +50,6 @@
 		return { columns, dataRows, size };
 	});
 
-	const summaryStats = $derived([
-		{ label: 'Columns', value: stats.columns },
-		{ label: 'Rows', value: stats.dataRows },
-		{ label: 'Size', value: stats.size }
-	]);
-
 	async function copyOutput() {
 		if (!output) return;
 		await navigator.clipboard.writeText(output);
@@ -97,23 +91,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Table MD Generator</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Paste CSV, TSV, or other delimited data and get a clean Markdown table.
-	</p>
-
-	<div class="mt-8 grid max-w-sm grid-cols-3 gap-3">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Table MD Generator</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="flex items-center gap-2">
 			<label for="delimiter" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				Delimiter
@@ -189,9 +171,9 @@
 		</label>
 	</div>
 
-	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-y-0">
 		<!-- Input -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
 				<label for="table-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					Input
@@ -226,9 +208,8 @@
 				id="table-input"
 				bind:value={input}
 				placeholder={'Name,Role,Location\nIrufano,Developer,Indonesia'}
-				rows="16"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 
 			<p class="mt-2 text-xs text-fg-muted">
@@ -238,11 +219,20 @@
 		</div>
 
 		<!-- Output -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
-				<label for="table-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-					Output
-				</label>
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<label for="table-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+						Output
+					</label>
+					<p class="font-mono text-xs text-fg-muted" role="status">
+						<span class="font-bold text-accent">{stats.columns}</span>
+						{stats.columns === 1 ? 'column' : 'columns'} &middot;
+						<span class="font-bold text-accent">{stats.dataRows}</span>
+						{stats.dataRows === 1 ? 'row' : 'rows'} &middot;
+						<span class="font-bold text-accent">{stats.size}</span>
+					</p>
+				</div>
 				<button
 					onclick={copyOutput}
 					disabled={!output}
@@ -263,9 +253,8 @@
 				value={output}
 				readonly
 				placeholder="Markdown table will appear here..."
-				rows="16"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 		</div>
 	</div>

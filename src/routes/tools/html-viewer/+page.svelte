@@ -46,18 +46,11 @@
 	});
 
 	const stats = $derived.by(() => {
-		const characters = code.length;
 		const lines = code ? code.split(/\r\n|\r|\n/).length : 0;
 		const bytes = new TextEncoder().encode(code).length;
 		const size = bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-		return { characters, lines, size };
+		return { lines, size };
 	});
-
-	const summaryStats = $derived([
-		{ label: 'Lines', value: stats.lines },
-		{ label: 'Characters', value: stats.characters },
-		{ label: 'Size', value: stats.size }
-	]);
 
 	const deviceWidth = $derived(
 		deviceMode === 'mobile' ? 'max-w-[375px]' : deviceMode === 'tablet' ? 'max-w-[768px]' : 'max-w-full'
@@ -223,24 +216,11 @@
 	</div>
 {/snippet}
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">HTML Viewer</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Write or paste HTML and see it rendered live. Start from scratch with a template, or bring your
-		own markup.
-	</p>
-
-	<div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-sm">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">HTML Viewer</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => (viewMode = 'code')}
@@ -336,30 +316,36 @@
 		</div>
 	</div>
 
-	<div class={`mt-6 grid gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
+	<div class={`mt-6 grid flex-1 gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
 		<!-- Editor -->
 		{#if viewMode !== 'preview'}
-			<div>
-				<label for="html-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-					HTML
-				</label>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<label for="html-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+						HTML
+					</label>
+					<p class="font-mono text-xs text-fg-muted">
+						<span class="font-bold text-accent">{stats.lines}</span>
+						{stats.lines === 1 ? 'line' : 'lines'} &middot;
+						<span class="font-bold text-accent">{stats.size}</span>
+					</p>
+				</div>
 				<textarea
 					id="html-input"
 					bind:value={code}
 					onkeydown={handleInputKeydown}
 					placeholder="Type or paste your HTML here..."
-					rows="20"
 					spellcheck="false"
-					class="mt-0	 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+					class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 				></textarea>
 			</div>
 		{/if}
 
 		<!-- Preview -->
 		{#if viewMode !== 'code'}
-			<div>
+			<div class="grid grid-rows-[auto_1fr]">
 				<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Preview</p>
-				<div class={`mt-2 h-125 border border-border bg-white transition-all lg:h-150 ${deviceWidth} ${deviceMode !== 'full' ? 'mx-auto' : ''}`}>
+				<div class={`mt-2 min-h-64 w-full border border-border bg-white transition-all ${deviceWidth} ${deviceMode !== 'full' ? 'mx-auto' : ''}`}>
 					<iframe
 						title="HTML preview"
 						srcdoc={previewHtml}

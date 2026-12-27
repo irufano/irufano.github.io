@@ -19,7 +19,7 @@
 	import { renderMarkdown } from '$lib/markdown';
 	import { renderMermaidBlocks } from '$lib/client/mermaid';
 	import { getThemeMeta } from '$lib/theme.svelte';
-	import MdViewerToc, { type MdTocItem } from '$lib/components/MdViewerToc.svelte';
+	import MdViewerToc, { mdToc, type MdTocItem } from '$lib/components/MdViewerToc.svelte';
 	import '$lib/styles/post-content.css';
 
 	const INDENT = '  ';
@@ -60,12 +60,6 @@
 		const lines = code ? code.split(/\r\n|\r|\n/).length : 0;
 		return { characters, words, lines };
 	});
-
-	const summaryStats = $derived([
-		{ label: 'Lines', value: stats.lines },
-		{ label: 'Words', value: stats.words },
-		{ label: 'Characters', value: stats.characters }
-	]);
 
 	// Debounce rendering so the preview doesn't re-parse on every keystroke.
 	let renderToken = 0;
@@ -229,24 +223,11 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Markdown Viewer</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Write or paste Markdown and see it rendered live - math, syntax-highlighted code, callouts,
-		tables, and Mermaid diagrams, exactly like a post on this site.
-	</p>
-
-	<div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-sm">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Markdown Viewer</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => (viewMode = 'code')}
@@ -330,105 +311,121 @@
 		</div>
 	</div>
 
-	<div class={`mt-6 grid gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
+	<div class={`mt-6 grid flex-1 gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
 		<!-- Editor -->
 		{#if viewMode !== 'preview'}
-			<div>
-				<label for="md-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-					Markdown
-				</label>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<label for="md-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+						Markdown
+					</label>
+					<p class="font-mono text-xs text-fg-muted">
+						<span class="font-bold text-accent">{stats.lines}</span>
+						{stats.lines === 1 ? 'line' : 'lines'} &middot;
+						<span class="font-bold text-accent">{stats.words}</span>
+						{stats.words === 1 ? 'word' : 'words'} &middot;
+						<span class="font-bold text-accent">{stats.characters}</span>
+						{stats.characters === 1 ? 'char' : 'chars'}
+					</p>
+				</div>
 				<textarea
 					id="md-input"
 					bind:value={code}
 					onkeydown={handleInputKeydown}
 					placeholder="Type or paste your Markdown here..."
-					rows="20"
 					spellcheck="false"
-					class="mt-0 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+					class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 				></textarea>
 			</div>
 		{/if}
 
 		<!-- Preview -->
 		{#if viewMode !== 'code'}
-			<div class="grid min-w-0 gap-6 xl:grid-cols-[1fr_200px]">
-				<div class="min-w-0">
+			<div class="grid min-w-0">
+				<div class="relative grid min-w-0 grid-rows-[auto_1fr]">
 					<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Preview</p>
-					<!-- `contents` makes each wrapper a layout no-op outside fullscreen, so
-					     the header/toc stay siblings of previewEl instead of being crammed
-					     inside its own scrolling content (which caused the overlap). Below
-					     `sm`, the frame has no padding/border and fills the viewport edge-to-
-					     edge; from `sm` up it becomes the padded, bordered, backdrop-framed
-					     modal that mirrors the HTML Viewer's fullscreen. -->
-					<div
-						class={fullscreen
-							? 'fixed inset-0 z-100 flex flex-col bg-black/70 backdrop-blur-[2px]'
-							: 'contents'}
-					>
-						{#if fullscreen}
-							<div
-								class="flex shrink-0 items-center justify-between border-b border-border bg-bg px-4 py-3 sm:px-6"
-							>
-								<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-									Markdown Preview
-								</p>
-								<button
-									onclick={closeFullscreen}
-									title="Close (Esc)"
-									class="cursor-pointer border border-border p-1.5 text-fg-muted transition hover:border-accent/50 hover:text-fg"
-								>
-									<X class="h-4 w-4" />
-								</button>
-							</div>
-						{/if}
-						<div class={fullscreen ? 'flex min-h-0 flex-1 sm:p-4 md:p-6' : 'contents'}>
-							<div
-								class={fullscreen
-									? 'flex min-h-0 flex-1 bg-bg max-w-6xl mx-auto sm:border sm:border-border'
-									: 'contents'}
-							>
+					<div class="relative mt-2 min-h-64">
+						<!-- `contents` makes each wrapper a layout no-op outside fullscreen, so
+						     the header/toc stay siblings of previewEl instead of being crammed
+						     inside its own scrolling content (which caused the overlap). Below
+						     `sm`, the frame has no padding/border and fills the viewport edge-to-
+						     edge; from `sm` up it becomes the padded, bordered, backdrop-framed
+						     modal that mirrors the HTML Viewer's fullscreen. -->
+						<div
+							class={fullscreen
+								? 'fixed inset-0 z-100 flex flex-col bg-black/70 backdrop-blur-[2px]'
+								: 'contents'}
+						>
+							{#if fullscreen}
 								<div
-									bind:this={previewEl}
-									class={fullscreen
-										? 'flex-1 overflow-y-auto p-4 sm:p-6'
-										: 'prose mt-2 h-125 max-w-none overflow-y-auto border border-border bg-bg p-4 transition-all lg:h-150 sm:p-6'}
+									class="flex shrink-0 items-center justify-between border-b border-border bg-bg px-4 py-3 sm:px-6"
 								>
-									<!-- capped + centered so long lines stay readable in the wide
-									     fullscreen frame; a no-op outside fullscreen since previewEl
-									     itself already carries `prose max-w-none` there. The width cap
-									     has to live on a non-`.prose` ancestor: post-content.css's
-									     unlayered `.prose { max-width: none }` always beats a Tailwind
-									     utility class on the same element, regardless of order. -->
-									<div class={fullscreen ? 'mx-auto max-w-3xl' : 'contents'}>
-										<div class={fullscreen ? 'prose' : 'contents'}>
-											{#if renderError}
-												<p class="not-prose text-sm text-red-400">{renderError}</p>
-											{:else if code}
-												{@html renderedHtml}
-											{:else}
-												<p class="not-prose text-sm text-fg-muted">Nothing to preview yet.</p>
-											{/if}
+									<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+										Markdown Preview
+									</p>
+									<button
+										onclick={closeFullscreen}
+										title="Close (Esc)"
+										class="cursor-pointer border border-border p-1.5 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+									>
+										<X class="h-4 w-4" />
+									</button>
+								</div>
+							{/if}
+							<div class={fullscreen ? 'flex min-h-0 flex-1 sm:p-4 md:p-6' : 'contents'}>
+								<div
+									class={fullscreen
+										? 'flex min-h-0 flex-1 bg-bg max-w-6xl mx-auto sm:border sm:border-border'
+										: 'contents'}
+								>
+									<div
+										bind:this={previewEl}
+										class={fullscreen
+											? 'flex-1 overflow-y-auto p-4 sm:p-6'
+											: 'prose absolute inset-0 max-w-none overflow-y-auto border border-border bg-bg p-4 transition-all sm:p-6'}
+									>
+										<!-- capped + centered so long lines stay readable in the wide
+										     fullscreen frame; a no-op outside fullscreen since previewEl
+										     itself already carries `prose max-w-none` there. The width cap
+										     has to live on a non-`.prose` ancestor: post-content.css's
+										     unlayered `.prose { max-width: none }` always beats a Tailwind
+										     utility class on the same element, regardless of order. -->
+										<div class={fullscreen ? 'mx-auto max-w-3xl' : 'contents'}>
+											<div class={fullscreen ? 'prose' : 'contents'}>
+												{#if renderError}
+													<p class="not-prose text-sm text-red-400">{renderError}</p>
+												{:else if code}
+													{@html renderedHtml}
+												{:else}
+													<p class="not-prose text-sm text-fg-muted">Nothing to preview yet.</p>
+												{/if}
+											</div>
 										</div>
 									</div>
+									{#if fullscreen && toc.length}
+										<aside
+											class="hidden shrink-0 overflow-y-auto border-l border-border lg:block {mdToc.open
+										? 'w-56 p-4'
+										: 'p-2'}"
+										>
+											<MdViewerToc items={toc} containerEl={previewEl} />
+										</aside>
+									{/if}
 								</div>
-								{#if fullscreen && toc.length}
-									<aside
-										class="hidden w-56 shrink-0 overflow-y-auto border-l border-border p-4 lg:block"
-									>
-										<MdViewerToc items={toc} containerEl={previewEl} />
-									</aside>
-								{/if}
 							</div>
 						</div>
 					</div>
-				</div>
-				{#if !fullscreen && toc.length}
-					<aside class="hidden xl:block">
-						<div class="sticky top-0 max-h-150 overflow-hidden">
+					{#if !fullscreen && toc.length}
+						<!-- floats over the preview so the toggle stays on the label row -->
+						<div
+							class="absolute right-0 top-0 flex max-h-full flex-col {mdToc.open
+								? 'w-56 [&_ul]:border [&_ul]:border-border [&_ul]:bg-bg [&_ul]:p-3'
+								: ''}"
+						>
 							<MdViewerToc items={toc} containerEl={previewEl} />
 						</div>
-					</aside>
-				{/if}
+					{/if}
+				</div>
 			</div>
 		{/if}
 	</div>

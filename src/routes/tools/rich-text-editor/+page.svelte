@@ -53,12 +53,6 @@
 		return { characters, words, size };
 	});
 
-	const summaryStats = $derived([
-		{ label: 'Words', value: stats.words },
-		{ label: 'Characters', value: stats.characters },
-		{ label: 'Size', value: stats.size }
-	]);
-
 	// Strips anything that could execute or style outside the editor -
 	// scripts, styles, event-handler attributes, javascript: URLs - so pasted
 	// content from elsewhere can't affect the page or run unexpected code.
@@ -145,172 +139,176 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Rich Text Editor</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Format text visually - bold, headings, lists, links - and copy the HTML it generates.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Rich Text Editor</h1>
 
-	<div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-sm">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
-
-	<div class="mt-6 flex items-center justify-end gap-1">
-		<button
-			onclick={copyHtml}
-			disabled={!html}
-			class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-		>
-			{#if copied}
-				<Check class="h-3.5 w-3.5 text-accent" />
-				Copied
-			{:else}
-				<Copy class="h-3.5 w-3.5" />
-				Copy HTML
-			{/if}
-		</button>
-		<button
-			onclick={clearEditor}
-			disabled={!html}
-			class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-		>
-			<Trash2 class="h-3.5 w-3.5" />
-			Clear
-		</button>
-	</div>
-
-	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+	<div class="grid flex-1 gap-6 lg:grid-cols-2">
 		<!-- Editor -->
-		<div>
-			<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Editor</p>
-			<div class="mt-2 flex h-125 flex-col border border-border bg-bg-alt lg:h-150">
-				<div class="flex flex-wrap items-center gap-0.5 border-b border-border p-1.5">
-					<button
-						type="button"
-						onclick={() => exec('bold')}
-						title="Bold"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Bold class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('italic')}
-						title="Italic"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Italic class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('underline')}
-						title="Underline"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Underline class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('strikeThrough')}
-						title="Strikethrough"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Strikethrough class="h-3.5 w-3.5" />
-					</button>
-
-					<span class="mx-1 h-4 w-px bg-border"></span>
-
-					<button
-						type="button"
-						onclick={() => exec('formatBlock', 'h1')}
-						title="Heading 1"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Heading1 class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('formatBlock', 'h2')}
-						title="Heading 2"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Heading2 class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('formatBlock', 'blockquote')}
-						title="Quote"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Quote class="h-3.5 w-3.5" />
-					</button>
-
-					<span class="mx-1 h-4 w-px bg-border"></span>
-
-					<button
-						type="button"
-						onclick={() => exec('insertUnorderedList')}
-						title="Bullet list"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<List class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={() => exec('insertOrderedList')}
-						title="Numbered list"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<ListOrdered class="h-3.5 w-3.5" />
-					</button>
-					<button
-						type="button"
-						onclick={execLink}
-						title="Link"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<Link2 class="h-3.5 w-3.5" />
-					</button>
-
-					<span class="mx-1 h-4 w-px bg-border"></span>
-
-					<button
-						type="button"
-						onclick={() => exec('removeFormat')}
-						title="Clear formatting"
-						class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
-					>
-						<RemoveFormatting class="h-3.5 w-3.5" />
-					</button>
+		<div class="grid grid-rows-[auto_1fr]">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Editor</p>
+					<p class="font-mono text-xs text-fg-muted">
+						<span class="font-bold text-accent">{stats.words}</span>
+						{stats.words === 1 ? 'word' : 'words'} &middot;
+						<span class="font-bold text-accent">{stats.characters}</span>
+						{stats.characters === 1 ? 'char' : 'chars'}
+					</p>
 				</div>
-				<div
-					bind:this={editorEl}
-					oninput={handleInput}
-					onpaste={handlePaste}
-					contenteditable="true"
-					role="textbox"
-					aria-multiline="true"
-					aria-label="Rich text editor"
-					data-placeholder="Start typing..."
-					class="prose prose-sm max-w-none flex-1 overflow-y-auto p-4 text-sm text-fg focus:outline-none empty:before:pointer-events-none empty:before:text-fg-muted empty:before:content-[attr(data-placeholder)]"
-				></div>
+				<button
+					onclick={clearEditor}
+					disabled={!html}
+					title="Clear"
+					aria-label="Clear"
+					class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+				>
+					<Trash2 class="h-3.5 w-3.5" />
+				</button>
+			</div>
+			<div class="relative mt-2 min-h-64">
+			<div class="absolute inset-0 flex flex-col border border-border bg-bg-alt">
+					<div class="flex flex-wrap items-center gap-0.5 border-b border-border p-1.5">
+						<button
+							type="button"
+							onclick={() => exec('bold')}
+							title="Bold"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Bold class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('italic')}
+							title="Italic"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Italic class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('underline')}
+							title="Underline"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Underline class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('strikeThrough')}
+							title="Strikethrough"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Strikethrough class="h-3.5 w-3.5" />
+						</button>
+
+						<span class="mx-1 h-4 w-px bg-border"></span>
+
+						<button
+							type="button"
+							onclick={() => exec('formatBlock', 'h1')}
+							title="Heading 1"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Heading1 class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('formatBlock', 'h2')}
+							title="Heading 2"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Heading2 class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('formatBlock', 'blockquote')}
+							title="Quote"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Quote class="h-3.5 w-3.5" />
+						</button>
+
+						<span class="mx-1 h-4 w-px bg-border"></span>
+
+						<button
+							type="button"
+							onclick={() => exec('insertUnorderedList')}
+							title="Bullet list"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<List class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={() => exec('insertOrderedList')}
+							title="Numbered list"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<ListOrdered class="h-3.5 w-3.5" />
+						</button>
+						<button
+							type="button"
+							onclick={execLink}
+							title="Link"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<Link2 class="h-3.5 w-3.5" />
+						</button>
+
+						<span class="mx-1 h-4 w-px bg-border"></span>
+
+						<button
+							type="button"
+							onclick={() => exec('removeFormat')}
+							title="Clear formatting"
+							class="cursor-pointer p-1.5 text-fg-muted transition hover:bg-bg hover:text-fg"
+						>
+							<RemoveFormatting class="h-3.5 w-3.5" />
+						</button>
+					</div>
+					<div
+						bind:this={editorEl}
+						oninput={handleInput}
+						onpaste={handlePaste}
+						contenteditable="true"
+						role="textbox"
+						aria-multiline="true"
+						aria-label="Rich text editor"
+						data-placeholder="Start typing..."
+						class="prose prose-sm max-w-none flex-1 overflow-y-auto p-4 text-sm text-fg focus:outline-none empty:before:pointer-events-none empty:before:text-fg-muted empty:before:content-[attr(data-placeholder)]"
+					></div>
+			</div>
 			</div>
 		</div>
 
 		<!-- HTML output -->
-		<div>
-			<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">HTML output</p>
+		<div class="grid grid-rows-[auto_1fr]">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex flex-wrap items-baseline gap-x-3">
+					<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">HTML output</p>
+					<p class="font-mono text-xs font-bold text-accent">{stats.size}</p>
+				</div>
+				<button
+					onclick={copyHtml}
+					disabled={!html}
+					title="Copy HTML"
+					aria-label="Copy HTML"
+					class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+				>
+					{#if copied}
+						<Check class="h-3.5 w-3.5 text-accent" />
+					{:else}
+						<Copy class="h-3.5 w-3.5" />
+					{/if}
+				</button>
+			</div>
 			<textarea
 				value={html}
 				readonly
 				placeholder="HTML will appear here..."
 				spellcheck="false"
-				class="mt-2 h-125 w-full resize-none rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none lg:h-150"
+				aria-label="HTML output"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 		</div>
 	</div>

@@ -314,13 +314,10 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Base64 Image Converter</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Encode an image to a Base64 data URI, or decode Base64 back into a downloadable image.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Base64 Image Converter</h1>
 
-	<div class="mt-6 inline-flex rounded-none border border-border">
+	<div class="inline-flex self-start rounded-none border border-border">
 		<button
 			onclick={() => (mode = 'encode')}
 			class={`cursor-pointer px-3 py-1.5 text-xs font-mono uppercase tracking-wide transition ${
@@ -340,19 +337,10 @@
 	</div>
 
 	{#if mode === 'encode'}
-		<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:max-w-xl">
-			{#each encodeStats as stat (stat.label)}
-				<div class="rounded-none border border-border bg-bg-alt p-3">
-					<p class="truncate font-mono text-sm font-bold text-accent sm:text-base">{stat.value}</p>
-					<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-				</div>
-			{/each}
-		</div>
-
-		<div class="mt-6 grid gap-6 lg:grid-cols-2">
-			<div>
+		<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2">
+			<div class="flex flex-col">
 				<div class="flex items-center justify-between gap-2">
-					<p class="mt-2 mb-2 font-mono text-xs uppercase tracking-wide text-fg-muted">Image</p>
+					<div class="flex min-h-7 flex-wrap content-center items-baseline gap-x-3"><p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Image</p><p class="flex flex-wrap gap-x-3 font-mono text-xs text-fg-muted">{#each encodeStats as stat (stat.label)}<span>{stat.label}: <span class="font-bold text-accent">{stat.value}</span></span>{/each}</p></div>
 					{#if fileName}
 						<button
 							onclick={clearEncode}
@@ -364,6 +352,7 @@
 					{/if}
 				</div>
 
+				<div class="relative mt-2 min-h-64 flex-1">
 				<button
 					type="button"
 					onclick={() => fileInputEl?.click()}
@@ -373,7 +362,7 @@
 					}}
 					ondragleave={() => (dragOver = false)}
 					ondrop={onDrop}
-					class={`mt-2 flex h-64 w-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed p-4 transition ${
+					class={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed p-4 transition ${
 						dragOver ? 'border-accent bg-accent/5' : 'border-border bg-bg-alt hover:border-accent/50'
 					}`}
 				>
@@ -384,6 +373,7 @@
 						<p class="text-sm text-fg-muted">Drop an image here or click to browse</p>
 					{/if}
 				</button>
+				</div>
 
 				<input
 					bind:this={fileInputEl}
@@ -394,7 +384,7 @@
 				/>
 			</div>
 
-			<div>
+			<div class="flex flex-col">
 				<div class="flex flex-wrap items-center justify-between gap-2">
 					<label for="image-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 						Output
@@ -456,22 +446,13 @@
 					readonly
 					placeholder="Base64 output will appear here..."
 					spellcheck="false"
-					class="mt-2 h-64 w-full resize-none rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+					class="mt-2 min-h-64 w-full flex-1 resize-none rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 				></textarea>
 			</div>
 		</div>
 	{:else}
-		<div class="mt-6 grid grid-cols-3 gap-3 sm:max-w-md">
-			{#each decodeStats as stat (stat.label)}
-				<div class="rounded-none border border-border bg-bg-alt p-3">
-					<p class="truncate font-mono text-sm font-bold text-accent sm:text-base">{stat.value}</p>
-					<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-				</div>
-			{/each}
-		</div>
-
-		<div class="mt-6 grid gap-6 lg:grid-cols-2">
-			<div>
+		<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2">
+			<div class="flex flex-col">
 				<div class="flex items-center justify-between gap-2">
 					<label for="image-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 						Base64 (with or without the data: prefix)
@@ -500,7 +481,7 @@
 					bind:value={decodeInput}
 					placeholder="Paste a data URI or raw Base64 string..."
 					spellcheck="false"
-					class="mt-2 h-64 w-full resize-none rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+					class="mt-2 min-h-64 w-full flex-1 resize-none rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 				></textarea>
 
 				{#if !detectedMime}
@@ -531,9 +512,9 @@
 				{/if}
 			</div>
 
-			<div>
+			<div class="flex flex-col">
 				<div class="flex items-center justify-between gap-2">
-					<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Preview</p>
+					<div class="flex flex-wrap items-baseline gap-x-3"><p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Preview</p><p class="flex flex-wrap gap-x-3 font-mono text-xs text-fg-muted">{#each decodeStats as stat (stat.label)}<span>{stat.label}: <span class="font-bold text-accent">{stat.value}</span></span>{/each}</p></div>
 					<div class="flex items-center gap-1">
 						<button
 							onclick={openPreviewModal}
@@ -554,7 +535,8 @@
 					</div>
 				</div>
 
-				<div class="mt-2 flex h-64 w-full items-center justify-center border border-border bg-bg-alt p-4">
+				<div class="relative mt-2 min-h-64 flex-1">
+				<div class="absolute inset-0 flex items-center justify-center border border-border bg-bg-alt p-4">
 					{#if decodedDataUrl}
 						<img
 							src={decodedDataUrl}
@@ -566,6 +548,7 @@
 					{:else}
 						<p class="text-sm text-fg-muted">Preview will appear here...</p>
 					{/if}
+				</div>
 				</div>
 			</div>
 		</div>

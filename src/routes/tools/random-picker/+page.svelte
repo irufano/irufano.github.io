@@ -65,13 +65,6 @@
 
 	const pool = $derived(removeOnPick ? remaining : items);
 
-	const summaryStats = $derived([
-		{ label: 'Total items', value: items.length },
-		{ label: 'Unique items', value: uniqueCount },
-		{ label: 'Remaining', value: removeOnPick ? remaining.length : items.length },
-		{ label: 'Picks made', value: history.length }
-	]);
-
 	$effect(() => {
 		randomPickerState.input = input;
 		randomPickerState.removeOnPick = removeOnPick;
@@ -193,24 +186,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Random Picker</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Paste one item per line and spin to pick a random winner. Duplicate lines get extra weight.
-		Everything runs locally and your list is kept when you switch tools or refresh the page.
-	</p>
-
-	<div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Random Picker</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<label class="flex cursor-pointer items-center gap-2 text-xs text-fg-muted">
 			<input type="checkbox" bind:checked={removeOnPick} class="cursor-pointer accent-accent" />
 			Remove picked item from pool
@@ -231,13 +211,13 @@
 		{/if}
 	</div>
 
-	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2">
 		<!-- Input -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto]">
 			<div class="flex items-center justify-between gap-2">
-				<label for="rp-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+				<div class="flex flex-wrap items-baseline gap-x-3"><label for="rp-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					Item list
-				</label>
+				</label><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{items.length}</span> items &middot; <span class="font-bold text-accent">{uniqueCount}</span> unique</p></div>
 				<div class="flex items-center gap-1">
 					<button
 						onclick={loadExample}
@@ -276,18 +256,17 @@
 				id="rp-input"
 				bind:value={input}
 				placeholder={'Alice\nBob\nCharlie'}
-				rows="14"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 
 			<p class="mt-2 text-xs text-fg-muted">One item per line. Blank lines are ignored.</p>
 		</div>
 
 		<!-- Result -->
-		<div>
+		<div class="flex flex-col">
 			<div class="flex items-center justify-between gap-2">
-				<span class="font-mono text-xs uppercase tracking-wide text-fg-muted">Result</span>
+				<div class="flex flex-wrap items-baseline gap-x-3"><span class="font-mono text-xs uppercase tracking-wide text-fg-muted">Result</span><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{removeOnPick ? remaining.length : items.length}</span> remaining</p></div>
 				<button
 					onclick={copyWinner}
 					disabled={!displayValue || spinning}
@@ -335,41 +314,42 @@
 				<Dices class={spinning ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
 				{spinning ? 'Picking...' : !pool.length ? 'Pool is empty' : 'Pick'}
 			</button>
-		</div>
-	</div>
 
-	<!-- History -->
-	<div class="mt-8">
-		<div class="flex items-center justify-between gap-2">
-			<span class="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wide text-fg-muted">
-				<History class="h-3.5 w-3.5" />
-				Pick history
-			</span>
-			<button
-				onclick={clearHistory}
-				disabled={!history.length}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-			>
-				<Trash2 class="h-3.5 w-3.5" />
-				Clear history
-			</button>
-		</div>
+			<!-- History -->
+			<div class="mt-6 flex flex-1 flex-col">
+				<div class="flex items-center justify-between gap-2">
+					<span class="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wide text-fg-muted">
+						<History class="h-3.5 w-3.5" />
+						Pick history
+						<span class="normal-case">&middot; {history.length} {history.length === 1 ? 'pick' : 'picks'}</span>
+					</span>
+					<button
+						onclick={clearHistory}
+						disabled={!history.length}
+						class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+					>
+						<Trash2 class="h-3.5 w-3.5" />
+						Clear history
+					</button>
+				</div>
 
-		{#if history.length}
-			<ul class="mt-2 max-h-64 divide-y divide-border overflow-y-auto rounded-none border border-border bg-bg-alt">
-				{#each history as entry, i (entry.at)}
-					<li class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-						<span class="flex items-center gap-3">
-							<span class="font-mono text-xs text-fg-muted">#{history.length - i}</span>
-							<span class="text-fg">{entry.value}</span>
-						</span>
-						<span class="font-mono text-xs text-fg-muted">{formatTime(entry.at)}</span>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="mt-2 text-sm text-fg-muted">No picks yet - your history will show up here.</p>
-		{/if}
+				{#if history.length}
+					<ul class="mt-2 max-h-64 divide-y divide-border overflow-y-auto rounded-none border border-border bg-bg-alt">
+						{#each history as entry, i (entry.at)}
+							<li class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+								<span class="flex items-center gap-3">
+									<span class="font-mono text-xs text-fg-muted">#{history.length - i}</span>
+									<span class="text-fg">{entry.value}</span>
+								</span>
+								<span class="font-mono text-xs text-fg-muted">{formatTime(entry.at)}</span>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="mt-2 text-sm text-fg-muted">No picks yet - your history will show up here.</p>
+				{/if}
+			</div>
+		</div>
 	</div>
 </section>
 

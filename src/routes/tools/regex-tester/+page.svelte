@@ -97,11 +97,6 @@
     matches.reduce((sum, m) => sum + Math.max(0, m.length - 1), 0),
   );
 
-  const summaryStats = $derived([
-    { label: "Matches", value: matches.length },
-    { label: "Groups", value: groupCount },
-  ]);
-
   function loadExample() {
     pattern = REGEX_EXAMPLE.pattern;
     flags = REGEX_EXAMPLE.flags;
@@ -132,53 +127,35 @@
   <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-  <h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">
-    Regex Tester
-  </h1>
-  <p class="mt-2 text-sm text-fg-muted">
-    Write a pattern, test it against a string, and see every match highlighted
-    as you type.
-  </p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+  <h1 class="sr-only">Regex Tester</h1>
 
-  <div class="mt-8 grid grid-cols-2 gap-3 sm:max-w-xs">
-    {#each summaryStats as stat (stat.label)}
-      <div class="rounded-none border border-border bg-bg-alt p-3">
-        <p class="font-mono text-lg font-bold text-accent sm:text-xl">
-          {stat.value}
-        </p>
-        <p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
+  <div>
+    <div class="flex items-center justify-between gap-2">
+      <label
+        for="regex-pattern"
+        class="font-mono text-xs uppercase tracking-wide text-fg-muted"
+      >
+        Pattern
+      </label>
+      <div class="flex items-center gap-1">
+        <button
+          onclick={loadExample}
+          class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg"
+        >
+          <Wand2 class="h-3.5 w-3.5" />
+          Example
+        </button>
+        <button
+          onclick={clearAll}
+          disabled={!pattern && !testString}
+          class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+        >
+          <Trash2 class="h-3.5 w-3.5" />
+          Clear
+        </button>
       </div>
-    {/each}
-  </div>
-
-  <div class="mt-6 flex items-center justify-end">
-    <div class="flex items-center gap-1">
-      <button
-        onclick={loadExample}
-        class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg"
-      >
-        <Wand2 class="h-3.5 w-3.5" />
-        Example
-      </button>
-      <button
-        onclick={clearAll}
-        disabled={!pattern && !testString}
-        class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-      >
-        <Trash2 class="h-3.5 w-3.5" />
-        Clear
-      </button>
     </div>
-  </div>
-
-  <div class="mt-4">
-    <label
-      for="regex-pattern"
-      class="font-mono text-xs uppercase tracking-wide text-fg-muted"
-    >
-      Pattern
-    </label>
     <div
       class="mt-2 flex items-stretch rounded-none border border-border bg-bg-alt"
     >
@@ -221,8 +198,8 @@
     </div>
   </div>
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-2">
-    <div>
+  <div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2">
+    <div class="grid grid-rows-[auto_1fr]">
       <label
         for="regex-test-string"
         class="font-mono text-xs uppercase tracking-wide text-fg-muted"
@@ -233,18 +210,26 @@
         id="regex-test-string"
         bind:value={testString}
         placeholder="Paste text to test against your pattern..."
-        rows="12"
         spellcheck="false"
-        class="mt-0 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+        class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
       ></textarea>
     </div>
 
-    <div>
-      <p class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-        Highlighted matches
-      </p>
+    <div class="grid grid-rows-[auto_1fr]">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+        <p class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+          Highlighted matches
+        </p>
+        <p class="font-mono text-xs text-fg-muted" role="status">
+          <span class="font-bold text-accent">{matches.length}</span>
+          {matches.length === 1 ? "match" : "matches"} &middot;
+          <span class="font-bold text-accent">{groupCount}</span>
+          {groupCount === 1 ? "group" : "groups"}
+        </p>
+      </div>
+      <div class="relative mt-2 min-h-64">
       <div
-        class="mt-2 min-h-[calc(10*1.5rem+2rem)] w-full overflow-y-auto rounded-none border border-border bg-bg-alt p-4 font-mono text-sm whitespace-pre-wrap wrap-break-word text-fg"
+        class="absolute inset-0 overflow-y-auto rounded-none border border-border bg-bg-alt p-4 font-mono text-sm whitespace-pre-wrap wrap-break-word text-fg"
       >
         {#each segments as seg, i (i)}
           {#if seg.matched}
@@ -253,6 +238,7 @@
             {seg.text}
           {/if}
         {/each}
+      </div>
       </div>
     </div>
   </div>

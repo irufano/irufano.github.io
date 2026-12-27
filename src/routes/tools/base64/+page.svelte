@@ -59,11 +59,6 @@
 		return { inBytes, outBytes };
 	});
 
-	const summaryStats = $derived([
-		{ label: 'Input size', value: `${stats.inBytes} B` },
-		{ label: 'Output size', value: `${stats.outBytes} B` }
-	]);
-
 	async function copyOutput() {
 		if (!output) return;
 		await navigator.clipboard.writeText(output);
@@ -107,21 +102,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Base64 Encode/Decode</h1>
-	<p class="mt-2 text-sm text-fg-muted">Convert text to Base64 or decode Base64 back to text.</p>
-
-	<div class="mt-8 grid grid-cols-2 gap-3 sm:max-w-xs">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Base64 Encode/Decode</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => (mode = 'encode')}
@@ -156,13 +141,13 @@
 		</button>
 	</div>
 
-	<div class="mt-6 grid gap-6 lg:grid-cols-2">
+	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-y-0">
 		<!-- Input -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
-				<label for="base64-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+				<div class="flex flex-wrap items-baseline gap-x-3"><label for="base64-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					{mode === 'encode' ? 'Text' : 'Base64'}
-				</label>
+				</label><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{stats.inBytes}</span> B</p></div>
 				<div class="flex items-center gap-1">
 					<button
 						onclick={pasteInput}
@@ -186,9 +171,8 @@
 				id="base64-input"
 				bind:value={input}
 				placeholder={mode === 'encode' ? 'Type or paste text here...' : 'Paste Base64 here...'}
-				rows="16"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 
 			{#if input && !result.ok}
@@ -200,11 +184,11 @@
 		</div>
 
 		<!-- Output -->
-		<div>
+		<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 			<div class="flex items-center justify-between gap-2">
-				<label for="base64-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+				<div class="flex flex-wrap items-baseline gap-x-3"><label for="base64-output" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					{mode === 'encode' ? 'Base64' : 'Text'}
-				</label>
+				</label><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{stats.outBytes}</span> B</p></div>
 				<button
 					onclick={copyOutput}
 					disabled={!output}
@@ -225,9 +209,8 @@
 				value={output}
 				readonly
 				placeholder="Result will appear here..."
-				rows="16"
 				spellcheck="false"
-				class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+				class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 			></textarea>
 		</div>
 	</div>

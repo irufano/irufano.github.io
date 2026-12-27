@@ -84,11 +84,10 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Character Counter</h1>
-	<p class="mt-2 text-sm text-fg-muted">Count characters, words, and lines in your text.</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Character Counter</h1>
 
-	<div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
 		{#each summaryStats as stat (stat.label)}
 			<div class="rounded-none border border-border bg-bg-alt p-3">
 				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
@@ -97,7 +96,7 @@
 		{/each}
 	</div>
 
-	<div class="mt-6">
+	<div class="mt-6 grid flex-1 grid-rows-[auto_1fr]">
 		<div class="flex items-center justify-between gap-2">
 			<label for="text-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				Your text
@@ -138,8 +137,7 @@
 			id="text-input"
 			bind:value={text}
 			placeholder="Start typing or paste your text here..."
-			rows="14"
-			class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 		></textarea>
 	</div>
 </section>

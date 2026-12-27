@@ -55,7 +55,7 @@
 	const stats = $derived.by(() => {
 		const bytes = new TextEncoder().encode(input).length;
 		const size = bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-		return { size, algorithms: ALGORITHMS.length };
+		return { size };
 	});
 
 	async function copyHash(label: string, value: string) {
@@ -94,28 +94,15 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Hash Generator</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Type or paste text to generate MD5 and SHA hashes instantly.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Hash Generator</h1>
 
-	<div class="mt-8 grid grid-cols-2 gap-3 sm:max-w-xs">
-		<div class="rounded-none border border-border bg-bg-alt p-3">
-			<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stats.size}</p>
-			<p class="mt-1 text-xs text-fg-muted">Input size</p>
-		</div>
-		<div class="rounded-none border border-border bg-bg-alt p-3">
-			<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stats.algorithms}</p>
-			<p class="mt-1 text-xs text-fg-muted">Algorithms</p>
-		</div>
-	</div>
-
-	<div class="mt-6">
+	<div class="grid flex-1 gap-6 lg:grid-cols-2">
+	<div class="grid grid-rows-[auto_1fr]">
 		<div class="flex items-center justify-between gap-2">
-			<label for="hash-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+			<div class="flex flex-wrap items-baseline gap-x-3"><label for="hash-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				Text
-			</label>
+			</label><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{stats.size}</span></p></div>
 			<div class="flex items-center gap-1">
 				<button
 					onclick={pasteInput}
@@ -139,13 +126,12 @@
 			id="hash-input"
 			bind:value={input}
 			placeholder="Type or paste text here..."
-			rows="8"
 			spellcheck="false"
-			class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 		></textarea>
 	</div>
 
-	<div class="mt-6 space-y-3">
+	<div class="space-y-3">
 		{#each ALGORITHMS as label (label)}
 			{@const result = results.find((r) => r.label === label)}
 			<div>
@@ -170,5 +156,6 @@
 				</div>
 			</div>
 		{/each}
+	</div>
 	</div>
 </section>

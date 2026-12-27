@@ -20,6 +20,7 @@
 	import BookOpen from 'lucide-svelte/icons/book-open';
 	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
 	import ChevronRight from 'lucide-svelte/icons/chevron-right';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 	import X from 'lucide-svelte/icons/x';
 	import type { PageData } from './$types';
 	import {
@@ -71,6 +72,8 @@
 	let viewMode = $state<ViewMode>(slideViewerState.viewMode);
 	let currentSlide = $state(slideViewerState.currentSlide);
 	let slideTheme = $state(slideViewerState.theme);
+	let themeMenuOpen = $state(false);
+	let themeMenuEl: HTMLDetailsElement | undefined = $state();
 	let copied = $state(false);
 	let renderedHtml = $state('');
 	let renderError = $state<string | null>(null);
@@ -358,12 +361,6 @@
 		return { slides: slides.length, words, characters };
 	});
 
-	const summaryStats = $derived([
-		{ label: 'Slides', value: stats.slides },
-		{ label: 'Words', value: stats.words },
-		{ label: 'Characters', value: stats.characters }
-	]);
-
 	// Debounce rendering of the current slide so the preview doesn't re-parse on every keystroke.
 	let renderToken = 0;
 	$effect(() => {
@@ -526,6 +523,10 @@
 	}
 
 	function onWindowKeydown(e: KeyboardEvent) {
+		if (themeMenuOpen && e.key === 'Escape') {
+			themeMenuOpen = false;
+			return;
+		}
 		if (settingsOpen) {
 			if (e.key === 'Escape') closeSettings();
 			return;
@@ -704,7 +705,12 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<svelte:window onkeydown={onWindowKeydown} />
+<svelte:window
+	onkeydown={onWindowKeydown}
+	onclick={(e) => {
+		if (!themeMenuEl?.contains(e.target as Node)) themeMenuOpen = false;
+	}}
+/>
 
 {#snippet themeSwatches(selectedId: string, onSelect: (id: string) => void)}
 	<div class="flex flex-wrap items-center gap-1">
@@ -724,24 +730,11 @@
 	</div>
 {/snippet}
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">MD Slide Viewer</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Write Markdown, split it into slides with a <code>---</code> line, and present it as a live slideshow
-		- fullscreen presenting and keyboard navigation included.
-	</p>
-
-	<div class="mt-8 grid grid-cols-3 gap-3 sm:max-w-sm">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">MD Slide Viewer</h1>
 
 	<!-- Options -->
-	<div class="mt-6 flex flex-wrap items-center gap-4">
+	<div class="flex flex-wrap items-center gap-4">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => (viewMode = 'code')}
@@ -769,12 +762,26 @@
 			</button>
 		</div>
 
-		<div class="flex items-center gap-1.5">
-			<span class="font-mono text-[0.65rem] uppercase tracking-wide text-fg-muted">Theme</span>
-			{@render themeSwatches(slideTheme, (id) => (slideTheme = id))}
-		</div>
-
 		<div class="ml-auto flex flex-wrap items-center gap-1">
+			<details class="relative" bind:this={themeMenuEl} bind:open={themeMenuOpen}>
+				<summary
+					class="flex cursor-pointer list-none items-center gap-1.5 border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg [&::-webkit-details-marker]:hidden"
+				>
+					<span
+						aria-hidden="true"
+						class="h-3.5 w-3.5 border border-b-[3px] border-border"
+						style={`background:${activeTheme.surfaceBackground}; border-bottom-color:${activeTheme.accent};`}
+					></span>
+					Theme
+					<ChevronDown class="h-3.5 w-3.5" />
+				</summary>
+				<div class="absolute right-0 top-full z-20 mt-1 w-40 border border-border bg-bg p-2">
+					{@render themeSwatches(slideTheme, (id) => {
+						slideTheme = id;
+						themeMenuOpen = false;
+					})}
+				</div>
+			</details>
 			<button
 				onclick={openSettings}
 				title="Countdown settings"
@@ -794,77 +801,94 @@
 				<Presentation class="h-3.5 w-3.5" />
 				Present
 			</button>
-			<button
-				onclick={newFromScratch}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg"
-			>
-				<Wand2 class="h-3.5 w-3.5" />
-				New
-			</button>
-			<button
-				onclick={pasteCode}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg"
-			>
-				<Clipboard class="h-3.5 w-3.5" />
-				Paste
-			</button>
-			{#if data.posts.length > 0}
-				<button
-					onclick={openBlogPicker}
-					title="Load Markdown from a blog post"
-					class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg"
-				>
-					<BookOpen class="h-3.5 w-3.5" />
-					From Blog
-				</button>
-			{/if}
-			<button
-				onclick={copyCode}
-				disabled={!code}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-			>
-				{#if copied}
-					<Check class="h-3.5 w-3.5 text-accent" />
-					Copied
-				{:else}
-					<Copy class="h-3.5 w-3.5" />
-					Copy
-				{/if}
-			</button>
-			<button
-				onclick={downloadCode}
-				disabled={!code}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-			>
-				<Download class="h-3.5 w-3.5" />
-				Download
-			</button>
-			<button
-				onclick={clearCode}
-				disabled={!code}
-				class="flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-			>
-				<Trash2 class="h-3.5 w-3.5" />
-				Clear
-			</button>
 		</div>
 	</div>
 
-	<div class={`mt-6 grid gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
+	<div class={`mt-6 grid flex-1 gap-6 ${viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
 		<!-- Editor -->
 		{#if viewMode !== 'preview'}
-			<div>
-				<label for="slide-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
-					Markdown
-				</label>
+			<div class="grid grid-rows-[auto_1fr]">
+				<div class="flex min-h-6 flex-wrap items-center justify-between gap-2">
+					<div class="flex flex-wrap items-baseline gap-x-3">
+						<label for="slide-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+							Markdown
+						</label>
+						<p class="font-mono text-xs text-fg-muted">
+							<span class="font-bold text-accent">{stats.slides}</span>
+							{stats.slides === 1 ? 'slide' : 'slides'} &middot;
+							<span class="font-bold text-accent">{stats.words}</span>
+							{stats.words === 1 ? 'word' : 'words'} &middot;
+							<span class="font-bold text-accent">{stats.characters}</span>
+							{stats.characters === 1 ? 'char' : 'chars'}
+						</p>
+					</div>
+					<div class="flex items-center gap-1">
+						<button
+							onclick={newFromScratch}
+							title="New"
+							aria-label="New"
+							class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+						>
+							<Wand2 class="h-3.5 w-3.5" />
+						</button>
+						<button
+							onclick={pasteCode}
+							title="Paste"
+							aria-label="Paste"
+							class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+						>
+							<Clipboard class="h-3.5 w-3.5" />
+						</button>
+						{#if data.posts.length > 0}
+							<button
+								onclick={openBlogPicker}
+								title="Load Markdown from a blog post"
+								aria-label="From Blog"
+								class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
+							>
+								<BookOpen class="h-3.5 w-3.5" />
+							</button>
+						{/if}
+						<button
+							onclick={copyCode}
+							title="Copy"
+							aria-label="Copy"
+							disabled={!code}
+							class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+						>
+							{#if copied}
+								<Check class="h-3.5 w-3.5 text-accent" />
+							{:else}
+								<Copy class="h-3.5 w-3.5" />
+							{/if}
+						</button>
+						<button
+							onclick={downloadCode}
+							title="Download"
+							aria-label="Download"
+							disabled={!code}
+							class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+						>
+							<Download class="h-3.5 w-3.5" />
+						</button>
+						<button
+							onclick={clearCode}
+							title="Clear"
+							aria-label="Clear"
+							disabled={!code}
+							class="cursor-pointer rounded-none border border-border p-1 text-fg-muted transition hover:border-red-400/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+						>
+							<Trash2 class="h-3.5 w-3.5" />
+						</button>
+					</div>
+				</div>
 				<textarea
 					id="slide-input"
 					bind:value={code}
 					onkeydown={handleInputKeydown}
 					placeholder="Type or paste your slides here. Separate slides with a --- line."
-					rows="20"
 					spellcheck="false"
-					class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+					class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 				></textarea>
 			</div>
 		{/if}

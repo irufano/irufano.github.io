@@ -142,14 +142,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">JWT Decoder</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Paste a JWT to inspect its header, payload, and claims. This only decodes - it never verifies
-		the signature.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">JWT Decoder</h1>
 
-	<div class="mt-8">
+	<div class="grid flex-1 gap-6 lg:grid-cols-2">
+	<div class="grid grid-rows-[auto_1fr_auto]">
 		<div class="flex items-center justify-between gap-2">
 			<label for="jwt-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				Token
@@ -184,9 +181,8 @@
 			id="jwt-input"
 			bind:value={token}
 			placeholder="Paste a JWT here (header.payload.signature)..."
-			rows="4"
 			spellcheck="false"
-			class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 		></textarea>
 
 		{#if token.trim() && !decoded.ok}
@@ -197,8 +193,9 @@
 		{/if}
 	</div>
 
+	<div class="min-w-0">
 	{#if decoded.ok}
-		<div class="mt-6 grid gap-6 lg:grid-cols-2">
+		<div class="space-y-6">
 			<div>
 				<div class="flex items-center justify-between gap-2">
 					<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Header</p>
@@ -275,5 +272,11 @@
 				or public key.
 			</p>
 		</div>
+	{:else}
+		<div class="flex h-full min-h-64 items-center justify-center border border-dashed border-border p-4 text-center text-sm text-fg-muted">
+			Decoded header and payload will appear here.
+		</div>
 	{/if}
+	</div>
+	</div>
 </section>

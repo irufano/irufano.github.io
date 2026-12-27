@@ -128,25 +128,14 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">Color Converter</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Convert between HEX, RGB, and HSL - edit any field and the others update instantly.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">Color Converter</h1>
 
-	<div class="mt-8 grid grid-cols-2 gap-3 sm:max-w-xs">
-		{#each summaryStats as stat (stat.label)}
-			<div class="rounded-none border border-border bg-bg-alt p-3">
-				<p class="font-mono text-lg font-bold text-accent sm:text-xl">{stat.value}</p>
-				<p class="mt-1 text-xs text-fg-muted">{stat.label}</p>
-			</div>
-		{/each}
-	</div>
-
-	<div class="mt-6 flex flex-col gap-6 sm:flex-row">
-		<div class="flex flex-col items-center gap-3">
+	<div class="grid flex-1 gap-6 lg:grid-cols-2">
+		<div class="flex flex-col gap-2">
+			<div class="flex flex-wrap items-baseline gap-x-3"><p class="font-mono text-xs uppercase tracking-wide text-fg-muted">Preview</p><p class="flex flex-wrap gap-x-3 font-mono text-xs text-fg-muted">{#each summaryStats as stat (stat.label)}<span>{stat.label}: <span class="font-bold text-accent">{stat.value}</span></span>{/each}</p></div>
 			<div
-				class="h-32 w-32 shrink-0 border border-border sm:h-40 sm:w-40"
+				class="min-h-40 w-full flex-1 border border-border"
 				style={`background-color: ${formatRgb({ r, g, b })}`}
 			></div>
 			<div class="flex items-center gap-2">
@@ -166,7 +155,7 @@
 			</div>
 		</div>
 
-		<div class="flex-1 space-y-4">
+		<div class="space-y-4">
 			<div>
 				<label for="hex-field" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					HEX

@@ -197,15 +197,11 @@
 	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
 </svelte:head>
 
-<section class="w-full px-4 py-10 sm:px-6">
-	<h1 class="font-mono text-2xl font-extrabold text-fg sm:text-3xl">AES Encryption</h1>
-	<p class="mt-2 text-sm text-fg-muted">
-		Encrypt and decrypt text with AES-256-GCM. Everything runs locally in your browser - nothing is
-		sent anywhere.
-	</p>
+<section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
+	<h1 class="sr-only">AES Encryption</h1>
 
 	<!-- Mode switch -->
-	<div class="mt-6 flex flex-wrap items-center gap-3">
+	<div class="flex flex-wrap items-center gap-3">
 		<div class="inline-flex rounded-none border border-border">
 			<button
 				onclick={() => {
@@ -282,6 +278,19 @@
 				class="w-24 rounded-none border border-border bg-bg-alt px-2 py-1.5 text-xs text-fg focus:border-accent focus:outline-none"
 			/>
 		</div>
+
+		<button
+			onclick={run}
+			disabled={!canSubmit}
+			class="ml-auto flex items-center cursor-pointer gap-2 rounded-none border border-accent bg-accent px-4 py-2 text-xs font-mono uppercase tracking-wide text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+		>
+			{#if mode === 'encrypt'}
+				<Lock class="h-3.5 w-3.5" />
+			{:else}
+				<KeyRound class="h-3.5 w-3.5" />
+			{/if}
+			{processing ? 'Processing...' : mode === 'encrypt' ? 'Encrypt' : 'Decrypt'}
+		</button>
 	</div>
 
 	<!-- Passphrase -->
@@ -311,8 +320,9 @@
 		</div>
 	</div>
 
+	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-y-0">
 	<!-- Input -->
-	<div class="mt-6">
+	<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 		<div class="flex items-center justify-between gap-2">
 			<label for="input-text" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				{mode === 'encrypt' ? 'Plain text' : 'Cipher text (base64)'}
@@ -342,38 +352,21 @@
 			placeholder={mode === 'encrypt'
 				? 'Type or paste the text you want to encrypt...'
 				: 'Paste the base64 ciphertext you want to decrypt...'}
-			rows="8"
-			class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 		></textarea>
-	</div>
-
-	<!-- Action -->
-	<div class="mt-4">
-		<button
-			onclick={run}
-			disabled={!canSubmit}
-			class="flex items-center cursor-pointer gap-2 rounded-none border border-accent bg-accent px-4 py-2 text-xs font-mono uppercase tracking-wide text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-		>
-			{#if mode === 'encrypt'}
-				<Lock class="h-3.5 w-3.5" />
-			{:else}
-				<KeyRound class="h-3.5 w-3.5" />
-			{/if}
-			{processing ? 'Processing...' : mode === 'encrypt' ? 'Encrypt' : 'Decrypt'}
-		</button>
-	</div>
 
 	{#if error}
 		<div
-			class="mt-4 flex items-start gap-2 rounded-none border border-red-400/50 bg-red-400/10 p-3 text-sm text-red-400"
+			class="mt-2 flex items-start gap-2 rounded-none border border-red-400/50 bg-red-400/10 p-3 text-sm text-red-400"
 		>
 			<TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" />
 			<span>{error}</span>
 		</div>
 	{/if}
+	</div>
 
 	<!-- Output -->
-	<div class="mt-6">
+	<div class="grid grid-rows-[auto_1fr_auto] lg:row-span-3 lg:grid-rows-subgrid">
 		<div class="flex items-center justify-between gap-2">
 			<label for="output-text" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 				{mode === 'encrypt' ? 'Cipher text (base64)' : 'Plain text'}
@@ -398,9 +391,9 @@
 			value={outputText}
 			readonly
 			placeholder="Output will appear here..."
-			rows="8"
-			class="mt-2 w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			class="mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
 		></textarea>
+	</div>
 	</div>
 
 	<div class="mt-6 flex items-start gap-2 rounded-none border border-border bg-bg-alt p-3 text-xs text-fg-muted">
