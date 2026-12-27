@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import PixelBackground from '$lib/components/PixelBackground.svelte';
+	import BorderGrid from '$lib/components/BorderGrid.svelte';
 	import Navbar from '$lib/components/Navbar.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 
 	let isNotFound = $derived(page.status === 404);
 	let title = $derived(isNotFound ? 'Page Not Found' : 'Something Went Wrong');
+	// SvelteKit's own 404 message is just "Not Found", so use a friendlier one there
 	let description = $derived(
-		page.error?.message ??
-			(isNotFound
-				? "The path you're looking for doesn't exist or was moved."
-				: 'An unexpected error occurred. Please try again.')
+		isNotFound
+			? "The path you're looking for doesn't exist or was moved."
+			: (page.error?.message ?? 'An unexpected error occurred. Please try again.')
 	);
+
+	const links = [
+		{ label: 'Home', description: 'Back to home', href: '/' },
+		{ label: 'Posts', description: 'Developer notes and docs', href: '/posts' },
+		{ label: 'Tools', description: 'Tools and utilities', href: '/tools' }
+	];
 </script>
 
 <svelte:head>
@@ -20,58 +26,46 @@
 
 <Navbar />
 <main class="flex min-h-0 flex-1 flex-col">
-	<section
-		class="relative flex w-full flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-4 py-4 sm:px-6"
-	>
-		<PixelBackground />
-
-		<div class="relative z-10 mx-auto max-w-3xl text-center">
+	<BorderGrid {links}>
+		{#snippet intro()}
 			<span
-				class="inline-flex items-center gap-2 rounded-none border border-border px-3 py-1 text-xs text-fg-muted"
+				class="mx-auto mb-4 inline-flex w-fit items-center gap-2 border border-border px-3 py-1 font-mono text-xs text-fg-muted lg:mx-0"
 			>
 				<span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
 				Error {page.status}
 			</span>
 
-			<h1
-				class="mt-4 text-3xl font-extrabold font-mono tracking-tight text-fg sm:text-5xl md:text-6xl"
-			>
+			<h1 class="font-mono text-3xl font-extrabold tracking-tight text-fg sm:text-5xl md:text-6xl">
 				{#if isNotFound}
-					Page Not <span class="text-accent">Found</span>.
+					Page Not <br />
+					<span class="text-accent">Found</span>.
 				{:else}
-					Something <span class="text-accent">Went Wrong</span>.
+					Something <br />Went <span class="text-accent">Wrong</span>.
 				{/if}
 			</h1>
 
-			<p class="mx-auto mt-4 max-w-xl text-sm text-fg-muted sm:text-lg">
+			<p class="mx-auto mt-4 max-w-xl font-mono text-sm font-light text-fg-muted lg:mx-0">
 				{description}
 			</p>
-		</div>
+		{/snippet}
 
-		<div
-			class="relative z-10 mx-auto w-full max-w-sm overflow-hidden rounded-none border border-border bg-bg-alt shadow-sm"
-		>
-			<div class="flex items-center gap-1.5 border-b border-border px-3 py-2">
-				<span class="h-2.5 w-2.5 rounded-full bg-fg-muted/30"></span>
-				<span class="h-2.5 w-2.5 rounded-full bg-fg-muted/30"></span>
-				<span class="h-2.5 w-2.5 rounded-full bg-fg-muted/30"></span>
+		{#snippet upper()}
+			<p
+				aria-hidden="true"
+				class="text-center font-mono text-8xl font-extrabold tracking-tight text-accent"
+			>
+				{page.status}
+			</p>
+		{/snippet}
+
+		{#snippet lower()}
+			<div class="font-mono text-xs break-all text-fg-muted">
+				<p class="text-fg"><span class="select-none text-accent">$</span> cd {page.url.pathname}</p>
+				<p class="mt-1">
+					{isNotFound ? 'cd: no such file or directory' : `exit status ${page.status}`}
+				</p>
 			</div>
-			<div class="flex flex-col gap-2 font-mono text-sm">
-				<a
-					href="/"
-					class="group flex items-center justify-between gap-4 px-4 py-3 transition hover:bg-bg"
-				>
-					<span class="text-fg">
-						<span class="select-none text-accent">$</span> cd ~
-						<span class="text-fg-muted"># back to home</span>
-					</span>
-					<span
-						class="shrink-0 text-fg-muted transition group-hover:translate-x-0.5 group-hover:text-accent"
-						>&rarr;</span
-					>
-				</a>
-			</div>
-		</div>
-	</section>
+		{/snippet}
+	</BorderGrid>
 </main>
 <Footer />
