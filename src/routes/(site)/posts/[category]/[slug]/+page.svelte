@@ -6,6 +6,10 @@
   import { renderMermaidBlocks } from "$lib/client/mermaid";
   import { scrollToHeading } from "$lib/utils/scroll";
   import Toc from "$lib/components/Toc.svelte";
+  import Copy from "lucide-svelte/icons/copy";
+  import Check from "lucide-svelte/icons/check";
+  import X from "lucide-svelte/icons/x";
+  import FileText from "lucide-svelte/icons/file-text";
   import Footer from "$lib/components/Footer.svelte";
   import "$lib/styles/post-content.css";
   import { SITE_URL, DEFAULT_OG_IMAGE } from "$lib/seo";
@@ -302,6 +306,39 @@
   {@html jsonLdScript}
 </svelte:head>
 
+{#snippet tooltip(label: string)}
+  <span
+    class="pointer-events-none absolute right-0 top-full z-30 mt-1 hidden whitespace-nowrap border border-border bg-bg-alt px-2 py-1 font-mono text-[11px] text-fg group-hover:block group-focus-visible:block"
+  >
+    {label}
+  </span>
+{/snippet}
+
+{#snippet markdownActions()}
+  {@const copyLabel =
+    copyState === "copied"
+      ? "Copied"
+      : copyState === "failed"
+        ? "Copy failed"
+        : "Copy as Markdown"}
+  {@const style =
+    "group relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center border border-border text-fg-muted transition hover:border-accent/50 hover:text-fg"}
+  <button type="button" onclick={copyMarkdown} aria-label={copyLabel} class={style}>
+    {#if copyState === "copied"}
+      <Check class="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+    {:else if copyState === "failed"}
+      <X class="h-3.5 w-3.5" aria-hidden="true" />
+    {:else}
+      <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+    {/if}
+    {@render tooltip(copyLabel)}
+  </button>
+  <a href={markdownPath} data-sveltekit-reload aria-label="View raw Markdown" class={style}>
+    <FileText class="h-3.5 w-3.5" aria-hidden="true" />
+    {@render tooltip("View raw Markdown")}
+  </a>
+{/snippet}
+
 <section class="w-full flex-1 overflow-y-auto scrollbar-gutter-stable">
   <div
     class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_260px]"
@@ -309,11 +346,16 @@
     <div class="flex min-w-0 flex-col">
       <article bind:this={articleEl} class="min-w-0">
         <header class="mb-8">
-          <a
-            href={`/posts?category=${data.post.categorySlug}`}
-            class="font-mono text-xs text-accent hover:underline"
-            >{data.post.category}</a
-          >
+          <div class="flex items-center justify-between gap-2">
+            <a
+              href={`/posts?category=${data.post.categorySlug}`}
+              class="font-mono text-xs text-accent hover:underline"
+              >{data.post.category}</a
+            >
+            <div data-no-search class="flex gap-2 lg:hidden">
+              {@render markdownActions()}
+            </div>
+          </div>
           <h1
             class="mt-2 font-mono text-2xl font-extrabold text-fg sm:text-4xl"
           >
@@ -340,28 +382,6 @@
               {/each}
             </div>
           {/if}
-          <div data-no-search class="mt-4 flex flex-wrap gap-2 font-mono text-xs">
-            <button
-              type="button"
-              onclick={copyMarkdown}
-              class="cursor-pointer border border-border px-2.5 py-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
-            >
-              <span aria-live="polite">
-                {copyState === "copied"
-                  ? "Copied"
-                  : copyState === "failed"
-                    ? "Copy failed"
-                    : "Copy as Markdown"}
-              </span>
-            </button>
-            <a
-              href={markdownPath}
-              data-sveltekit-reload
-              class="border border-border px-2.5 py-1 text-fg-muted transition hover:border-accent/50 hover:text-fg"
-            >
-              View raw
-            </a>
-          </div>
         </header>
 
         <div class="prose max-w-none">
@@ -482,7 +502,7 @@
           {/if}
         </form>
 
-        <Toc items={data.post.toc} />
+        <Toc items={data.post.toc} actions={markdownActions} />
       </div>
     </aside>
   </div>

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { TocItem } from '$lib/markdown';
 	import { TOC_ACTIVE_OFFSET } from '$lib/utils/scroll';
 
-	let { items }: { items: TocItem[] } = $props();
+	let { items, actions }: { items: TocItem[]; actions?: Snippet } = $props();
 	let activeId = $state<string | null>(null);
 	let listEl: HTMLElement | undefined = $state();
 	let isScrolling = $state(false);
@@ -69,22 +70,27 @@
 	});
 </script>
 
-{#if items.length}
+{#if items.length || actions}
 	<nav aria-label="Table of contents" class="flex min-h-0 flex-col border-l border-border pl-4 text-sm">
-		<p class="mb-2 flex shrink-0 items-center gap-2 text-xs font-semibold text-fg">
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				class="h-3.5 w-3.5"
-			>
-				<path d="M4 6h16M4 12h10M4 18h16" />
-			</svg>
-			On this page
-		</p>
+		<div class="mb-2 flex shrink-0 items-center justify-between gap-2">
+			<p class="flex items-center gap-2 text-xs font-semibold text-fg">
+				<svg
+					aria-hidden="true"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					class="h-3.5 w-3.5"
+				>
+					<path d="M4 6h16M4 12h10M4 18h16" />
+				</svg>
+				On this page
+			</p>
+			{#if actions}
+				<div class="flex gap-1">{@render actions()}</div>
+			{/if}
+		</div>
 		<ul
 			bind:this={listEl}
 			class="toc-list min-h-0 overflow-y-auto {isScrolling ? 'is-scrolling' : ''}"
