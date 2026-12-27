@@ -2,4 +2,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://irufano.github.io/sitemap.xml
+Sitemap: https://irufano.is-a.dev/sitemap.xml

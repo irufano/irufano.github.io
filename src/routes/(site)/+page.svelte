@@ -30,7 +30,7 @@
 			"@context": "https://schema.org",
 			"@type": "WebSite",
 			"name": "irufano",
-			"url": "https://irufano.github.io/",
+			"url": "https://irufano.is-a.dev/",
 			"description": "Developer notes, tutorials, and docs, plus a growing collection of client-side dev tools."
 		}
 	</script>

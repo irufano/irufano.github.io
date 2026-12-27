@@ -104,7 +104,7 @@ Before pushing, run `bun run build` at least once - the whole site prerenders, s
 SEO for the whole site is centered on one file: `src/lib/seo.ts`.
 
 ```ts
-export const SITE_URL = 'https://irufano.github.io';
+export const SITE_URL = 'https://irufano.is-a.dev';
 export const SITE_NAME = 'irufano';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 ```
@@ -166,7 +166,7 @@ The workflow in `.github/workflows/deploy.yml` triggers automatically on every p
 2. Runs `bun run build`, which prerenders the whole site into `build/`.
 3. Pushes the contents of `build/` to the **`public`** branch (via `peaceiris/actions-gh-pages`), overwriting its history each time.
 
-You can watch progress under the repo's **Actions** tab. Once the workflow finishes, the site is live at `https://irufano.github.io/`.
+You can watch progress under the repo's **Actions** tab. Once the workflow finishes, the site is live at `https://irufano.is-a.dev/`.
 
 To trigger a deploy without pushing new commits, use the **Run workflow** button on the `Deploy to GitHub Pages` workflow (it's also wired to `workflow_dispatch`).
 
@@ -178,7 +178,7 @@ If you deploy under a different username/repo (a project page, e.g. `github.com/
 
 - `paths.base` in `vite.config.ts` - set it to `/<repo-name>`, matching your repo.
 - `SITE_URL` in `src/lib/seo.ts` - the single source of truth for canonical URLs, Open Graph/Twitter tags, and the sitemap (`src/routes/sitemap.xml/+server.ts`).
-- The hardcoded `https://irufano.github.io/sitemap.xml` URL in `static/robots.txt`.
+- The hardcoded `https://irufano.is-a.dev/sitemap.xml` URL in `static/robots.txt`.
 
 ### Troubleshooting
 
