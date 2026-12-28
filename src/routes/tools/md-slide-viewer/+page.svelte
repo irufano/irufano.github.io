@@ -362,8 +362,10 @@
 
 	// Debounce rendering of the current slide so the preview doesn't re-parse on every keystroke.
 	let renderToken = 0;
+	let renderedSlide = 0;
 	$effect(() => {
-		const source = slides[currentSlide] ?? '';
+		const index = currentSlide;
+		const source = slides[index] ?? '';
 		const timer = setTimeout(async () => {
 			const token = ++renderToken;
 			try {
@@ -371,6 +373,13 @@
 				if (token !== renderToken) return;
 				renderedHtml = result.html;
 				renderError = null;
+				// The scroll container is reused across slides, so start a new slide
+				// at the top - but leave the position alone while the same one is edited.
+				if (index !== renderedSlide) {
+					renderedSlide = index;
+					await tick();
+					previewEl?.scrollTo(0, 0);
+				}
 			} catch (err) {
 				if (token !== renderToken) return;
 				renderError = err instanceof Error ? err.message : 'Failed to render slide.';
@@ -1898,6 +1907,12 @@
 		   but this container can only scroll to a non-negative offset, so the
 		   portion pushed above the top edge became permanently unreachable. */
 		justify-content: safe center;
+	}
+	/* Flex items shrink by default, and ones that clip their overflow (code
+	   blocks, table wrappers) can shrink to a sliver on a tall slide. Keep
+	   their natural height so the slide scrolls instead. */
+	.slide-present > :global(*) {
+		flex-shrink: 0;
 	}
 
 	/* Slide theme templates: "Default" sets none of the --slide-* custom
