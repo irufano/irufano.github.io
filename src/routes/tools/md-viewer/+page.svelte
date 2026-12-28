@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { SITE_URL, DEFAULT_OG_IMAGE } from '$lib/seo';
+	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Markdown Viewer - Tools - irufano';
 	const description =
 		'Write or paste Markdown and see it rendered live, with the same math, code highlighting, callouts, tables, and diagrams as a blog post on this site.';
-	const canonicalUrl = `${SITE_URL}/tools/md-viewer`;
 
 	import { tick } from 'svelte';
 	import Copy from 'lucide-svelte/icons/copy';
@@ -204,22 +203,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{title}</title>
-	<meta name="description" content={description} />
-	<link rel="canonical" href={canonicalUrl} />
-
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={canonicalUrl} />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
-	<meta property="og:image" content={DEFAULT_OG_IMAGE} />
-
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={title} />
-	<meta name="twitter:description" content={description} />
-	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-</svelte:head>
+<Seo {title} {description} path="/tools/md-viewer" />
 
 <svelte:window onkeydown={onWindowKeydown} />
 

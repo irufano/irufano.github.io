@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { SITE_URL, DEFAULT_OG_IMAGE } from '$lib/seo';
+	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'MD Slide Viewer - Tools - irufano';
 	const description =
 		'Write Markdown slides separated by ---, then present them as a live slideshow with fullscreen presenting and keyboard navigation.';
-	const canonicalUrl = `${SITE_URL}/tools/md-slide-viewer`;
 
 	import { tick } from 'svelte';
 	import { scale } from 'svelte/transition';
@@ -688,22 +687,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{title}</title>
-	<meta name="description" content={description} />
-	<link rel="canonical" href={canonicalUrl} />
-
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={canonicalUrl} />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
-	<meta property="og:image" content={DEFAULT_OG_IMAGE} />
-
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={title} />
-	<meta name="twitter:description" content={description} />
-	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-</svelte:head>
+<Seo {title} {description} path="/tools/md-slide-viewer" />
 
 <svelte:window
 	onkeydown={onWindowKeydown}

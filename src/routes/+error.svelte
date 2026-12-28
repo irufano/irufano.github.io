@@ -22,6 +22,7 @@
 
 <svelte:head>
 	<title>{page.status} - {title}</title>
+	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <Navbar />

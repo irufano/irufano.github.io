@@ -12,6 +12,7 @@
   import FileText from "lucide-svelte/icons/file-text";
   import Footer from "$lib/components/Footer.svelte";
   import "$lib/styles/post-content.css";
+  import Seo from "$lib/components/Seo.svelte";
   import { SITE_URL, DEFAULT_OG_IMAGE } from "$lib/seo";
   import type { PageData } from "./$types";
 
@@ -46,10 +47,12 @@
 
   const pageTitle = $derived(`${data.post.title} - irufano`);
   const canonicalUrl = $derived(`${SITE_URL}/posts/${data.post.categorySlug}/${data.post.slug}`);
-  const ogImage = $derived(data.post.image ?? DEFAULT_OG_IMAGE);
-  const publishedDate = $derived(new Date(data.post.date).toISOString());
-  const jsonLdScript = $derived.by(() => {
-    const jsonLd = {
+  const ogImage = $derived(data.post.ogImage ?? DEFAULT_OG_IMAGE);
+  // an undated post must not fail the prerender
+  const publishedDate = $derived(
+    data.post.date ? new Date(data.post.date).toISOString() : undefined,
+  );
+  const jsonLd = $derived({
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       headline: data.post.title,
@@ -58,9 +61,8 @@
       datePublished: publishedDate,
       author: { "@type": "Person", name: data.post.author },
       mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-      url: canonicalUrl
-    };
-    return `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}<\/script>`;
+      url: canonicalUrl,
+      keywords: data.post.tags.join(", ")
   });
 
   let articleEl: HTMLElement | undefined = $state();
@@ -277,33 +279,25 @@
 
 <svelte:window onkeydown={handleGlobalKeydown} />
 
+<Seo
+  title={pageTitle}
+  description={data.post.description}
+  path="/posts/{data.post.categorySlug}/{data.post.slug}"
+  image={data.post.ogImage}
+  article={{
+    publishedTime: publishedDate,
+    author: data.post.author,
+    tags: data.post.tags,
+  }}
+  {jsonLd}
+/>
+
 <svelte:head>
-  <title>{pageTitle}</title>
-  <meta name="description" content={data.post.description} />
   <link
     rel="alternate"
     type="text/markdown"
     href="{SITE_URL}{markdownPath}"
   />
-  <link rel="canonical" href={canonicalUrl} />
-
-  <meta property="og:type" content="article" />
-  <meta property="og:url" content={canonicalUrl} />
-  <meta property="og:title" content={data.post.title} />
-  <meta property="og:description" content={data.post.description} />
-  <meta property="og:image" content={ogImage} />
-  <meta property="article:published_time" content={publishedDate} />
-  <meta property="article:author" content={data.post.author} />
-  {#each data.post.tags as tag (tag)}
-    <meta property="article:tag" content={tag} />
-  {/each}
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={data.post.title} />
-  <meta name="twitter:description" content={data.post.description} />
-  <meta name="twitter:image" content={ogImage} />
-
-  {@html jsonLdScript}
 </svelte:head>
 
 {#snippet tooltip(label: string)}

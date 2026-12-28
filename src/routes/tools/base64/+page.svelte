@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { SITE_URL, DEFAULT_OG_IMAGE } from '$lib/seo';
+	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Base64 Encode/Decode - Tools - irufano';
 	const description = 'Encode text to Base64 or decode Base64 back to text.';
-	const canonicalUrl = `${SITE_URL}/tools/base64`;
 
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
@@ -85,22 +84,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{title}</title>
-	<meta name="description" content={description} />
-	<link rel="canonical" href={canonicalUrl} />
-
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={canonicalUrl} />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
-	<meta property="og:image" content={DEFAULT_OG_IMAGE} />
-
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={title} />
-	<meta name="twitter:description" content={description} />
-	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-</svelte:head>
+<Seo {title} {description} path="/tools/base64" />
 
 <section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
 	<h1 class="sr-only">Base64 Encode/Decode</h1>

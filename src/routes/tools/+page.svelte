@@ -1,6 +1,6 @@
 <script lang="ts">
   import { TOOLS, groupToolsByCategory } from "$lib/tools";
-  import { SITE_URL, DEFAULT_OG_IMAGE } from "$lib/seo";
+  import Seo from '$lib/components/Seo.svelte';
   import Search from "lucide-svelte/icons/search";
   import SearchX from "lucide-svelte/icons/search-x";
 
@@ -29,22 +29,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href="{SITE_URL}/tools" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="{SITE_URL}/tools" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:image" content={DEFAULT_OG_IMAGE} />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-</svelte:head>
+<Seo {title} {description} path="/tools" />
 
 <section class="w-full px-4 py-10 sm:px-6">
   <h1 class="sr-only">Tools</h1>

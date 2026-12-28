@@ -17,6 +17,8 @@ export interface PostSummary extends PostFrontmatter {
 	category: string;
 	categorySlug: string;
 	readingTime: number;
+	/** Absolute URL of the link-preview image, when the post has a usable one. */
+	ogImage?: string;
 }
 
 export interface PostDetail extends PostSummary {
@@ -44,6 +46,7 @@ interface PostEntry {
 	content: string;
 	raw: string;
 	readingTime: number;
+	ogImage?: string;
 }
 
 const rawModules = import.meta.glob('/posts/**/*.md', {
@@ -55,6 +58,22 @@ const rawModules = import.meta.glob('/posts/**/*.md', {
 function estimateReadingMinutes(text: string): number {
 	const words = text.trim().split(/\s+/).filter(Boolean).length;
 	return Math.max(1, Math.round(words / 200));
+}
+
+// Link-preview crawlers need a fetchable raster file: no data: URIs, no SVG.
+function findOgImage(image: unknown, content: string): string | undefined {
+	const prose = content.replace(/^```[\s\S]*?^```/gm, '');
+	const inline = prose.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)|<img[^>]*?\ssrc=["']([^"']+)/g);
+	const url = [image, ...Array.from(inline, (m) => m[1] ?? m[2])].find(
+		(src): src is string =>
+			typeof src === 'string' && /^(https?:\/\/|\/).+\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(src)
+	);
+	return url?.startsWith('/') ? absoluteUrl(url) : url;
+}
+
+/** Frontmatter descriptions are shown as plain text, so drop inline Markdown marks. */
+function toPlainText(text: string): string {
+	return text.replace(/\*\*|`/g, '').trim();
 }
 
 const entries: PostEntry[] = Object.entries(rawModules).map(([path, raw]) => {
@@ -71,14 +90,15 @@ const entries: PostEntry[] = Object.entries(rawModules).map(([path, raw]) => {
 		frontmatter: {
 			title: data.title ?? dir,
 			date: data.date ?? '',
-			description: data.description ?? '',
+			description: toPlainText(data.description ?? ''),
 			author: data.author ?? '',
 			tags: Array.isArray(data.tags) ? data.tags : [],
 			image: data.image
 		},
 		content,
 		raw,
-		readingTime: estimateReadingMinutes(content)
+		readingTime: estimateReadingMinutes(content),
+		ogImage: findOgImage(data.image, content)
 	};
 });
 
@@ -88,7 +108,8 @@ function toSummary(entry: PostEntry): PostSummary {
 		slug: entry.slug,
 		category: entry.category,
 		categorySlug: entry.categorySlug,
-		readingTime: entry.readingTime
+		readingTime: entry.readingTime,
+		ogImage: entry.ogImage
 	};
 }
 

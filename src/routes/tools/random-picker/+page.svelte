@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { SITE_URL, DEFAULT_OG_IMAGE } from '$lib/seo';
+	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Random Picker - Tools - irufano';
 	const description =
 		'Paste a list of names or options and pick a random winner, with an animated reveal and pick history.';
-	const canonicalUrl = `${SITE_URL}/tools/random-picker`;
 
 	import { onDestroy } from 'svelte';
 	import Dices from 'lucide-svelte/icons/dices';
@@ -169,22 +168,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{title}</title>
-	<meta name="description" content={description} />
-	<link rel="canonical" href={canonicalUrl} />
-
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={canonicalUrl} />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
-	<meta property="og:image" content={DEFAULT_OG_IMAGE} />
-
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={title} />
-	<meta name="twitter:description" content={description} />
-	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-</svelte:head>
+<Seo {title} {description} path="/tools/random-picker" />
 
 <section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
 	<h1 class="sr-only">Random Picker</h1>
