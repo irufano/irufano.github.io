@@ -9,7 +9,7 @@
 - [Multidimensional Computer Adaptive Testing (MCAT): Procedure and Process](https://irufano.is-a.dev/posts/cat/multidimension-cat-procedure.md): Multidimensional Computer Adaptive Testing (MCAT) extends the classical unidimensional CAT framework to simultaneously estimate multiple latent traits. This document details the theoretical foundations, algorithmic procedures, item selection strategies, ability estimation methods, and stopping rules that govern the MCAT process, with every formula checked against freely-downloadable primary or secondary literature (page/equation numbers cited where verified).
 - [The Actual Procedure and Process of Unidimension Computer Adaptive Testing (CAT)](https://irufano.is-a.dev/posts/cat/unidimension-cat-procedure.md): omputerized Adaptive Testing (CAT) is a form of computer-based testing that adapts in real-time to each test-taker's ability level
 - [Building a CAT Test with Guessing Parameter (3PL IRT) in Concerto Platform](https://irufano.is-a.dev/posts/cat/cat-concerto-platform-build.md): Concerto Platform is open-source online adaptive testing platform.
-- [Computer Adaptive Testing (CAT) Theory](https://irufano.is-a.dev/posts/cat/cat-theory.md): Computer Adaptive Testing is a method of administering tests where **the difficulty of each question adapts in real-time based on the test-taker's ability**.
+- [Computer Adaptive Testing (CAT) Theory](https://irufano.is-a.dev/posts/cat/cat-theory.md): Computer Adaptive Testing is a method of administering tests where the difficulty of each question adapts in real-time based on the test-taker's ability.
 
 ## Claude Code
 
@@ -21,7 +21,7 @@
 - [Developer Testing Standard](https://irufano.is-a.dev/posts/generative-ai/dev_testing_standard.md): Testing yang harus ada di developer.
 - [LLMfy - Technical Features Overview](https://irufano.is-a.dev/posts/generative-ai/llmfy-features.md): A comprehensive technical overview of LLMfy, a Python framework for building LLM-powered applications with multi-provider support, workflow orchestration, vector storage, and more.
 - [Traditional RAG vs Agentic RAG](https://irufano.is-a.dev/posts/generative-ai/traditional-rag-vs-agentic-rag.md): Machine learning is a subset of AI that involves developing algorithms that allow computers to learn from & make predictions or decisions based on data.
-- [Build a Basic Chatbot](https://irufano.is-a.dev/posts/generative-ai/build_basic_chatbot.md): LangGraph` is a library for building stateful, multi-actor applications with LLMs, used to create agent and multi-agent workflows. Compared to other LLM frameworks, it offers these core benefits: cycles, controllability, and persistence. 
+- [Build a Basic Chatbot](https://irufano.is-a.dev/posts/generative-ai/build_basic_chatbot.md): LangGraph is a library for building stateful, multi-actor applications with LLMs, used to create agent and multi-agent workflows. Compared to other LLM frameworks, it offers these core benefits: cycles, controllability, and persistence.
 - [Generative AI Key Concepts](https://irufano.is-a.dev/posts/generative-ai/gen-ai-concepts.md): Machine learning is a subset of AI that involves developing algorithms that allow computers to learn from & make predictions or decisions based on data.
 
 ## Git
