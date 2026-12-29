@@ -22,7 +22,7 @@
 		onnavigate={() => (mobileOpen = false)}
 		oncollapse={() => (collapsed = !collapsed)}
 	/>
-	<div class="flex min-h-0 flex-1 flex-col">
+	<div class="flex min-h-0 min-w-0 flex-1 flex-col">
 		<ToolsNavbar onmenu={() => (mobileOpen = !mobileOpen)} />
 		<main class="min-w-0 flex-1 overflow-y-auto">
 			{@render children()}
