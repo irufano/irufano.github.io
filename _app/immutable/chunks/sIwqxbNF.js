@@ -1,1 +1,0 @@
-import{V as e,_t as t,gt as n,it as r,z as i}from"./CSc8K-7u.js";import{t as a}from"./DmoPLMIV.js";var o=e(`<p class="mt-6 flex items-start gap-1.5 text-xs text-fg-muted"><!> Everything runs in your browser. Nothing you enter here is sent to a server or saved.</p>`);function s(e){var s=o();a(r(s),{class:`mt-0.5 h-3.5 w-3.5 shrink-0`}),n(),t(s),i(e,s)}export{s as t};
