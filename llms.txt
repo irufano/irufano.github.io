@@ -1,6 +1,6 @@
 # irufano
 
-> Developer notes and docs. Each link below is the raw Markdown of one post.
+> Developer notes, docs and learning materials. Each link below is the raw Markdown of one post or material.
 
 ## CAT
 
@@ -40,3 +40,10 @@
 ## NLP
 
 - [Text Classification for Survey Data Using SetFit](https://irufano.is-a.dev/posts/nlp/setfit-tutorial.md): SetFit (Sentence Transformer Fine-Tuning) is a framework for few-shot text classification.
+
+## Materials
+
+- [03 - Database Scaling: Saat Satu Database Tidak Cukup](https://irufano.is-a.dev/materials/system-design/database-scaling.md): Pendalaman scaling database lewat simulasi interaktif: index, N+1, connection pool, read replica, failover, partisi, sharding, shard key, dan consistent hashing.
+- [02 - Caching: Ngebut Tanpa Bikin Data Basi](https://irufano.is-a.dev/materials/system-design/caching.md): Pendalaman caching lewat simulasi interaktif: lapisan cache, strategi baca dan tulis, eviction, TTL, invalidasi, stampede, penetration, avalanche, dan hot key.
+- [01 - System Design 101](https://irufano.is-a.dev/materials/system-design/system-design-101.md): Belajar dasar system design lewat analogi warung kopi dan simulasi interaktif: scaling, load balancer, cache, database, queue, sampai CAP theorem.
+- [01 - Machine Learning 101](https://irufano.is-a.dev/materials/machine-learning/machine-learning-101.md): Kelas dasar machine learning bareng Miko si kucing: klasifikasi, clustering, regresi, gradient descent, overfitting, dan evaluasi lewat simulasi interaktif.

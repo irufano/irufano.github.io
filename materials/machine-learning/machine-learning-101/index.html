@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning 101 - irufano</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14103a;--muted:#56546f;--bg:#f7f8fd;--purple:#6660ea;--lav:#e6e6f7;--lav2:#f1f1fb;--teal:#6cb5a3;--yellow:#f5bd3a;--soft:0 14px 38px #1d1a5a12,0 2px 6px #1d1a5a08}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:500 clamp(16px,.55vw + 1vh,21px)/1.6 Urbanist,system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/88px minmax(0,1fr);overflow:hidden}
+h1,h2,h3{line-height:1.12;letter-spacing:-.015em;font-weight:600}
+h1{font-size:clamp(2.4rem,1.4rem + 3.4vw,5rem)}
+h2{font-size:clamp(2rem,1.2rem + 2.1vw,3.4rem)}
+h3{font-size:1.4em;font-weight:700}
+button,input{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--lav);border:0;border-radius:16px;padding:12px 26px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);transition:background .15s,transform .15s,box-shadow .15s}
+button:hover:not(:disabled),.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #1d1a5a1f}
+button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--purple);color:#fff}
+.dark{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+input[type=range]{display:block;width:100%;accent-color:var(--purple);height:30px}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* purple tab on the left edge, one icon per chapter */
+.rail{grid-row:1/3;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.rail::before,.rail::after{content:"";flex:0 1 90px;min-height:30px}
+.rail::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 90' preserveAspectRatio='none'%3E%3Cpath fill='%236660ea' d='M0 0C0 48 88 40 88 91H0z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.rail::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 90' preserveAspectRatio='none'%3E%3Cpath fill='%236660ea' d='M0 90C0 42 88 50 88 -1H0z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.rail ol{list-style:none;background:var(--purple);display:grid;gap:14px;justify-items:center;margin:-1px 0;padding:4px 0}
+.rail button{width:52px;height:52px;padding:0;background:none;color:#fff;border-radius:17px;box-shadow:none}
+.rail button:hover{background:#ffffff26}
+.rail button[aria-current]{background:#fff;color:var(--purple);box-shadow:0 6px 16px #14103a40}
+
+header{display:flex;align-items:center;gap:12px;padding:22px 48px 8px 40px;font-weight:600}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:1.1em;margin-right:8px}
+.brand svg{width:46px;height:46px;border-radius:50%;background:#f3dfbd}
+/* current section, with the same icon as in the rail */
+#section{display:flex;align-items:center;gap:8px;margin-right:auto;padding:8px 16px 8px 12px;border-radius:14px;background:var(--lav);color:var(--purple);font-weight:700}
+#section .ico{width:20px;height:20px}
+#counter{white-space:nowrap;color:var(--muted);margin-right:6px}
+
+main{position:relative;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;gap:clamp(24px,3.4vw,56px);padding:20px 48px 44px 40px}
+.slide.on{display:grid;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+/* text beside one thing to play with, or text above it */
+.side{grid-template:minmax(0,1fr)/minmax(300px,5fr) minmax(0,8fr)}
+.top{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+/* cards as tall as their content, centred together with the heading; they only shrink on short screens */
+.hug{grid-template:auto minmax(0,max-content)/minmax(0,1fr);align-content:center}
+.hug .card,.hug .flip{padding:22px 22px 26px}
+.hug .art{flex:0 1 auto;aspect-ratio:16/13;min-height:0}
+.hug .strip{grid-template-rows:minmax(0,1fr)}
+.hug .flip{min-height:260px}
+/* same height for both tabs, so the buttons stay put */
+.lead:has(#wayText){min-height:3lh}
+.hero{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+.text{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,24px);min-width:0}
+.lead{color:var(--muted);font-size:1.1em;max-width:60ch}
+.lead b{color:var(--ink)}
+/* one sentence that links a slide to the one before it */
+.bridge{font-weight:600;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.out{font-weight:700;color:var(--purple);min-height:3.2em}
+#stepBox{min-height:8.5em}
+#stepBox h3{color:var(--purple);margin-bottom:8px}
+.big{font-size:1.9em;font-weight:700;line-height:1.1}
+.pair{display:flex;gap:40px}
+.pair span{color:var(--muted)}
+.card{background:#fff;border-radius:40px;corner-shape:squircle;box-shadow:var(--soft);padding:28px;min-width:0}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:26px;min-height:0}
+.item{display:flex;flex-direction:column;gap:10px}
+button.item{align-items:stretch;justify-content:flex-start;text-align:left;font-weight:500;white-space:normal}
+.name{font-size:1.4em;line-height:1.12}
+.more{color:var(--purple)}
+
+/* example of one way of learning: the scene on the left, its three steps on the right */
+dialog{margin:auto;width:min(1080px,92vw);max-height:92dvh;overflow-y:auto;border:0;border-radius:44px;corner-shape:squircle;background:#fff;color:var(--ink);box-shadow:0 30px 80px #14103a40}
+dialog[open]{animation:in .25s ease-out}
+dialog::backdrop{background:#14103a80}
+.demo{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:36px;align-items:center;padding:32px}
+.demo h3{font-size:2em;margin-bottom:6px}
+.demo svg{width:100%;aspect-ratio:1;border-radius:32px;background:var(--lav2);display:block}
+.demo svg svg{border-radius:0;background:none}
+.demo text{font:700 17px Urbanist,system-ui,sans-serif;fill:var(--ink)}
+.demo .mv{transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .4s,color .6s}
+.demo ol{list-style:none;counter-reset:s;display:grid;gap:14px}
+.demo li{counter-increment:s;display:flex;gap:14px;opacity:.45;transition:opacity .3s}
+.demo li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-weight:700;background:var(--lav)}
+.demo li[aria-current]{opacity:1}
+.demo li[aria-current]::before{background:var(--purple);color:#fff}
+.art{flex:1 1 0;width:100%;min-height:90px}
+.cat{width:100%;height:100%;min-height:0;border-radius:56px;corner-shape:squircle;background:#f3dfbd}
+.key{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.95em;color:var(--muted)}
+.key::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.seg{display:inline-flex;gap:4px;background:var(--lav);border-radius:18px;padding:5px;align-self:flex-start}
+.seg button{background:none;color:var(--muted);border-radius:14px;box-shadow:none!important;transform:none!important}
+.seg button[aria-pressed="true"]{background:var(--purple);color:#fff}
+
+.flow{display:flex;align-items:stretch;gap:18px;min-height:0}
+.flow .card{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;font-size:1.15em;text-align:center}
+.op{align-self:center;flex:none;color:var(--purple);font-weight:700;font-size:2em;line-height:1}
+
+/* the grid is drawn past the viewBox, so it fills the card whatever its shape */
+.plot{height:100%;min-height:260px;position:relative;overflow:hidden;padding:0}
+.plot svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);overflow:visible}
+.plot text{font:600 14px Urbanist,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px}
+.plot .legend{position:absolute;right:26px;top:20px;z-index:1;background:#ffffffd9;border-radius:12px;padding:2px 10px}
+
+.data,.mails{height:100%;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:14px;min-height:0}
+.data span,.mail{display:flex;align-items:center;justify-content:center;border-radius:20px;min-height:2.4em;font-weight:700;font-size:1.2em;transition:background .2s}
+.data span{background:var(--lav);color:var(--purple)}
+.data.done span{background:var(--purple);color:#fff}
+.data.done span.test{background:var(--yellow);color:var(--ink)}
+.mailbox{display:flex;flex-direction:column;gap:18px}
+.mailbox .mails{flex:1}
+.mail.tp{background:var(--teal)}.mail.tn{background:var(--lav2)}.mail.fp{background:#f4bcc2}.mail.fn{background:var(--yellow)}
+#metrics{display:grid;gap:14px}
+.stat{display:flex;align-items:center;gap:18px;line-height:1.3}
+.stat small{display:block;color:var(--muted);font-size:.9em}
+.ring{--v:0;flex:none;width:68px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;background:radial-gradient(closest-side,var(--bg) 81%,transparent 83%),conic-gradient(var(--c) calc(var(--v)*1%),#e3e2f1 0)}
+
+.stage{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:26px;min-height:0}
+#pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#pipe button{padding:12px 8px;line-height:1.25}
+#pipe button[aria-pressed="true"]{background:var(--purple);color:#fff}
+.detail{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:28px 48px}
+.detail svg{width:100%;height:100%;min-height:0}
+.detail p{font-size:1.25em;margin-top:12px}
+.detail h3{font-size:2em}
+
+.flip{flex-direction:column;border-radius:40px;padding:28px;white-space:normal;text-align:left;align-items:stretch;background:#fff;box-shadow:var(--soft);font-weight:500}
+.flip .front,.flip .back{flex:1;display:flex;flex-direction:column;gap:12px}
+.flip b{font-size:1.3em;line-height:1.2}
+.flip .back{justify-content:center;font-size:1.1em}
+.flip .back,.flip[aria-expanded="true"] .front{display:none}
+.flip[aria-expanded="true"] .back{display:flex}
+.flip[aria-expanded="true"]{background:var(--purple);color:#fff}
+
+.options{display:grid;gap:14px}
+.options button{justify-content:flex-start;gap:18px;border-radius:24px;font-size:1.15em;text-align:left;background:#fff;box-shadow:var(--soft);padding:16px 22px;white-space:normal}
+.options button::before{content:attr(data-letter);flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--lav);color:var(--purple)}
+.options button.right{background:var(--teal);opacity:1}
+.options button.wrong{background:#f4bcc2;opacity:1}
+
+.menu{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:20px 48px 44px 40px}
+.menu ol{list-style:none;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.menu button{width:100%;height:100%;background:#fff;box-shadow:var(--soft);border-radius:24px;padding:20px 24px;justify-content:flex-start;gap:16px;text-align:left;line-height:1.3}
+.menu .ico{color:var(--purple)}
+
+/* short laptop screens */
+@media(min-width:901px) and (max-height:780px){
+  body{font-size:15.5px}
+  h2{font-size:2.2rem}
+  header{padding-top:14px}
+  .slide{padding-top:12px;padding-bottom:26px}
+  .options button{padding:10px 18px}
+}
+@media(max-width:900px){
+  body{font-size:16px;grid-template-columns:minmax(0,1fr)}
+  .rail,.word,.brand span{display:none}
+  .brand{margin-right:0}
+  .brand svg{width:38px;height:38px}
+  #section{padding:6px 12px}
+  #section .ico{display:none}
+  #counter{margin-right:0;font-size:.95em}
+  header{padding:14px 16px 8px;gap:7px}
+  header button{padding:10px 12px}
+  .slide,.menu{padding:14px 20px 84px}
+  .slide{grid-template:none;grid-auto-rows:max-content;gap:24px;align-content:start}
+  .strip{grid-auto-flow:row;gap:16px}
+  .card,.flip{padding:20px 22px;border-radius:30px}
+  .art,.hug .art{flex:none;height:140px;aspect-ratio:auto}
+  .lead:has(#wayText){min-height:5lh}
+  .hug .strip{grid-template-rows:none}
+  .hug .flip{min-height:0}
+  .cat{height:300px;border-radius:40px}
+  .plot{height:70vw;min-height:250px;padding:0}
+  .plot text{font-size:21px}
+  .plot .legend{position:static;padding:12px 18px 0}
+  .plot svg{top:40px;height:calc(100% - 48px)}
+  .flow{flex-direction:column;gap:6px}
+  .flow .card{flex:none;flex-direction:row;text-align:left;gap:18px;padding:12px 20px}
+  .hug .flow .art{width:76px;height:60px}
+  .hug .flow .card{padding:12px 20px}
+  .data,.mails{gap:8px}
+  .data span,.mail{border-radius:14px;min-height:3em}
+  #pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail{grid-template:none;gap:16px;padding:22px}
+  .detail svg{height:170px}
+  dialog{border-radius:30px}
+  .demo{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+  .demo .text{gap:12px}
+  .demo ol{gap:8px}
+  .demo li,.demo .lead{line-height:1.4}
+  .demo svg{aspect-ratio:4/3;border-radius:24px}
+  .demo h3{font-size:1.6em}
+}
+@media(max-width:350px){.brand{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="Kelas dasar machine learning bareng Miko si kucing: klasifikasi, clustering, regresi, gradient descent, overfitting, dan evaluasi lewat simulasi interaktif.">
+<meta name="author" content="irufano">
+<meta property="og:site_name" content="irufano">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://irufano.is-a.dev/materials/machine-learning/machine-learning-101/">
+<meta property="og:title" content="01 - Machine Learning 101">
+<meta property="og:description" content="Kelas dasar machine learning bareng Miko si kucing: klasifikasi, clustering, regresi, gradient descent, overfitting, dan evaluasi lewat simulasi interaktif.">
+<meta property="og:image" content="https://irufano.is-a.dev/og-image.png">
+<meta property="og:image:alt" content="irufano - The Developer's Second Brain">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-04-03">
+<meta property="article:author" content="irufano">
+<meta property="article:section" content="Machine Learning">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="01 - Machine Learning 101">
+<meta name="twitter:description" content="Kelas dasar machine learning bareng Miko si kucing: klasifikasi, clustering, regresi, gradient descent, overfitting, dan evaluasi lewat simulasi interaktif.">
+<meta name="twitter:image" content="https://irufano.is-a.dev/og-image.png">
+<meta name="twitter:image:alt" content="irufano - The Developer's Second Brain">
+<meta property="article:tag" content="Machine Learning">
+<meta property="article:tag" content="Beginner">
+<link rel="alternate" type="text/markdown" href="https://irufano.is-a.dev/materials/machine-learning/machine-learning-101.md">
+<link rel="canonical" href="https://irufano.is-a.dev/materials/machine-learning/machine-learning-101/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"01 - Machine Learning 101","headline":"01 - Machine Learning 101","description":"Kelas dasar machine learning bareng Miko si kucing: klasifikasi, clustering, regresi, gradient descent, overfitting, dan evaluasi lewat simulasi interaktif.","datePublished":"2026-04-03","author":{"@type":"Person","name":"irufano"},"about":"Machine Learning","keywords":"Machine Learning, Beginner","learningResourceType":"slides","image":"https://irufano.is-a.dev/og-image.png","url":"https://irufano.is-a.dev/materials/machine-learning/machine-learning-101/"}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><style>.o{stroke:#14103a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.n{fill:none}.ns{stroke:none}.w{fill:#fff}.k{fill:#14103a}.p{fill:#6660ea}.v{fill:#dcdaf6}</style></defs>
+<symbol id="cat" viewBox="40 30 690 706"><g stroke="#241c17" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<g stroke="none">
+  <path fill="#fff2d8" d="M62 750C85 640 125 560 190 505H545L585 545 500 642C535 655 552 700 558 750Z"/>
+  <path fill="#eb9f43" d="M543 514c-24 6-32 34-22 58 10 22 40 26 52 14l10-46zM500 645c-18 34-16 74-4 105h62c-6-50-23-90-58-105z"/>
+  <path fill="#ead0a4" d="M182 513c50 18 110 26 151 38-60 22-122 14-151-38z"/>
+  <path fill="#fff2d8" d="M170 225C158 160 148 110 158 72c7-27 27-27 42-12l100 78c60-8 120 0 180 17l115-70c20-15 37-5 35 25-2 70-15 130-25 185 7 55 7 115-15 160-30 40-100 85-170 86-70 7-130 4-175-8-75-18-135-63-140-133 0-60 25-130 65-175z"/>
+  <path fill="#eb9f43" d="M186 58l114 80c60-8 120 0 180 17l74-42-36 97 44 32 34 28c-22 14-60 21-96 22l-125-8c-35-29-43-59-32-101-18 32-43 47-93 50-35 0-55-8-67-19l28-29 17-5q-8-60-42-122z"/>
+  <path fill="#f5a48c" d="M610 96c14-8 14 6 13 24-3 60-11 110-21 148l-48-24 26-24-23-4 25-30-62 22c14-40 48-80 90-112z"/>
+  <g fill="#cf752f"><path d="M347 143c-18 14-46 44-52 66 24-6 40-36 52-66zM397 144c-4 28-22 66-40 78-12-26 2-60 16-79zM441 152c-4 26-26 66-50 76 0-30 14-60 24-80z"/></g>
+  <path fill="#ead0a4" d="M274 352c8-18 38-18 46 0l8 22c-14-14-44-14-58 0zM548 372c-4 40-6 58-24 78 14 14 8 34 0 46 28-10 48-26 62-46-16-14-28-36-30-52z"/>
+</g>
+<path d="M62 750C85 640 125 560 182 513M178 588c-23 42-38 102-43 162M500 642c35 13 52 58 58 108M545 508l40 34"/>
+<path d="M245 533C170 515 108 470 105 400c0-60 25-130 65-175C158 160 148 110 158 72c7-27 27-27 42-12l100 78M266 155c70-26 150-20 214 0l115-70c20-15 37-5 35 25-2 70-15 130-25 185M590 455c-30 40-100 85-170 86" />
+<g stroke-width="9"><path d="M187 86c20 28 36 60 41 93-10-14-24-20-38-21 6 12 14 20 22 27-14 6-22 16-26 30M600 104c-40 31-70 71-82 106 22-15 42-22 64-24-10 14-17 22-27 30 10 0 17 0 23 4-8 12-16 18-26 24M228 254c10 4 22 10 29 18M373 280c10-9 22-17 37-21M68 428l44 2M86 472l39-15M282 428l-2 32-20 15M280 460c16 4 28 12 38 26"/><path fill="#f0774c" d="M262 398c10-8 40-8 50-2 6 6-18 32-27 32s-29-24-23-30z"/></g>
+<path stroke="#ead0a4" stroke-width="10" d="M248 612c-22 22-20 46 4 44 14-2 24-14 26-24-10 30-10 52 8 56 18 0 28-18 30-36-6 26 0 42 14 40 12-2 20-12 24-22M380 632l6-3"/>
+<path fill="#241c17" stroke-width="8" d="M80 270c4-8 12-10 22-8l196 30c18 4 34 2 52-1 60-10 130-4 180 0 14 2 20 8 18 18l-4 26c-2 10-8 12-16 14-4 66-34 92-88 94-66 2-112-30-124-96-4-12-30-12-38 2-14 50-46 72-88 72-62-2-94-46-100-128-8-4-14-12-10-23z"/>
+<g stroke="none" fill="#5c524a"><ellipse cx="244" cy="319" rx="11" ry="14" transform="rotate(-30 244 319)"/><ellipse cx="487" cy="334" rx="19" ry="12" transform="rotate(28 487 334)"/></g>
+<path stroke="#5c524a" stroke-width="4" d="M106 304c4 44 16 70 38 88M236 390c14-6 22-16 26-30M338 340c4 30 16 52 34 66M492 412c14-10 22-26 24-46"/>
+<path fill="#fff2d8" stroke="none" d="M545 335c5-30 45-45 80-30 55 40 83 145 79 235-6 90-64 160-129 152-35-4-65-27-77-50 40-4 62-20 74-50 20-32 28-76 28-118-28-6-46-34-44-74-8-16-2-36 4-46-10-2-17-10-15-19z"/>
+<path d="M498 642c12 23 42 46 77 50 65 8 123-62 129-152 4-90-24-195-79-235-35-15-75 0-80 30-2 15 15 21 30 17 14-4 24-4 34-1M575 352c-23 13-27 33-19 48 19-8 34-10 46-8M556 400c-4 40 19 62 49 70l23 8M600 474c0 46-8 86-28 118"/>
+</g></symbol>
+<symbol id="a-label" viewBox="0 0 160 130"><g class="o"><g transform="rotate(-9 48 64)"><rect class="k" x="23" y="25" width="56" height="80" rx="9"/><rect class="w" x="19" y="21" width="56" height="80" rx="9"/><path class="p" d="M48 45q9-8 15 1t-2 20q-6 9-13 4-7 5-13-4t-2-20q6-9 15-1z"/><path class="n" d="M48 45q-1-7 7-11"/><path class="w ns" d="M38 52q2-5 6-5l-2 9q-4 1-4-4z"/><rect class="k" x="28" y="83" width="38" height="9" rx="4.5"/></g>
+   <g transform="rotate(8 112 66)"><rect class="p" x="88" y="29" width="56" height="80" rx="9"/><rect class="w" x="84" y="25" width="56" height="80" rx="9"/><circle class="v" cx="112" cy="58" r="17"/><path class="n" d="M112 41q3-8 11-8"/><rect class="p" x="93" y="87" width="38" height="9" rx="4.5"/></g>
+   <path class="w" d="M72 92l24 9-10 5-4 11z"/><path class="n" d="M12 18l-6-6M20 12V4M150 14l5-6"/></g></symbol>
+<symbol id="a-groups" viewBox="0 0 160 130"><g class="o"><g stroke-dasharray="5 5"><circle class="v" cx="42" cy="42" r="30"/><circle class="w" cx="118" cy="38" r="26"/><circle class="w" cx="78" cy="98" r="28"/></g>
+   <g><circle class="p" cx="32" cy="36" r="7"/><circle class="p" cx="50" cy="32" r="7"/><circle class="p" cx="42" cy="54" r="7"/><rect class="k" x="103" y="26" width="12" height="12" rx="3"/><rect class="k" x="121" y="28" width="12" height="12" rx="3"/><rect class="k" x="111" y="45" width="12" height="12" rx="3"/><path class="w" d="M66 92l7-12 7 12zM84 98l7-12 7 12zM70 114l7-12 7 12z"/></g>
+   <circle class="n" cx="124" cy="92" r="16" stroke-width="4"/><path class="n" d="M136 104l14 15" stroke-width="7"/><path class="n" d="M115 88q3-7 9-7" stroke="#6660ea"/></g></symbol>
+<symbol id="a-data" viewBox="0 0 160 130"><g class="o"><path class="k" d="M18 34q0-8 8-8h28l9 10h58q8 0 8 8v66q0 8-8 8H26q-8 0-8-8z"/><g transform="rotate(5 90 45)"><rect class="w" x="46" y="12" width="74" height="70" rx="6"/><path class="n" d="M56 26h30M56 37h52M56 48h44" stroke="#6660ea"/></g>
+   <path class="p" d="M12 58q-1-8 8-8h110q9 0 8 8l-7 52q-1 8-9 8H28q-8 0-9-8z"/><rect class="w" x="32" y="66" width="42" height="18" rx="5"/><path class="n" d="M39 75h26"/><path class="n" d="M142 30l8-6M144 44h10"/></g></symbol>
+<symbol id="a-rules" viewBox="0 0 160 130"><g class="o"><rect class="k" x="28" y="16" width="86" height="104" rx="10"/><rect class="w" x="22" y="12" width="86" height="104" rx="10"/><path class="p" d="M22 34V22q0-10 10-10h66q10 0 10 10v12z"/><path class="n" d="M40 6v13M56 6v13M74 6v13M90 6v13" stroke-width="4"/>
+   <path class="n" d="M34 50l4 4 7-8M34 71l4 4 7-8"/><path class="n" d="M54 50h40M54 71h32"/><path class="n" d="M36 90l8 9M44 90l-8 9M54 94h26" stroke="#6660ea"/><path class="w" d="M96 104l36-54 14 9-36 54-16 7z"/><path class="k" d="M132 50l5-8q8-2 14 9l-5 8zM96 104l-2 16 16-7z"/></g></symbol>
+<symbol id="a-answer" viewBox="0 0 160 130"><g class="o"><path class="k" d="M34 14h62l24 24v78q0 6-6 6H34z"/><path class="w" d="M26 8h62l24 24v78q0 6-6 6H32q-6 0-6-6z"/><path class="v" d="M88 8v24h24z"/><path class="n" d="M40 32h34M40 46h56M40 60h30" stroke="#6660ea"/><path class="n" d="M40 74h20"/><circle class="p" cx="106" cy="88" r="25"/><path class="n" d="M94 88l9 10 16-20" stroke="#fff" stroke-width="5"/><path class="n" d="M136 54l7-8M144 68l10-3"/></g></symbol>
+<symbol id="a-chart" viewBox="0 0 160 130"><g class="o"><rect class="k" x="20" y="16" width="124" height="104" rx="12"/><rect class="w" x="14" y="10" width="124" height="104" rx="12"/><path class="p" d="M14 28v-6q0-12 12-12h100q12 0 12 12v6z"/><path class="n" d="M24 19h1M32 19h1M40 19h1" stroke="#fff" stroke-width="4"/><path class="n" d="M30 40v60h94"/><path class="n" d="M34 94l80-52" stroke="#6660ea" stroke-width="4"/><g class="k"><circle cx="46" cy="80" r="4"/><circle cx="62" cy="84" r="4"/><circle cx="78" cy="62" r="4"/><circle cx="94" cy="64" r="4"/><circle cx="108" cy="42" r="4"/></g></g></symbol>
+<symbol id="a-bias" viewBox="0 0 160 130"><g class="o"><path class="n" d="M80 22v84M32 48l96-26" stroke-width="5"/><circle class="p" cx="80" cy="35" r="8"/><path class="k" d="M52 106h56l6 13H46z"/><path class="n" d="M32 48L14 84M32 48l20 36M128 22l-18 34M128 22l20 34"/><path class="p" d="M8 84h50q-4 21-25 21T8 84z"/><path class="w" d="M104 56h50q-4 21-25 21t-25-21z"/><g class="w"><circle cx="22" cy="76" r="8"/><circle cx="38" cy="75" r="8"/><circle cx="30" cy="62" r="8"/></g><circle class="k" cx="129" cy="49" r="7"/></g></symbol>
+<symbol id="a-leak" viewBox="0 0 160 130"><g class="o"><path class="k" d="M34 10h56l20 20v52H34z"/><path class="w" d="M27 5h56l20 20v52H27z"/><path class="v" d="M83 5v20h20z"/><path class="n" d="M39 28h28M39 41h50M39 54h40" stroke="#6660ea"/><path class="p" d="M56 77q-2 12-9 20-6 12 5 14 12-1 8-14-1-9 3-20zM84 77q0 7-4 12-3 8 4 9 8-1 5-9-2-5-1-12z"/><path class="w" d="M28 108h86l-6 17H34z"/><path class="p ns" d="M33 113h76l-3 9H36z"/><circle class="w" cx="126" cy="50" r="17"/><path class="n" d="M126 41v10M126 58h.1" stroke-width="5"/></g></symbol>
+<symbol id="a-memo" viewBox="0 0 160 130"><g class="o"><path class="k" d="M20 94h96v24H20q-9-12 0-24z"/><path class="w" d="M30 99h86v14H30z"/><path class="p" d="M32 68h96v26H32q-9-13 0-26z"/><path class="w" d="M42 74h86v14H42z"/><path class="w" d="M18 44h96v24H18q-9-12 0-24z"/><path class="n" d="M30 51h84M30 60h84"/><path class="v" d="M42 10h70q9 0 9 9v11q0 9-9 9H76L62 50V39H42q-9 0-9-9V19q0-9 9-9z"/><path class="n" d="M50 20h16M76 20h16M50 29h16M76 29h16"/><path class="n" d="M136 50l8-6M140 64h10"/></g></symbol>
+<symbol id="a-stale" viewBox="0 0 160 130"><g class="o"><rect class="k" x="24" y="22" width="94" height="94" rx="12"/><rect class="w" x="18" y="16" width="94" height="94" rx="12"/><path class="p" d="M18 40V28q0-12 12-12h70q12 0 12 12v12z"/><path class="n" d="M40 9v14M65 9v14M90 9v14" stroke-width="4"/><g class="v"><rect x="29" y="50" width="15" height="13" rx="3"/><rect x="51" y="50" width="15" height="13" rx="3"/><rect x="29" y="70" width="15" height="13" rx="3"/><rect x="51" y="70" width="15" height="13" rx="3"/></g><path class="n" d="M73 50l14 13M87 50L73 63" stroke="#b8323c"/><circle class="k" cx="112" cy="90" r="30"/><circle class="w" cx="108" cy="86" r="30"/><path class="n" d="M108 68v18l13 9" stroke-width="4"/><circle class="p" cx="108" cy="86" r="4"/></g></symbol>
+<symbol id="a-ask" viewBox="0 0 160 130"><g class="o"><path class="k" d="M30 20h86q14 0 14 14v44q0 14-14 14H74l-22 22V92H30q-14 0-14-14V34q0-14 14-14z"/><path class="w" d="M24 13h86q14 0 14 14v44q0 14-14 14H68l-22 22V85H24q-14 0-14-14V27q0-14 14-14z"/><path class="n" d="M52 38q2-13 15-13 14 0 14 12 0 8-9 12-5 3-5 9" stroke="#6660ea" stroke-width="8"/><circle class="p ns" cx="67" cy="71" r="5"/><circle class="p" cx="128" cy="98" r="22"/><circle class="w" cx="128" cy="98" r="13"/><circle class="k" cx="128" cy="98" r="4"/><path class="n" d="M128 98l20-22M142 76h7v-7"/></g></symbol>
+<symbol id="a-clean" viewBox="0 0 160 130"><g class="o"><rect class="k" x="20" y="16" width="104" height="92" rx="10"/><rect class="w" x="14" y="10" width="104" height="92" rx="10"/><path class="p" d="M14 32V20q0-10 10-10h84q10 0 10 10v12z"/><path class="n" d="M14 55h104M14 78h104M49 32v70M84 32v70"/><path class="n" d="M24 44h14M59 44h14M94 44h12M24 67h14M59 90h14"/><path class="n" d="M61 62l9 10M70 62l-9 10" stroke="#b8323c"/><rect class="v ns" x="86" y="57" width="30" height="19"/><path class="k" d="M136 34l10 6-24 42-10-6z"/><path class="p" d="M108 72l20 12-6 11-21-12z"/><path class="w" d="M101 83l21 12q-6 18-20 26-6-1-7-6-6 1-9-4-6-1-6-6 15-7 21-22z"/><path class="n" d="M96 114q8-8 11-19M87 110q9-7 13-16"/><path class="n" d="M138 100v12M132 106h12M30 116h10M35 111v10"/></g></symbol>
+<symbol id="a-machine" viewBox="0 0 160 130"><g class="o"><rect class="k" x="20" y="16" width="124" height="82" rx="12"/><rect class="w" x="14" y="11" width="124" height="82" rx="12"/><rect class="p" x="24" y="21" width="104" height="54" rx="6"/><rect class="w" x="54" y="29" width="44" height="38" rx="9"/><rect class="p" x="66" y="38" width="20" height="20" rx="5"/><path class="n" d="M54 38h-9M54 48H40M54 58h-9M98 38h9M98 48h14M98 58h9"/><circle class="k" cx="76" cy="84" r="2.5"/><path class="v" d="M62 96h28l5 18H57z"/><path class="n" d="M44 118h64" stroke-width="5"/></g></symbol>
+<symbol id="a-reward" viewBox="0 0 160 130"><g class="o"><path class="k" d="M44 58h76q22 0 28 34 4 28-14 28-10 0-20-16H64q-10 16-20 16-18 0-14-28 4-34 14-34z"/><path class="w" d="M38 52h76q22 0 28 34 4 28-14 28-10 0-20-16H44q-10 16-20 16-18 0-14-28 6-34 28-34z"/><path class="p" d="M36 63h11v9h9v11h-9v9H36v-9h-9V72h9z"/><circle class="p" cx="114" cy="69" r="6"/><circle class="v" cx="102" cy="81" r="6"/><path class="n" d="M70 76h12M76 52V42"/><path class="p" d="M76 6l5.5 11 12 1.5-9 8.5 2.5 12L76 33l-11 6 2.5-12-9-8.5 12-1.5z"/><path class="n" d="M46 20l-8-4M106 20l8-4M110 34h9M42 34h-9"/></g></symbol>
+<symbol id="apple" viewBox="0 0 80 80"><g class="o" stroke-width="4"><path d="M40 24q14-12 26 2t-4 36q-10 16-22 8-12 8-22-8T14 26q12-14 26-2z" fill="#d2434e"/><path class="n" d="M40 24q-2-10 4-16"/><path class="w ns" d="M24 34q2-6 8-7l-3 12q-6 2-5-5z"/></g></symbol>
+<symbol id="orange" viewBox="0 0 80 80"><g class="o" stroke-width="4"><circle cx="40" cy="45" r="28" fill="#f5bd3a"/><path class="k" d="M40 17q9-15 24-6-9 15-24 6z"/><path class="w ns" d="M24 38q2-7 9-8l-3 12q-7 3-6-4z"/></g></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM14 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 16a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 15a6 6 0 1 1 8 0q-1 1-1 3H9q0-2-1-3z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01"/></symbol>
+<symbol id="i-near" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14M12 2v5M12 17v5M2 12h5M17 12h5M12 12h.1"/></symbol>
+<symbol id="i-groups" viewBox="0 0 24 24"><path d="M7 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6M17 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 14a3 3 0 1 0 0 6 3 3 0 1 0 0-6"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 2 6-7M16 6h4v4"/></symbol>
+<symbol id="i-valley" viewBox="0 0 24 24"><path d="M3 5q4 14 9 14t9-14M12 19v-8M9.5 13.5L12 11l2.5 2.5"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM14 4v16M8 9h3M8 13h3"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 14q3-12 6 0t6 0 6-4"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.1"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><path d="M6 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4M18 4a2 2 0 1 0 0 4 2 2 0 1 0 0-4M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.1"/></symbol>
+<symbol id="i-quiz" viewBox="0 0 24 24"><path d="M4 5h16v12h-8l-4 4v-4H4zM10 9q0-2 2-2t2 2-2 2.5M12 14h.1"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+</svg>
+
+<nav class="rail" aria-label="Bab"><ol id="rail"></ol></nav>
+<header>
+  <a class="brand" href="/materials" aria-label="irufano, semua materi"><svg viewBox="60 40 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#cat" x="40" y="30" width="690" height="706"/></svg><span>irufano</span></a>
+  <span id="section"></span>
+  <span id="counter"></span>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Daftar slide"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></button>
+  <button id="prev" aria-label="Sebelumnya">←</button>
+  <button class="dark" id="next" aria-label="Lanjut"><span class="word">Lanjut</span> →</button>
+</header>
+<main id="deck">
+
+<section class="slide hero" data-icon="home" data-title="Mulai">
+<div class="text"><h1>Machine Learning 101</h1><p class="lead">Miko si kucing mau mengajari komputer belajar dari contoh, bukan dari hafalan aturan.</p><div class="row"><button class="go" data-go="1">Mulai belajar</button></div></div>
+<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+</section>
+
+<section class="slide hug" data-icon="bulb" data-title="Apa itu Machine Learning?">
+<div class="text"><p class="bridge">Mulai dari yang paling dasar: apa bedanya dengan program biasa?</p><h2>Aturannya ditulis, atau ditemukan?</h2><p class="lead"><span id="wayText" aria-live="polite"></span></p><div class="seg"><button data-way="code" aria-pressed="true">Pemrograman biasa</button><button data-way="ml" aria-pressed="false">Machine learning</button></div></div>
+<div class="flow">
+  <div class="card"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-data"/></svg><span id="in1"></span></div><span class="op">+</span>
+  <div class="card"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use id="in2Art" href="#a-rules"/></svg><span id="in2"></span></div><span class="op">→</span>
+  <div class="card"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-machine"/></svg><span>Komputer</span></div><span class="op">→</span>
+  <div class="card"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use id="resultArt" href="#a-answer"/></svg><span id="result"></span></div>
+</div>
+</section>
+
+<section class="slide hug" data-icon="layers" data-title="Tiga Cara Belajar">
+<div class="text"><p class="bridge">Belajar dari contoh yang sudah ditandai, seperti email tadi, baru satu dari tiga cara.</p><h2>Tiga cara belajar</h2><p class="lead">Bedanya ada di <b>petunjuk</b> yang diterima mesin. Klik kartunya untuk melihat contoh.</p></div>
+<div class="strip">
+  <button class="card item" data-demo="supervised" aria-haspopup="dialog"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-label"/></svg><b class="name">Supervised</b><span>Pakai contoh <b>berlabel</b>. Misalnya menebak spam atau harga rumah.</span><b class="more">Lihat contohnya →</b></button>
+  <button class="card item" data-demo="unsupervised" aria-haspopup="dialog"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-groups"/></svg><b class="name">Unsupervised</b><span><b>Tanpa label</b>. Misalnya mengelompokkan pelanggan yang mirip.</span><b class="more">Lihat contohnya →</b></button>
+  <button class="card item" data-demo="reinforcement" aria-haspopup="dialog"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-reward"/></svg><b class="name">Reinforcement</b><span>Belajar dari <b>coba-coba</b>, dengan hadiah dan hukuman. Misalnya pemain game.</span><b class="more">Lihat contohnya →</b></button>
+</div>
+</section>
+
+<section class="slide side" data-icon="tag" data-title="Dari Buah Jadi Titik">
+<div class="text"><p class="bridge">Kita coba cara pertama dulu, <b>supervised</b>.</p><h2>Dari buah jadi titik</h2><p class="lead">Tugasnya: mengajari komputer membedakan apel dan jeruk.</p><div id="stepBox" aria-live="polite"><h3 id="stepTitle"></h3><p id="stepText"></p></div><div class="row"><button id="stepNext" class="go">Langkah berikutnya</button><button id="stepBack">Kembali</button></div></div>
+<div class="card plot"><div class="legend" id="stepLegend"><span class="key" style="--c:#d2434e">Apel</span><span class="key" style="--c:#f5bd3a">Jeruk</span></div><svg id="map" viewBox="0 0 600 340" role="img" aria-label="Buah yang diukur lalu digambar sebagai titik"></svg></div>
+</section>
+
+<section class="slide side" data-icon="near" data-title="Klasifikasi: Tetangga Terdekat">
+<div class="text"><p class="bridge">Buah baru tadi belum punya nama. Sekarang kita tebak.</p><h2>Buah apa ini?</h2><p class="lead">Lihat beberapa contoh terdekat, lalu ikut suara terbanyak. Cara ini bernama <b>k-Nearest Neighbors</b>, dan k adalah jumlah tetangganya. Klik grafik untuk memindahkan buah misterius.</p><label for="k">Jumlah tetangga (k): <b id="kOut"></b><input type="range" id="k" min="1" max="9" step="2" value="3"></label><p class="out" id="knnOut" aria-live="polite"></p><div class="row"><button id="mystery" class="go">Taruh buah acak</button></div></div>
+<div class="card plot"><div class="legend"><span class="key" style="--c:#d2434e">Apel</span><span class="key" style="--c:#f5bd3a">Jeruk</span></div><svg id="knn" viewBox="0 0 600 340" role="img" aria-label="Sebaran apel dan jeruk menurut berat dan kemanisan"></svg></div>
+</section>
+
+<section class="slide side" data-icon="groups" data-title="Clustering: K-Means">
+<div class="text"><p class="bridge">Tadi tiap contoh punya label. Kalau tidak ada label sama sekali? Itu cara kedua, <b>unsupervised</b>.</p><h2>Kelompokkan tanpa diberi tahu</h2><p class="lead">Bayangkan tiap titik adalah pelanggan toko, dan kita mau tahu siapa yang mirip. <b>K-means</b> mengulang dua langkah: titik ikut pusat terdekat, lalu pusat pindah ke tengah anggotanya.</p><p class="out" id="kmOut" aria-live="polite"></p><div class="row"><button id="kmStep" class="go">Langkah berikutnya</button><button id="kmReset">Acak pusat</button></div></div>
+<div class="card plot"><svg id="km" viewBox="0 0 600 340" role="img" aria-label="Titik data yang dikelompokkan menjadi tiga"></svg></div>
+</section>
+
+<section class="slide side" data-icon="trend" data-title="Regresi: Tarik Garis">
+<div class="text"><p class="bridge">Kembali ke <b>supervised</b>. Tadi yang ditebak nama buah, sekarang sebuah angka.</p><h2>Tebak nilai ujian</h2><p class="lead">Tiap titik adalah siswa. Tebakannya berupa garis, dan garis itulah <b>model</b>-nya. Geser sampai <b>error</b> sekecil mungkin, atau biarkan mesin yang menggeser.</p><label for="slope">Kemiringan: <b id="slopeOut"></b><input type="range" id="slope" min="0" max="20" step="0.1" value="3"></label><label for="base">Titik awal: <b id="baseOut"></b><input type="range" id="base" min="0" max="60" step="0.5" value="40"></label><div>Error <div class="big" id="mseOut"></div></div><div class="row"><button id="train" class="go">Latih otomatis</button></div><p class="out" id="regOut" aria-live="polite">Garis merah = seberapa jauh tebakan meleset.</p></div>
+<div class="card plot"><svg id="reg" viewBox="0 0 600 340" role="img" aria-label="Titik jam belajar dan nilai dengan garis tebakan"></svg></div>
+</section>
+
+<section class="slide side" data-icon="valley" data-title="Gradient Descent">
+<div class="text"><p class="bridge">Tombol "Latih otomatis" tadi bisa menemukan garis terbaik sendiri. Begini caranya.</p><h2>Turun bukit sambil merem</h2><p class="lead">Bayangkan bukit yang tingginya adalah error. Rasakan kemiringannya, melangkah turun, ulangi sampai dasar. Itulah <b>gradient descent</b>, dan besar langkahnya disebut <b>learning rate</b>.</p><label for="lr">Learning rate: <b id="lrOut"></b><input type="range" id="lr" min="0.02" max="1.05" step="0.01" value="0.1"></label><p class="out" id="gdOut" aria-live="polite">Coba 0,02 lalu 1,05.</p><div class="row"><button id="descend" class="go">Melangkah 12×</button></div></div>
+<div class="card plot"><svg id="gd" viewBox="0 0 600 340" role="img" aria-label="Kurva error berbentuk lembah dengan jejak langkah"></svg></div>
+</section>
+
+<section class="slide side" data-icon="split" data-title="Latih dan Uji">
+<div class="text"><p class="bridge">Modelnya sudah terlatih. Tapi apakah tebakannya juga bagus untuk data baru?</p><h2>Jangan bocorkan soal ujian</h2><p class="lead">Caranya seperti di sekolah: sebagian data disimpan untuk <b>ujian</b>, dan model hanya belajar dari data <b>latih</b>.</p><p class="out" id="splitOut" aria-live="polite">20 data. Belum dibagi.</p><div class="row"><button id="shuffle" class="go">Bagi 80 / 20</button></div></div>
+<div class="card"><div class="data" id="data"></div></div>
+</section>
+
+<section class="slide side" data-icon="wave" data-title="Overfitting">
+<div class="text"><p class="bridge">Karena ada data uji, kita bisa menangkap model yang cuma menghafal.</p><h2>Hafal bukan berarti paham</h2><p class="lead">Geser kerumitan model dan bandingkan kedua errornya. Terlalu sederhana disebut <b>underfitting</b>, terlalu rumit sampai menghafal disebut <b>overfitting</b>.</p><label for="deg">Kerumitan model: <b id="degOut"></b><input type="range" id="deg" min="1" max="9" value="1"></label><div class="pair"><div><span>Error latih</span><div class="big" id="trainErr"></div></div><div><span>Error uji</span><div class="big" id="testErr"></div></div></div><p class="out" id="fitOut" aria-live="polite"></p></div>
+<div class="card plot"><div class="legend"><span class="key" style="--c:#6660ea">Data latih</span><span class="key" style="--c:#f5bd3a">Data uji</span></div><svg id="fit" viewBox="0 0 600 340" role="img" aria-label="Kurva model di atas data latih dan data uji"></svg></div>
+</section>
+
+<section class="slide side" data-icon="gauge" data-title="Mengukur Hasil">
+<div class="text"><p class="bridge">Tebakan angka dinilai dari jauhnya meleset. Kalau tebakannya "spam" atau "bukan", kita hitung benar dan salahnya.</p><h2>Akurasi saja bisa menipu</h2><p class="lead">Model memberi 20 email skor kecurigaan. Skor di atas ambang dianggap <b>spam</b>. Geser ambangnya dan lihat apa yang dikorbankan.</p><label for="th">Ambang: <b id="thOut"></b><input type="range" id="th" min="0" max="100" value="50"></label><div id="metrics" aria-live="polite"></div></div>
+<div class="card mailbox"><div class="legend"><span class="key" style="--c:#6cb5a3">Spam tertangkap</span><span class="key" style="--c:#f4bcc2">Email baik dibuang</span><span class="key" style="--c:#f5bd3a">Spam lolos</span></div><div class="mails" id="mails"></div></div>
+</section>
+
+<section class="slide top" data-icon="route" data-title="Alur Proyek">
+<div class="text"><p class="bridge">Data, model, latihan, dan ujian sudah kamu kenal. Begini urutannya di proyek nyata.</p><h2>Dari masalah sampai dipakai</h2><p class="lead">Klik tiap tahap. Sebagian besar waktu habis di <b>data</b>.</p></div>
+<div class="stage"><div id="pipe"></div><div class="card detail"><svg viewBox="0 0 160 130" aria-hidden="true"><use id="pipeArt" href="#a-ask"/></svg><div aria-live="polite"><h3 id="pipeTitle"></h3><p id="pipeText"></p></div></div></div>
+</section>
+
+<section class="slide hug" data-icon="warn" data-title="Jebakan Umum">
+<div class="text"><p class="bridge">Di atas kertas alurnya mulus. Di lapangan, empat hal ini sering merusaknya.</p><h2>Yang sering bikin gagal</h2><p class="lead">Klik kartunya untuk melihat penjelasannya.</p></div>
+<div class="strip">
+  <button class="flip" aria-expanded="false"><span class="front"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-bias"/></svg><b>Data bias</b></span><span class="back"><b>Data bias</b><span>Contohnya berat sebelah, maka tebakannya ikut berat sebelah.</span></span></button>
+  <button class="flip" aria-expanded="false"><span class="front"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-leak"/></svg><b>Data leakage</b></span><span class="back"><b>Data leakage</b><span>Info dari data uji ikut terpakai saat latihan. Skornya bagus, di dunia nyata jeblok.</span></span></button>
+  <button class="flip" aria-expanded="false"><span class="front"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-memo"/></svg><b>Menghafal</b></span><span class="back"><b>Menghafal</b><span>Overfitting. Tambah data, sederhanakan model, dan cek di data baru.</span></span></button>
+  <button class="flip" aria-expanded="false"><span class="front"><svg class="art" viewBox="0 0 160 130" aria-hidden="true"><use href="#a-stale"/></svg><b>Model basi</b></span><span class="back"><b>Model basi</b><span>Dunia berubah (<b>drift</b>). Pantau hasilnya dan latih ulang secara berkala.</span></span></button>
+</div>
+</section>
+
+<section class="slide hero" data-icon="quiz" data-title="Kuis">
+<div class="text"><p class="bridge">Tadi model yang diuji, sekarang giliran kamu.</p><p class="lead" id="qCount"></p><h2 id="question"></h2><div class="options" id="options"></div><p class="out" id="quizOut" aria-live="polite" style="min-height:1.6em"></p><div class="row"><button class="go" id="quizNext">Lanjut →</button></div></div>
+<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+</section>
+
+<section class="slide hero" data-icon="flag" data-title="Penutup">
+<div class="text"><p class="bridge">Dari email spam sampai overfitting, dasarnya sudah kamu lewati semua.</p><h2>Data bagus, soal jelas, ujian jujur.</h2><p class="lead">Itu bekal utamanya. Berikutnya coba <b>scikit-learn</b>: data iris untuk klasifikasi, lalu harga rumah untuk regresi.</p><div class="row"><a class="btn go" href="/materials">Materi lainnya</a><button data-go="0">Ulangi</button></div></div>
+<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+</section>
+
+<nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
+</main>
+
+<dialog id="demo" aria-labelledby="demoTitle"><div class="demo">
+<svg id="scene" viewBox="0 0 480 440" aria-hidden="true"></svg>
+<div class="text"><div><h3 id="demoTitle"></h3><p id="demoExample"></p></div><ol id="demoSteps"></ol><p class="lead" id="demoMore"></p><div class="row"><button id="demoReplay" class="go">Putar lagi</button><button id="demoClose">Tutup</button></div></div>
+</div></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const press = (group, on) => group.forEach((b) => b.setAttribute('aria-pressed', b === on));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const num = (v, d = 1) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
+// same seed, same picture on every visit
+const seeded = (seed) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const dot = (x, y, fill, r = 10) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2.5"/>`;
+const line = (x1, y1, x2, y2, stroke = '#14103a', width = 2, dash = '') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}"/>`;
+// reaches past the 600x340 drawing area, so the card is filled whatever its shape
+const GRID = '<path fill="none" stroke="#ecebf7" d="' +
+  Array.from({ length: 31 }, (_, i) => `M${-600 + i * 60} -400V800`).join('') +
+  Array.from({ length: 21 }, (_, i) => `M-600 ${-400 + i * 60}H1200`).join('') + '"/>';
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+// icon, name, first slide of each chapter
+const chapters = [['bulb', 'Kenalan', 0], ['near', 'Model', 3], ['wave', 'Latihan', 7], ['route', 'Praktik', 10], ['quiz', 'Kuis', 13]];
+let current = 0;
+const icon = (id) => `<svg class="ico" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function addItem(list, html, target, label) {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.innerHTML = html;
+  if (label) b.title = b.ariaLabel = label;
+  b.onclick = () => show(target);
+  li.append(b);
+  list.append(li);
+}
+chapters.forEach(([id, name, from]) => addItem($('#rail'), icon(id), from, name));
+slides.forEach((s, i) => addItem($('#menuList'), `${icon(s.dataset.icon)}<span>${i + 1}. ${s.dataset.title}</span>`, i));
+const mark = (buttons, on) => buttons.forEach((b, i) => (i === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+
+function show(i) {
+  current = Math.min(Math.max(i, 0), slides.length - 1);
+  slides.forEach((s, n) => s.classList.toggle('on', n === current));
+  slides[current].scrollTop = 0;
+  const chapter = chapters.findLastIndex(([, , from]) => current >= from);
+  mark($$('#rail button'), chapter);
+  $('#section').innerHTML = `${icon(chapters[chapter][0])}<span>${chapters[chapter][1]}</span>`;
+  $('#counter').textContent = `${current + 1} / ${slides.length}`;
+  $('#prev').disabled = current === 0;
+  $('#next').disabled = current === slides.length - 1;
+  toggleMenu(false);
+  $('#demo').close();
+  history.replaceState(null, '', `#${current + 1}`);
+}
+function toggleMenu(open) {
+  $('#menu').hidden = !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+}
+$('#prev').onclick = () => show(current - 1);
+$('#next').onclick = () => show(current + 1);
+$('#menuBtn').onclick = () => toggleMenu($('#menu').hidden);
+$$('[data-go]').forEach((b) => (b.onclick = () => show(+b.dataset.go)));
+addEventListener('keydown', (e) => {
+  if ($('#demo').open) return;
+  if (e.key === 'Escape') {
+    // claims the key, so the toolbar does not also leave the page
+    if (!$('#menu').hidden) e.preventDefault();
+    return toggleMenu(false);
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+});
+let touch;
+$('#deck').addEventListener('touchstart', (e) => (touch = e.target.closest('input, .plot') ? null : e.touches[0]), { passive: true });
+$('#deck').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX;
+  const dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+$$('.flip').forEach((c) => (c.onclick = () => c.setAttribute('aria-expanded', c.getAttribute('aria-expanded') !== 'true')));
+
+/* ---------- rules vs learning ---------- */
+const ways = {
+  code: ['Data', 'Aturan (kamu tulis)', 'Jawaban', 'Misalnya kamu mau menyaring email spam. Kamu tulis sendiri aturannya: kalau judul email berisi kata "HADIAH", buang. Begitu penipu menggantinya jadi "BONUS", aturanmu tidak mempan lagi.'],
+  ml: ['Data', 'Jawaban (contoh)', 'Aturan (model)', 'Masih soal email spam. Kamu cukup memberi ribuan contoh email yang sudah ditandai spam atau bukan, lalu komputer menemukan sendiri ciri-cirinya.']
+};
+function showWay(way) {
+  $('#in2Art').setAttribute('href', way === 'code' ? '#a-rules' : '#a-answer');
+  $('#resultArt').setAttribute('href', way === 'code' ? '#a-answer' : '#a-rules');
+  [$('#in1').textContent, $('#in2').textContent, $('#result').textContent, $('#wayText').textContent] = ways[way];
+}
+$$('[data-way]').forEach((b) => (b.onclick = () => { press($$('[data-way]'), b); showWay(b.dataset.way); }));
+showWay('code');
+
+/* ---------- k nearest neighbours ---------- */
+const rand = seeded(7);
+const fruit = [...Array(24)].map((_, i) => {
+  const apple = i < 12;
+  return { apple, x: (apple ? 370 : 230) + (rand() - 0.5) * 260, y: (apple ? 130 : 210) + (rand() - 0.5) * 180 };
+});
+let mystery = { x: 300, y: 170 };
+const FRUIT_AXES = GRID + line(40, 318, 590, 318) + line(40, 318, 40, 10) +
+  '<text x="52" y="22">↑ manis</text><text x="588" y="308" text-anchor="end">berat →</text>';
+const fruitDots = fruit.map((f) => dot(f.x, f.y, f.apple ? '#d2434e' : '#f5bd3a')).join('');
+function drawKnn() {
+  const k = +$('#k').value;
+  const near = [...fruit].sort((a, b) => dist(a, mystery) - dist(b, mystery)).slice(0, k);
+  const apples = near.filter((f) => f.apple).length;
+  const isApple = apples > k / 2;
+  $('#knn').innerHTML = FRUIT_AXES +
+    near.map((f) => line(mystery.x, mystery.y, f.x, f.y, '#6660ea', 2.5, '6 5')).join('') +
+    fruitDots +
+    `<use href="#${isApple ? 'apple' : 'orange'}" x="${mystery.x - 26}" y="${mystery.y - 28}" width="52" height="52"/>` +
+    `<text x="${mystery.x}" y="${mystery.y + 40}" text-anchor="middle">misterius</text>`;
+  $('#kOut').textContent = k;
+  $('#knnOut').textContent = `Suara: ${apples} apel, ${k - apples} jeruk. Tebakan: ${isApple ? 'APEL' : 'JERUK'}.`;
+}
+$('#knn').onclick = (e) => {
+  const at = new DOMPoint(e.clientX, e.clientY).matrixTransform($('#knn').getScreenCTM().inverse());
+  mystery = { x: at.x, y: at.y };
+  drawKnn();
+};
+$('#mystery').onclick = () => { mystery = { x: 120 + Math.random() * 360, y: 60 + Math.random() * 220 }; drawKnn(); };
+$('#k').oninput = drawKnn;
+drawKnn();
+
+/* ---------- examples of the three ways of learning ---------- */
+const at = (x, y, scale = 1) => `translate(${x}px,${y}px) scale(${scale})`;
+// a piece of the scene, drawn around its own centre and moved with a transition
+function piece(x, y, html, { scale = 1, opacity = 1, behind = false } = {}) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'mv');
+  g.innerHTML = html;
+  const move = (nx, ny, s = 1, o = 1) => { g.style.transform = at(nx, ny, s); g.style.opacity = o; };
+  move(x, y, scale, opacity);
+  $('#scene')[behind ? 'prepend' : 'append'](g);
+  g.getBoundingClientRect(); // settles the start position, so the first move is animated
+  return { g, move };
+}
+const INK = 'stroke="#14103a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const chip = (text, fill) => `<rect x="-36" y="-15" width="72" height="30" rx="15" fill="${fill}" ${INK}/><text y="6" text-anchor="middle">${text}</text>`;
+const SPAM = chip('spam', '#f4bcc2'), SAFE = chip('aman', '#9fd3c6'), UNKNOWN = chip('?', '#fff');
+const envelope = (tag) => `<g ${INK}><rect x="-42" y="-42" width="84" height="56" rx="9" fill="#fff"/><path fill="none" d="M-39 -37L0 -8 39 -37"/></g><g transform="translate(0 24)">${tag}</g>`;
+const bag = (s, sale) => `<g transform="scale(${s})" ${INK}><path fill="none" d="M-11 -14v-6a11 11 0 0 1 22 0v6"/><path fill="currentColor" d="M-22 -14h44l4 38h-52z"/></g>` +
+  (sale ? '<text y="12" text-anchor="middle" style="font-size:20px">%</text>' : '');
+
+const demos = {
+  supervised: {
+    title: 'Supervised', example: 'Contoh: menyaring email spam',
+    steps: ['Mesin diberi banyak email yang sudah ditandai spam atau aman.', 'Dari tanda itu, ia menemukan polanya.', 'Datang email baru tanpa tanda. Mesin menebak sendiri.'],
+    more: 'Contoh lain: menebak harga rumah, mengenali tulisan tangan.',
+    async play(mark, wait) {
+      const machine = piece(240, 215, '<use href="#a-machine" x="-104" y="-85" width="208" height="170"/>');
+      const note = piece(240, 100, chip('pola!', '#f5bd3a'), { scale: 0, opacity: 0 });
+      const queue = [[70, 72, SPAM], [70, 176, SAFE], [70, 280, SPAM], [70, 384, SAFE]].map(([x, y, tag]) => ({ x, y, ...piece(x - 140, y, envelope(tag), { behind: true }) }));
+      mark(0);
+      await wait(200);
+      queue.forEach((m) => m.move(m.x, m.y));
+      await wait(1300);
+      for (const m of queue) { m.move(240, 205, 0.4); await wait(450); }
+      await wait(500);
+      queue.forEach((m) => m.g.remove());
+      mark(1);
+      for (let i = 0; i < 2; i++) { machine.move(240, 215, 1.1); await wait(500); machine.move(240, 215); await wait(500); }
+      note.move(240, 100, 1.2);
+      await wait(1300);
+      mark(2);
+      for (const [y, answer] of [[130, SPAM], [310, SAFE]]) {
+        const mail = piece(-70, y, envelope(UNKNOWN), { behind: true });
+        mail.move(70, y);
+        await wait(1200);
+        mail.move(240, 205, 0.4);
+        await wait(900);
+        mail.g.innerHTML = envelope(answer);
+        mail.move(410, y, 1.1);
+        await wait(1200);
+      }
+    }
+  },
+  unsupervised: {
+    title: 'Unsupervised', example: 'Contoh: mengelompokkan pelanggan toko',
+    steps: ['Data belanja pelanggan masuk apa adanya, tanpa label.', 'Mesin mendekatkan yang mirip dan memisahkan yang berbeda.', 'Muncul tiga kelompok. Namanya kita yang beri.'],
+    more: 'Contoh lain: mengumpulkan berita yang topiknya sama, menemukan transaksi yang janggal.',
+    async play(mark, wait) {
+      const groups = [
+        { x: 122, y: 100, size: 0.5, fill: '#a9a5f3', name: 'Belanja kecil' },
+        { x: 358, y: 100, size: 0.74, fill: '#9fd3c6', name: 'Belanja besar' },
+        { x: 240, y: 296, size: 0.62, fill: '#f5bd3a', name: 'Pemburu diskon', sale: true }
+      ];
+      const spots = [[60, 70], [170, 60], [290, 80], [410, 60], [110, 160], [230, 150], [350, 165], [430, 210], [55, 260], [165, 250], [285, 250], [390, 310], [95, 370], [215, 360], [320, 380]];
+      const around = [[-25, -28], [25, -28], [-46, 32], [0, 32], [46, 32]];
+      const bags = spots.map(([x, y], i) => {
+        const group = groups[i % 3], [dx, dy] = around[Math.floor(i / 3)];
+        const p = piece(x, y, bag(group.size, group.sale), { scale: 0, opacity: 0 });
+        p.g.style.color = '#fff';
+        return { ...p, x, y, group, dx, dy };
+      });
+      mark(0);
+      for (const b of bags) { b.move(b.x, b.y); await wait(90); }
+      await wait(1500);
+      mark(1);
+      for (const b of bags) { b.move(b.group.x + b.dx, b.group.y + b.dy); b.g.style.color = b.group.fill; await wait(180); }
+      await wait(1100);
+      mark(2);
+      for (const g of groups) {
+        piece(g.x, g.y, `<circle r="84" fill="#fff" stroke="#14103a" stroke-width="3" stroke-dasharray="7 8"/>`, { behind: true, scale: 0.6, opacity: 0 }).move(g.x, g.y);
+        piece(g.x, g.y + 106, `<text text-anchor="middle">${g.name}</text>`, { opacity: 0 }).move(g.x, g.y + 106);
+        await wait(500);
+      }
+    }
+  },
+  reinforcement: {
+    title: 'Reinforcement', example: 'Contoh: Miko belajar main game',
+    steps: ['Miko mencoba jalan lurus. Masuk lubang, nilainya dikurangi.', 'Ia coba lewat atas, masuk lubang juga. Dua jalan itu kini dihindari.', 'Lewat bawah sampai ke bintang, nilainya ditambah. Jalan ini yang akan diulang.'],
+    more: 'Contoh lain: robot belajar berjalan, mengatur lampu lalu lintas.',
+    async play(mark, wait) {
+      const cell = ([c, r]) => [72 + c * 84, 158 + r * 84];
+      const pits = [[2, 1], [3, 0]], goal = [4, 1];
+      let board = '';
+      for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) { const [x, y] = cell([c, r]); board += `<rect x="${x - 38}" y="${y - 38}" width="76" height="76" rx="18" fill="#fff"/>`; }
+      for (const p of pits) { const [x, y] = cell(p); board += `<ellipse cx="${x}" cy="${y + 6}" rx="27" ry="18" fill="#14103a"/>`; }
+      piece(0, 0, board);
+      const trails = piece(0, 0, '');
+      const star = piece(...cell(goal), `<path fill="#f5bd3a" ${INK} d="M0-26l7.5 17 18.500 2-14 12.500 4 18.500-16-10-16 10 4-18.500-14-12.500 18.500-2z"/>`);
+      const score = piece(240, 70, '<text id="points" text-anchor="middle" style="font-size:24px"></text>');
+      const miko = piece(...cell([0, 1]), '<circle r="33" fill="#f3dfbd" stroke="#14103a" stroke-width="4"/><svg x="-27" y="-28" width="54" height="55" viewBox="40 30 690 706"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>');
+      const tries = [
+        [[0, 1], [1, 1], [2, 1]],
+        [[0, 1], [1, 1], [1, 0], [2, 0], [3, 0]],
+        [[0, 1], [1, 1], [1, 2], [2, 2], [3, 2], [4, 2], [4, 1]]
+      ];
+      await wait(700);
+      for (const [i, path] of tries.entries()) {
+        mark(i);
+        score.g.firstChild.textContent = `Percobaan ${i + 1}`;
+        for (const step of path.slice(1)) { miko.move(...cell(step)); await wait(650); }
+        const won = i === tries.length - 1, [x, y] = cell(path.at(-1));
+        score.g.firstChild.textContent = `Percobaan ${i + 1}: ${won ? 'berhasil!' : 'gagal'}`;
+        trails.g.innerHTML += `<polyline points="${path.map(cell).join(' ')}" fill="none" stroke="${won ? '#6cb5a3' : '#e58d97'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${won ? '' : '2 13'}"/>`;
+        const gain = piece(x, y - 30, `<g transform="scale(1.15)">${won ? chip('+10', '#9fd3c6') : chip('−5', '#f4bcc2')}</g>`, { opacity: 0 });
+        gain.move(x, y - 62);
+        if (won) { star.move(x, y - 4, 0); miko.move(x, y, 1.2); await wait(900); miko.move(x, y); return; }
+        miko.move(x, y + 8, 0, 0);
+        await wait(1300);
+        gain.g.remove();
+        miko.move(...cell([0, 1]), 0, 0);
+        await wait(850);
+        miko.move(...cell([0, 1]));
+        await wait(800);
+      }
+    }
+  }
+};
+let demoRun = 0, demoName;
+async function playDemo() {
+  const run = ++demoRun, { steps, play } = demos[demoName];
+  const items = steps.map((text) => { const li = document.createElement('li'); li.textContent = text; return li; });
+  $('#demoSteps').replaceChildren(...items);
+  $('#scene').replaceChildren();
+  // a closed or restarted example stops at its next pause
+  const wait = async (ms) => { await sleep(ms); if (run !== demoRun) throw 'stopped'; };
+  try { await play((i) => mark(items, i), wait); } catch (e) { if (e !== 'stopped') throw e; }
+}
+$$('[data-demo]').forEach((b) => (b.onclick = () => {
+  demoName = b.dataset.demo;
+  const { title, example, more } = demos[demoName];
+  $('#demoTitle').textContent = title;
+  $('#demoExample').textContent = example;
+  $('#demoMore').textContent = more;
+  $('#demo').showModal();
+  playDemo();
+}));
+$('#demoReplay').onclick = playDemo;
+$('#demoClose').onclick = () => $('#demo').close();
+$('#demo').onclick = (e) => { if (e.target === $('#demo')) $('#demo').close(); };
+$('#demo').onclose = () => demoRun++;
+
+/* ---------- from fruit to dots, the way into kNN ---------- */
+const firstFruit = [...fruit].sort((a, b) => dist(a, { x: 430, y: 110 }) - dist(b, { x: 430, y: 110 }))[0];
+const grams = Math.round((100 + (firstFruit.x - 40) * 0.4) / 10) * 10;
+const sweet = Math.round((318 - firstFruit.y) / 30);
+const fact = (y, name, value) => `<rect x="330" y="${y}" width="190" height="72" rx="20" fill="#e6e6f7"/><text x="350" y="${y + 28}" style="stroke:none">${name}</text><text x="350" y="${y + 55}" style="font-size:22px;font-weight:700;fill:#14103a;stroke:none">${value}</text>`;
+const steps = [
+  ['1. Ukur buahnya', 'Komputer tidak mengenal buah, ia hanya mengolah angka. Jadi tiap buah kita ukur berat dan manisnya. Ukuran seperti ini disebut <b>fitur</b>.',
+    () => GRID + '<use href="#apple" x="90" y="80" width="180" height="180"/>' + fact(92, 'Berat', grams + ' gram') + fact(180, 'Manis', sweet + ' dari 10')],
+  ['2. Jadikan titik', 'Dua angka itu menentukan letaknya. Makin berat makin ke kanan, makin manis makin ke atas. Satu buah menjadi satu titik.',
+    () => FRUIT_AXES + line(firstFruit.x, 318, firstFruit.x, firstFruit.y, '#6660ea', 2.5, '6 5') + line(40, firstFruit.y, firstFruit.x, firstFruit.y, '#6660ea', 2.5, '6 5') +
+      dot(firstFruit.x, firstFruit.y, '#d2434e', 13) + `<text x="${firstFruit.x}" y="337" text-anchor="middle">${grams} g</text><text x="30" y="${firstFruit.y + 5}" text-anchor="end">${sweet}</text><use href="#apple" x="${firstFruit.x + 16}" y="${firstFruit.y - 50}" width="44" height="44"/>`],
+  ['3. Kumpulkan contoh', 'Ulangi untuk 24 buah yang sudah kita tahu namanya. Nama itu disebut <b>label</b>. Terlihat polanya: buah sejenis cenderung berdekatan.',
+    () => FRUIT_AXES + fruitDots],
+  ['4. Datang buah baru', 'Berat dan manisnya diketahui, namanya belum. Apel atau jeruk? Petunjuknya ada di titik-titik sekitarnya. Kita tebak di slide berikutnya.',
+    () => FRUIT_AXES + fruitDots + `<circle cx="${mystery.x}" cy="${mystery.y}" r="24" fill="#6660ea" stroke="#fff" stroke-width="4"/><text x="${mystery.x}" y="${mystery.y + 9}" text-anchor="middle" style="font-size:26px;font-weight:700;fill:#fff;stroke:none">?</text>`]
+];
+let step = 0;
+function drawStep() {
+  const [title, text, draw] = steps[step];
+  $('#stepTitle').textContent = title;
+  $('#stepText').innerHTML = text;
+  $('#map').innerHTML = draw();
+  $('#stepLegend').style.visibility = step < 2 ? 'hidden' : '';
+  $('#stepBack').disabled = step === 0;
+  $('#stepNext').textContent = step < steps.length - 1 ? 'Langkah berikutnya' : 'Tebak buahnya →';
+}
+$('#stepNext').onclick = () => { if (step === steps.length - 1) return show(current + 1); step++; drawStep(); };
+$('#stepBack').onclick = () => { step--; drawStep(); };
+drawStep();
+
+/* ---------- k-means ---------- */
+const blob = seeded(11);
+const customers = [[150, 100], [430, 90], [310, 260]].flatMap(([cx, cy]) =>
+  [...Array(12)].map(() => ({ x: cx + (blob() - 0.5) * 150, y: cy + (blob() - 0.5) * 110, c: -1 })));
+const TINTS = ['#6660ea', '#6cb5a3', '#f5bd3a'];
+let centers, assigning, rounds;
+function drawKm() {
+  $('#km').innerHTML = GRID +
+    customers.map((p) => dot(p.x, p.y, p.c < 0 ? '#c3c1dc' : TINTS[p.c], 8)).join('') +
+    centers.map((c, i) => `<rect x="${c.x - 11}" y="${c.y - 11}" width="22" height="22" rx="5" fill="${TINTS[i]}" stroke="#14103a" stroke-width="4"/>`).join('');
+}
+function resetKm() {
+  centers = [...Array(3)].map(() => ({ x: 60 + Math.random() * 480, y: 40 + Math.random() * 260 }));
+  customers.forEach((p) => (p.c = -1));
+  assigning = true;
+  rounds = 0;
+  $('#kmStep').disabled = false;
+  $('#kmOut').textContent = 'Tiga kotak = pusat kelompok, ditaruh acak.';
+  drawKm();
+}
+$('#kmStep').onclick = () => {
+  if (assigning) {
+    let changed = 0;
+    customers.forEach((p) => {
+      const nearest = centers.reduce((best, c, i) => (dist(p, c) < dist(p, centers[best]) ? i : best), 0);
+      if (nearest !== p.c) changed++;
+      p.c = nearest;
+    });
+    $('#kmOut').textContent = changed ? `Titik memilih pusat terdekat: ${changed} berubah warna.` : `Selesai. Stabil setelah ${rounds} putaran.`;
+    $('#kmStep').disabled = !changed;
+  } else {
+    centers.forEach((c, i) => {
+      const mine = customers.filter((p) => p.c === i);
+      if (!mine.length) return;
+      c.x = mine.reduce((s, p) => s + p.x, 0) / mine.length;
+      c.y = mine.reduce((s, p) => s + p.y, 0) / mine.length;
+    });
+    rounds++;
+    $('#kmOut').textContent = 'Pusat pindah ke tengah anggotanya.';
+  }
+  assigning = !assigning;
+  drawKm();
+};
+$('#kmReset').onclick = resetKm;
+resetKm();
+
+/* ---------- linear regression ---------- */
+const study = [[1, 28], [2, 33], [3, 47], [4, 52], [5, 68], [6, 72], [7, 88], [8, 93]];
+const px = (h) => 40 + h * 62, py = (score) => 320 - score * 2.8;
+const mse = (m, b) => study.reduce((s, [x, y]) => s + (m * x + b - y) ** 2, 0) / study.length;
+function drawReg() {
+  const m = +$('#slope').value, b = +$('#base').value;
+  $('#reg').innerHTML = GRID +
+    '<text x="12" y="20">↑ nilai</text><text x="490" y="336">jam belajar →</text>' +
+    study.map(([x, y]) => line(px(x), py(y), px(x), py(m * x + b), '#d2434e', 4)).join('') +
+    line(px(0), py(b), px(9), py(m * 9 + b), '#6660ea', 5) +
+    study.map(([x, y]) => dot(px(x), py(y), '#14103a')).join('');
+  $('#slopeOut').textContent = num(m);
+  $('#baseOut').textContent = num(b);
+  $('#mseOut').textContent = num(mse(m, b));
+}
+let training = false;
+$('#slope').oninput = $('#base').oninput = () => { if (!training) drawReg(); };
+$('#train').onclick = async () => {
+  training = true;
+  $('#train').disabled = $('#slope').disabled = $('#base').disabled = true;
+  const meanX = study.reduce((s, [x]) => s + x, 0) / study.length;
+  let m = +$('#slope').value, mid = +$('#base').value + m * meanX;
+  for (let step = 1; step <= 40; step++) {
+    // centring x lets slope and height be learned without disturbing each other
+    let dm = 0, dmid = 0;
+    study.forEach(([x, y]) => {
+      const miss = m * (x - meanX) + mid - y;
+      dm += 2 * miss * (x - meanX) / study.length;
+      dmid += 2 * miss / study.length;
+    });
+    m -= 0.05 * dm;
+    mid -= 0.15 * dmid;
+    $('#slope').value = m;
+    $('#base').value = mid - m * meanX;
+    drawReg();
+    $('#regOut').textContent = `Langkah ${step} dari 40…`;
+    await sleep(60);
+  }
+  $('#regOut').textContent = 'Selesai. Mesin menemukan garis terbaik dengan mengecilkan error sedikit demi sedikit.';
+  training = false;
+  $('#train').disabled = $('#slope').disabled = $('#base').disabled = false;
+};
+drawReg();
+
+/* ---------- gradient descent ---------- */
+const gx = (w) => 300 + (w - 3) * 75, gy = (w) => 300 - (w - 3) ** 2 * 18;
+let descent = 0;
+function drawHill(path) {
+  const curve = [...Array(81)].map((_, i) => { const w = -1 + i * 0.1; return `${gx(w)},${gy(w)}`; }).join(' ');
+  const last = path[path.length - 1];
+  $('#gd').innerHTML = GRID +
+    `<polygon points="${curve} 900,700 -300,700" fill="#e6e6f7"/><polyline points="${curve}" fill="none" stroke="#14103a" stroke-width="4"/>` +
+    '<text x="300" y="328" text-anchor="middle">model terbaik</text>' +
+    `<polyline points="${path.map((w) => `${gx(w)},${gy(w)}`).join(' ')}" fill="none" stroke="#6660ea" stroke-width="2.5" stroke-dasharray="6 5"/>` +
+    path.map((w) => dot(gx(w), gy(w), '#a9a5f3', 7)).join('') +
+    dot(gx(last), gy(last), '#6660ea', 14);
+}
+const resetHill = () => {
+  descent++;
+  $('#lrOut').textContent = num(+$('#lr').value, 2);
+  drawHill([0]);
+};
+$('#lr').oninput = resetHill;
+$('#descend').onclick = async () => {
+  resetHill();
+  const run = descent, lr = +$('#lr').value;
+  const path = [0];
+  for (let i = 0; i < 12 && run === descent; i++) {
+    const w = path[path.length - 1];
+    path.push(w - lr * 2 * (w - 3));
+    drawHill(path);
+    await sleep(280);
+  }
+  if (run !== descent) return;
+  const gap = Math.abs(path[path.length - 1] - 3);
+  $('#gdOut').textContent = gap > 3 ? 'Kebablasan! Langkah terlalu besar, makin lama makin jauh.'
+    : gap > 0.3 ? (lr < 0.5 ? 'Terlalu pelan, belum sampai dasar.' : 'Zig-zag, lompat bolak-balik melewati dasar.')
+    : 'Sampai di dasar lembah.';
+};
+resetHill();
+
+/* ---------- train / test ---------- */
+function drawData(testSet) {
+  const split = testSet.size > 0;
+  $('#data').classList.toggle('done', split);
+  $('#data').replaceChildren(...[...Array(20)].map((_, i) => {
+    const el = document.createElement('span');
+    el.textContent = i + 1;
+    if (testSet.has(i)) el.className = 'test';
+    return el;
+  }));
+}
+drawData(new Set());
+$('#shuffle').onclick = () => {
+  const order = [...Array(20).keys()];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  drawData(new Set(order.slice(0, 4)));
+  $('#splitOut').textContent = '16 data latih (ungu) untuk belajar, 4 data uji (kuning) disimpan sampai ujian.';
+};
+
+/* ---------- overfitting ---------- */
+const noise = seeded(3910);
+const truth = (x) => Math.sin(x * 3.2) * 0.65;
+const sample = (xs) => xs.map((x) => [x, truth(x) + (noise() - 0.5) * 0.5]);
+const trainSet = sample([...Array(10)].map((_, i) => -1 + i * (2 / 9)));
+const testSet = sample([...Array(10)].map((_, i) => -0.92 + i * 0.2));
+// least squares through the normal equations, solved by Gaussian elimination
+function polyfit(points, degree) {
+  const n = degree + 1;
+  const a = [...Array(n)].map((_, r) => [
+    ...[...Array(n)].map((_, c) => points.reduce((s, [x]) => s + x ** (r + c), r === c ? 1e-9 : 0)),
+    points.reduce((s, [x, y]) => s + y * x ** r, 0)
+  ]);
+  for (let col = 0; col < n; col++) {
+    for (let r = col + 1; r < n; r++) {
+      const f = a[r][col] / a[col][col];
+      for (let c = col; c <= n; c++) a[r][c] -= f * a[col][c];
+    }
+  }
+  const w = Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) w[r] = (a[r][n] - w.reduce((s, v, c) => s + a[r][c] * v, 0)) / a[r][r];
+  return (x) => w.reduce((s, v, i) => s + v * x ** i, 0);
+}
+const fx = (x) => 30 + (x + 1) * 270, fy = (y) => 170 - y * 140;
+function drawFit() {
+  const degree = +$('#deg').value;
+  const model = polyfit(trainSet, degree);
+  const error = (points) => points.reduce((s, [x, y]) => s + (model(x) - y) ** 2, 0) / points.length;
+  const curve = [...Array(201)].map((_, i) => { const x = -1 + i * 0.01; return `${fx(x)},${Math.max(-40, Math.min(380, fy(model(x))))}`; }).join(' ');
+  $('#fit').innerHTML = GRID +
+    `<polyline points="${curve}" fill="none" stroke="#6660ea" stroke-width="4"/>` +
+    trainSet.map(([x, y]) => dot(fx(x), fy(y), '#6660ea')).join('') +
+    testSet.map(([x, y]) => dot(fx(x), fy(y), '#f5bd3a')).join('');
+  $('#degOut').textContent = degree;
+  $('#trainErr').textContent = num(error(trainSet), 3);
+  $('#testErr').textContent = num(error(testSet), 3);
+  $('#fitOut').textContent = degree < 3 ? 'Underfitting: polanya belum tertangkap.'
+    : degree < 6 ? 'Pas: mengikuti pola, mengabaikan noise.'
+    : 'Overfitting: makin nempel di data latih, makin ngawur di data uji.';
+}
+$('#deg').oninput = drawFit;
+drawFit();
+
+/* ---------- threshold ---------- */
+const mails = [[96, 1], [91, 1], [88, 1], [83, 1], [77, 1], [72, 0], [69, 1], [61, 1], [55, 0], [48, 1], [44, 0], [37, 0], [33, 1], [28, 0], [24, 0], [19, 0], [15, 0], [11, 0], [7, 0], [3, 0]];
+function drawMails() {
+  const t = +$('#th').value;
+  const count = { tp: 0, fp: 0, fn: 0, tn: 0 };
+  $('#mails').replaceChildren(...mails.map(([score, spam]) => {
+    const flagged = score > t;
+    const kind = flagged ? (spam ? 'tp' : 'fp') : (spam ? 'fn' : 'tn');
+    count[kind]++;
+    const el = document.createElement('span');
+    el.className = `mail ${kind}`;
+    el.textContent = score;
+    return el;
+  }));
+  const share = (a, b) => (b ? Math.round(a / b * 100) : 0);
+  $('#thOut').textContent = t;
+  $('#metrics').innerHTML = [
+    ['Akurasi', count.tp + count.tn, mails.length, 'tebakan yang benar', 'var(--purple)'],
+    ['Precision', count.tp, count.tp + count.fp, 'yang dibuang memang spam', 'var(--teal)'],
+    ['Recall', count.tp, count.tp + count.fn, 'spam yang berhasil tertangkap', 'var(--yellow)']
+  ].map(([name, a, b, note, color]) => `<div class="stat"><div class="ring" style="--v:${share(a, b)};--c:${color}">${b ? share(a, b) + '%' : '-'}</div><div><b>${name}</b><small>${note}</small></div></div>`).join('');
+}
+$('#th').oninput = drawMails;
+drawMails();
+
+/* ---------- project pipeline ---------- */
+const stages = [
+  ['Rumuskan soal', 'Apa yang mau ditebak, dan apa gunanya? Kadang jawabannya tidak perlu ML sama sekali.'],
+  ['Kumpulkan data', 'Cukup banyak, relevan, dan mewakili kondisi saat model dipakai.'],
+  ['Bersihkan', 'Isi atau buang data kosong, perbaiki salah ketik, samakan satuan.'],
+  ['Latih', 'Mulai dari model sederhana sebagai patokan, baru coba yang lebih rumit.'],
+  ['Evaluasi', 'Uji di data yang belum pernah dilihat, pakai ukuran yang sesuai soalnya.'],
+  ['Pakai & pantau', 'Pasang di produk, awasi kualitasnya, latih ulang saat mulai meleset.']
+];
+const stageArt = ['a-ask', 'a-data', 'a-clean', 'a-machine', 'a-answer', 'a-chart'];
+function showStage(i) {
+  $('#pipeArt').setAttribute('href', `#${stageArt[i]}`);
+  const buttons = $$('#pipe button');
+  press(buttons, buttons[i]);
+  [$('#pipeTitle').textContent, $('#pipeText').textContent] = stages[i];
+}
+stages.forEach(([name], i) => {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => showStage(i);
+  $('#pipe').append(b);
+});
+showStage(0);
+
+/* ---------- quiz ---------- */
+const quiz = [
+  ['Menebak harga rumah dari luas dan lokasi termasuk…', ['Regresi', 'Clustering', 'Reinforcement'], 0, 'Yang ditebak berupa angka.'],
+  ['Mengelompokkan pelanggan tanpa label disebut…', ['Supervised', 'Unsupervised', 'Overfitting'], 1, 'Mesin mencari kemiripan sendiri.'],
+  ['Skor latihan 99%, di data uji 60%. Ini…', ['Underfitting', 'Data bersih', 'Overfitting'], 2, 'Modelnya menghafal.'],
+  ['Learning rate terlalu besar membuat…', ['Belajar pelan', 'Error bisa melompat makin jauh', 'Data bertambah'], 1, 'Langkahnya melewati dasar lembah.'],
+  ['Takut email penting ikut terbuang. Perhatikan…', ['Precision', 'Jumlah data', 'Learning rate'], 0, 'Precision: dari yang dibuang, berapa memang spam.']
+];
+let q = 0, score = 0;
+function drawQuiz() {
+  const over = q === quiz.length;
+  $('#options').replaceChildren();
+  $('#quizOut').textContent = over ? 'Terima kasih sudah ikut ujian kecilnya.' : '';
+  $('#quizNext').textContent = over ? '↺ Ulangi kuis' : 'Lanjut →';
+  $('#quizNext').disabled = !over;
+  $('#qCount').textContent = over ? 'Selesai!' : `Soal ${q + 1} dari ${quiz.length}`;
+  if (over) {
+    $('#question').textContent = `Skor ${score}/${quiz.length}. ${score === quiz.length ? 'Miko bangga!' : score >= 3 ? 'Sudah mantap.' : 'Ulang sebentar, pasti bisa.'}`;
+    return;
+  }
+  const [question, options, answer, why] = quiz[q];
+  $('#question').textContent = question;
+  options.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.dataset.letter = 'ABC'[i];
+    b.textContent = text;
+    b.onclick = () => {
+      [...$('#options').children].forEach((o, n) => { o.disabled = true; if (n === answer) o.classList.add('right'); });
+      if (i === answer) score++; else b.classList.add('wrong');
+      $('#quizOut').textContent = `${i === answer ? 'Benar!' : 'Belum tepat.'} ${why}`;
+      $('#quizNext').disabled = false;
+    };
+    $('#options').append(b);
+  });
+}
+$('#quizNext').onclick = () => {
+  if (q === quiz.length) { q = 0; score = 0; } else q++;
+  drawQuiz();
+};
+drawQuiz();
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+<script src="/material-toolbar.js" data-themes="{&quot;catppuccin&quot;:{&quot;bg&quot;:&quot;#1e1e2e&quot;,&quot;bg-alt&quot;:&quot;#181825&quot;,&quot;fg&quot;:&quot;#cdd6f4&quot;,&quot;fg-muted&quot;:&quot;#a6adc8&quot;,&quot;border&quot;:&quot;#313244&quot;,&quot;accent&quot;:&quot;#cba6f7&quot;,&quot;accent-fg&quot;:&quot;#1e1e2e&quot;},&quot;terminal&quot;:{&quot;bg&quot;:&quot;#0a0a0a&quot;,&quot;bg-alt&quot;:&quot;#111111&quot;,&quot;fg&quot;:&quot;#d4d4d4&quot;,&quot;fg-muted&quot;:&quot;#8a8a8a&quot;,&quot;border&quot;:&quot;#262626&quot;,&quot;accent&quot;:&quot;#4ade80&quot;,&quot;accent-fg&quot;:&quot;#052e12&quot;},&quot;tokyo-night&quot;:{&quot;bg&quot;:&quot;#1a1b26&quot;,&quot;bg-alt&quot;:&quot;#16161e&quot;,&quot;fg&quot;:&quot;#c0caf5&quot;,&quot;fg-muted&quot;:&quot;#565f89&quot;,&quot;border&quot;:&quot;#292e42&quot;,&quot;accent&quot;:&quot;#7aa2f7&quot;,&quot;accent-fg&quot;:&quot;#16161e&quot;},&quot;dracula&quot;:{&quot;bg&quot;:&quot;#282a36&quot;,&quot;bg-alt&quot;:&quot;#21222c&quot;,&quot;fg&quot;:&quot;#f8f8f2&quot;,&quot;fg-muted&quot;:&quot;#6272a4&quot;,&quot;border&quot;:&quot;#44475a&quot;,&quot;accent&quot;:&quot;#bd93f9&quot;,&quot;accent-fg&quot;:&quot;#1e1f29&quot;},&quot;nord&quot;:{&quot;bg&quot;:&quot;#2e3440&quot;,&quot;bg-alt&quot;:&quot;#272c36&quot;,&quot;fg&quot;:&quot;#e5e9f0&quot;,&quot;fg-muted&quot;:&quot;#9aa5ba&quot;,&quot;border&quot;:&quot;#3b4252&quot;,&quot;accent&quot;:&quot;#88c0d0&quot;,&quot;accent-fg&quot;:&quot;#1b1f27&quot;},&quot;gruvbox&quot;:{&quot;bg&quot;:&quot;#282828&quot;,&quot;bg-alt&quot;:&quot;#1d2021&quot;,&quot;fg&quot;:&quot;#ebdbb2&quot;,&quot;fg-muted&quot;:&quot;#a89984&quot;,&quot;border&quot;:&quot;#3c3836&quot;,&quot;accent&quot;:&quot;#fe8019&quot;,&quot;accent-fg&quot;:&quot;#1d2021&quot;},&quot;one-dark&quot;:{&quot;bg&quot;:&quot;#282c34&quot;,&quot;bg-alt&quot;:&quot;#21252b&quot;,&quot;fg&quot;:&quot;#abb2bf&quot;,&quot;fg-muted&quot;:&quot;#5c6370&quot;,&quot;border&quot;:&quot;#3a3f4b&quot;,&quot;accent&quot;:&quot;#61afef&quot;,&quot;accent-fg&quot;:&quot;#1b1d23&quot;},&quot;solarized&quot;:{&quot;bg&quot;:&quot;#002b36&quot;,&quot;bg-alt&quot;:&quot;#073642&quot;,&quot;fg&quot;:&quot;#839496&quot;,&quot;fg-muted&quot;:&quot;#586e75&quot;,&quot;border&quot;:&quot;#0a3b47&quot;,&quot;accent&quot;:&quot;#268bd2&quot;,&quot;accent-fg&quot;:&quot;#002b36&quot;},&quot;kanagawa&quot;:{&quot;bg&quot;:&quot;#1f1f28&quot;,&quot;bg-alt&quot;:&quot;#16161d&quot;,&quot;fg&quot;:&quot;#dcd7ba&quot;,&quot;fg-muted&quot;:&quot;#727169&quot;,&quot;border&quot;:&quot;#2a2a37&quot;,&quot;accent&quot;:&quot;#7e9cd8&quot;,&quot;accent-fg&quot;:&quot;#1f1f28&quot;},&quot;rose-pine&quot;:{&quot;bg&quot;:&quot;#191724&quot;,&quot;bg-alt&quot;:&quot;#1f1d2e&quot;,&quot;fg&quot;:&quot;#e0def4&quot;,&quot;fg-muted&quot;:&quot;#6e6a86&quot;,&quot;border&quot;:&quot;#26233a&quot;,&quot;accent&quot;:&quot;#c4a7e7&quot;,&quot;accent-fg&quot;:&quot;#191724&quot;},&quot;vesper&quot;:{&quot;bg&quot;:&quot;#101010&quot;,&quot;bg-alt&quot;:&quot;#171717&quot;,&quot;fg&quot;:&quot;#ffffff&quot;,&quot;fg-muted&quot;:&quot;#8a8a8a&quot;,&quot;border&quot;:&quot;#262626&quot;,&quot;accent&quot;:&quot;#ffc799&quot;,&quot;accent-fg&quot;:&quot;#101010&quot;},&quot;catppuccin-latte&quot;:{&quot;bg&quot;:&quot;#eff1f5&quot;,&quot;bg-alt&quot;:&quot;#e6e9ef&quot;,&quot;fg&quot;:&quot;#4c4f69&quot;,&quot;fg-muted&quot;:&quot;#6c6f85&quot;,&quot;border&quot;:&quot;#ccd0da&quot;,&quot;accent&quot;:&quot;#8839ef&quot;,&quot;accent-fg&quot;:&quot;#eff1f5&quot;},&quot;terminal-light&quot;:{&quot;bg&quot;:&quot;#fafafa&quot;,&quot;bg-alt&quot;:&quot;#f6f6f6&quot;,&quot;fg&quot;:&quot;#171717&quot;,&quot;fg-muted&quot;:&quot;#737373&quot;,&quot;border&quot;:&quot;#e5e5e5&quot;,&quot;accent&quot;:&quot;#16a34a&quot;,&quot;accent-fg&quot;:&quot;#fafafa&quot;},&quot;tokyo-day&quot;:{&quot;bg&quot;:&quot;#e1e2e7&quot;,&quot;bg-alt&quot;:&quot;#d5d6db&quot;,&quot;fg&quot;:&quot;#343b58&quot;,&quot;fg-muted&quot;:&quot;#6172b0&quot;,&quot;border&quot;:&quot;#c4c8da&quot;,&quot;accent&quot;:&quot;#34548a&quot;,&quot;accent-fg&quot;:&quot;#e1e2e7&quot;},&quot;gruvbox-light&quot;:{&quot;bg&quot;:&quot;#fbf1c7&quot;,&quot;bg-alt&quot;:&quot;#f2e5bc&quot;,&quot;fg&quot;:&quot;#3c3836&quot;,&quot;fg-muted&quot;:&quot;#7c6f64&quot;,&quot;border&quot;:&quot;#ebdbb2&quot;,&quot;accent&quot;:&quot;#af3a03&quot;,&quot;accent-fg&quot;:&quot;#fbf1c7&quot;},&quot;one-light&quot;:{&quot;bg&quot;:&quot;#fafafa&quot;,&quot;bg-alt&quot;:&quot;#f0f0f0&quot;,&quot;fg&quot;:&quot;#383a42&quot;,&quot;fg-muted&quot;:&quot;#a0a1a7&quot;,&quot;border&quot;:&quot;#e5e5e6&quot;,&quot;accent&quot;:&quot;#4078f2&quot;,&quot;accent-fg&quot;:&quot;#fafafa&quot;},&quot;solarized-light&quot;:{&quot;bg&quot;:&quot;#fdf6e3&quot;,&quot;bg-alt&quot;:&quot;#eee8d5&quot;,&quot;fg&quot;:&quot;#657b83&quot;,&quot;fg-muted&quot;:&quot;#93a1a1&quot;,&quot;border&quot;:&quot;#e4ddc8&quot;,&quot;accent&quot;:&quot;#268bd2&quot;,&quot;accent-fg&quot;:&quot;#fdf6e3&quot;},&quot;kanagawa-lotus&quot;:{&quot;bg&quot;:&quot;#f4ecd8&quot;,&quot;bg-alt&quot;:&quot;#eaddb7&quot;,&quot;fg&quot;:&quot;#43436c&quot;,&quot;fg-muted&quot;:&quot;#8a8980&quot;,&quot;border&quot;:&quot;#ddd0aa&quot;,&quot;accent&quot;:&quot;#4d699b&quot;,&quot;accent-fg&quot;:&quot;#f4ecd8&quot;},&quot;rose-pine-dawn&quot;:{&quot;bg&quot;:&quot;#faf4ed&quot;,&quot;bg-alt&quot;:&quot;#fffaf3&quot;,&quot;fg&quot;:&quot;#575279&quot;,&quot;fg-muted&quot;:&quot;#797593&quot;,&quot;border&quot;:&quot;#f2e9e1&quot;,&quot;accent&quot;:&quot;#907aa9&quot;,&quot;accent-fg&quot;:&quot;#575279&quot;}}" data-md="/materials/machine-learning/machine-learning-101.md" defer></script>
+</body>
+</html>

@@ -16,6 +16,35 @@
 		<priority>0.8</priority>
 	</url>
 	<url>
+		<loc>https://irufano.is-a.dev/materials</loc>
+		<changefreq>weekly</changefreq>
+		<priority>0.8</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/materials/system-design/database-scaling/</loc>
+		<lastmod>2026-10-28</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/materials/system-design/caching/</loc>
+		<lastmod>2026-10-27</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/materials/system-design/system-design-101/</loc>
+		<lastmod>2026-10-20</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/materials/machine-learning/machine-learning-101/</loc>
+		<lastmod>2026-04-03</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
 		<loc>https://irufano.is-a.dev/posts/claude-code/claude-code-tips</loc>
 		<lastmod>2026-11-02</lastmod>
 		<changefreq>monthly</changefreq>
