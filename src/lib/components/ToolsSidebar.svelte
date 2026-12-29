@@ -69,7 +69,12 @@
 		{/if}
 	</div>
 	<div class="border-b border-border"></div>
-	<nav class="sidebar-scroll flex flex-1 flex-col gap-1 overflow-y-auto p-3 font-mono text-sm">
+	<nav
+		class="sidebar-scroll flex flex-1 flex-col overflow-y-auto p-3 font-mono text-sm {isCollapsed
+			? 'gap-0'
+			: 'gap-1'}"
+		class:collapsed={isCollapsed}
+	>
 		<a
 			href="/tools"
 			onclick={onnavigate}
@@ -77,7 +82,7 @@
 			onmouseleave={hideTooltip}
 			title="All Tools"
 			class="flex items-center rounded-none font-semibold transition {isCollapsed
-				? 'mx-auto h-9 w-9 justify-center px-0'
+				? 'mx-auto h-9 w-9 shrink-0 justify-center px-0'
 				: 'px-3 py-2'} {page.url.pathname === '/tools'
 				? 'bg-accent/10 text-accent'
 				: 'text-fg-muted hover:bg-bg-alt hover:text-fg'}"
@@ -125,18 +130,18 @@
 					onmouseleave={hideTooltip}
 					title={tool.label}
 					class="flex items-center rounded-none transition {isCollapsed
-						? 'mx-auto h-9 w-9 justify-center px-0'
+						? 'mx-auto h-9 w-9 shrink-0 justify-center px-0'
 						: 'px-3 py-2'} {page.url.pathname === href
 						? 'bg-accent/10 text-accent'
 						: 'text-fg-muted hover:bg-bg-alt hover:text-fg'}"
 				>
 					<Icon class="h-4 w-4 shrink-0" />
 					<span
-						class="overflow-hidden whitespace-nowrap transition-all duration-200 {isCollapsed
+						class="min-w-0 truncate transition-all duration-200 {isCollapsed
 							? 'ml-0 max-w-0 opacity-0'
-							: 'ml-2 max-w-40 opacity-100'}"
+							: 'ml-2 max-w-48 opacity-100'}"
 					>
-						{tool.label}
+						{tool.shortLabel ?? tool.label}
 					</span>
 				</a>
 			{/each}
@@ -182,6 +187,11 @@
 	.sidebar-scroll:hover,
 	.sidebar-scroll:focus-within {
 		scrollbar-color: var(--color-border) transparent;
+	}
+
+	/* The narrow rail has no room for a scrollbar: its track would push the icons off centre. */
+	.sidebar-scroll.collapsed {
+		scrollbar-width: none;
 	}
 
 	.sidebar-scroll::-webkit-scrollbar-thumb {
