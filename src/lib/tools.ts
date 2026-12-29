@@ -19,6 +19,7 @@ import FileCode from 'lucide-svelte/icons/file-code';
 import Shield from 'lucide-svelte/icons/shield';
 import Sparkles from 'lucide-svelte/icons/sparkles';
 import FileJson from 'lucide-svelte/icons/file-json';
+import Diff from 'lucide-svelte/icons/diff';
 import type { ComponentType, SvelteComponent } from 'svelte';
 
 export const TOOL_CATEGORIES = ['Text', 'Code & Data', 'Encoding & Security', 'Design & Random'] as const;
@@ -49,6 +50,14 @@ export const TOOLS: Tool[] = [
 		icon: CaseSensitive,
 		category: 'Text',
 		tags: ['count', 'words', 'lines']
+	},
+	{
+		slug: 'text-compare',
+		label: 'Text Compare',
+		description: 'Compare two texts and see added, removed, and changed words highlighted.',
+		icon: Diff,
+		category: 'Text',
+		tags: ['diff', 'compare']
 	},
 	{
 		slug: 'regex-tester',

@@ -5,7 +5,7 @@
 ## What's here
 
 - **Posts** (`/posts`) - developer notes and docs written as Markdown files under `posts/<Category>/<slug>/`, organized automatically into categories and tags. The rendering pipeline (`src/lib/server/markdown/`) supports GitHub-flavored Markdown, syntax-highlighted code blocks (Shiki), math via KaTeX, Mermaid diagrams, callouts, and a generated table of contents.
-- **Tools** (`/tools`) - a collection of self-contained, client-side utilities (JSON formatter, Base64/AES/hash/JWT tools, regex tester, color converter, Markdown table/tree generators, and more), grouped into categories and listed in `src/lib/tools.ts`.
+- **Tools** (`/tools`) - a collection of self-contained, client-side utilities (JSON formatter, Base64/AES/hash/JWT tools, regex tester, text compare, color converter, Markdown table/tree generators, and more), grouped into categories and listed in `src/lib/tools.ts`.
 - **Theme picker** - a dark/light theme switcher with a dozen-plus palettes (Catppuccin, Dracula, Nord, Tokyo Night, Gruvbox, One Dark/Light, Solarized, Kanagawa, Rosé Pine, Vesper, Terminal), kept in sync with the Shiki code-highlighting theme (`src/lib/theme.svelte.ts`).
 
 ## Creating a project
