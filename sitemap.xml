@@ -274,6 +274,26 @@
 		<priority>0.6</priority>
 	</url>
 	<url>
+		<loc>https://irufano.is-a.dev/tools/case-converter</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/line-tools</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/text-compare</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/invisible-characters</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
 		<loc>https://irufano.is-a.dev/tools/regex-tester</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
@@ -295,6 +315,21 @@
 	</url>
 	<url>
 		<loc>https://irufano.is-a.dev/tools/json-string-escape</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/json-yaml</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/timestamp-converter</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/cron-parser</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
@@ -344,12 +379,67 @@
 		<priority>0.6</priority>
 	</url>
 	<url>
+		<loc>https://irufano.is-a.dev/tools/url-encoder</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/uuid-generator</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/password-generator</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/certificate-decoder</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/totp-generator</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/bcrypt</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
 		<loc>https://irufano.is-a.dev/tools/color-converter</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
 	<url>
+		<loc>https://irufano.is-a.dev/tools/color-palette</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/image-compressor</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/favicon-generator</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/aspect-ratio</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
 		<loc>https://irufano.is-a.dev/tools/random-picker</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://irufano.is-a.dev/tools/dice-coin</loc>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>

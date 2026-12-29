@@ -1,0 +1,1 @@
+function e(e){return crypto.getRandomValues(new Uint8Array(e))}function t(e){let t=2**32-2**32%e,n;do n=crypto.getRandomValues(new Uint32Array(1))[0];while(n>=t);return n%e}function n(e,n){return Array.from({length:n},()=>e[t(e.length)]).join(``)}export{n,t as r,e as t};
