@@ -3,6 +3,8 @@ export type DiceCoinMode = 'dice' | 'coin';
 export type DiceCoinThrow = {
 	id: number;
 	label: string;
+	/** Faces of the thrown object; 2 for a coin. */
+	sides: number;
 	values: string[];
 	summary: string;
 };

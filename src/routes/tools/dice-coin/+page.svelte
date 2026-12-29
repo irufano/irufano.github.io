@@ -7,6 +7,8 @@
 	import Dice5 from 'lucide-svelte/icons/dice-5';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import ToolButton from '$lib/components/ToolButton.svelte';
+	import Coin from '$lib/components/Coin.svelte';
+	import Die from '$lib/components/Die.svelte';
 	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
 	import { diceCoinState as dice, type DiceCoinMode, type DiceCoinThrow } from '$lib/state/dice-coin.svelte';
 	import { randomInt } from '$lib/utils/random';
@@ -34,6 +36,7 @@
 			const rolls = Array.from({ length: dice.diceCount }, () => randomInt(dice.sides) + 1);
 			record({
 				label: `d${dice.sides} × ${dice.diceCount}`,
+				sides: dice.sides,
 				values: rolls.map(String),
 				summary: `Total ${rolls.reduce((sum, roll) => sum + roll, 0)}`
 			});
@@ -42,6 +45,7 @@
 			const heads = flips.filter((flip) => flip === 'Heads').length;
 			record({
 				label: `coin × ${dice.coinCount}`,
+				sides: 2,
 				values: flips,
 				summary: `${heads} heads, ${flips.length - heads} tails`
 			});
@@ -94,19 +98,23 @@
 	>
 		{#if latest}
 			{#key latest.id}
-				<ul class="flex flex-wrap justify-center gap-2">
+				<ul class="flex flex-wrap justify-center gap-8 pt-6">
 					{#each latest.values as value, i (i)}
-						<li
-							class={`flex h-16 min-w-16 items-center justify-center border border-accent bg-accent/10 px-2 font-mono font-bold text-accent motion-safe:animate-[dc-drop_0.35s_ease-out] ${
-								dice.mode === 'coin' ? 'rounded-full text-sm' : 'text-2xl'
-							}`}
-						>
-							{value}
+						<li class="flex flex-col items-center">
+							<div class="dc-toss">
+								{#if latest.sides === 2}
+									<Coin heads={value === 'Heads'} />
+								{:else}
+									<Die sides={latest.sides} value={Number(value)} />
+								{/if}
+							</div>
+							<div class="dc-shadow mt-4 h-2 w-12 rounded-[50%] bg-accent/30 blur-[3px]" aria-hidden="true"></div>
+							<span class="dc-reveal mt-5 font-mono text-sm font-bold text-accent">{value}</span>
 						</li>
 					{/each}
 				</ul>
+				<p class="dc-reveal font-mono text-sm text-fg">{latest.summary}</p>
 			{/key}
-			<p class="font-mono text-sm text-fg">{latest.summary}</p>
 		{:else}
 			<p class="text-sm text-fg-muted">
 				{dice.mode === 'dice' ? 'Roll the dice' : 'Flip a coin'} to see the result.
@@ -148,10 +156,53 @@
 </section>
 
 <style>
-	@keyframes -global-dc-drop {
+	/* Keep the result hidden until the die or coin has landed. */
+	@media (prefers-reduced-motion: no-preference) {
+		.dc-toss {
+			animation: dc-toss 1.4s;
+		}
+		.dc-shadow {
+			animation: dc-shadow 1.4s;
+		}
+		.dc-reveal {
+			animation: dc-reveal 0.3s 1.2s backwards;
+		}
+	}
+	/* Thrown up, falls, and settles with one small bounce. */
+	@keyframes dc-toss {
+		0% {
+			transform: translateY(0);
+			animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+		}
+		35% {
+			transform: translateY(-48px);
+			animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+		}
+		68% {
+			transform: translateY(0);
+			animation-timing-function: ease-out;
+		}
+		82% {
+			transform: translateY(-8px);
+			animation-timing-function: ease-in;
+		}
+	}
+	@keyframes dc-shadow {
+		35% {
+			transform: scale(0.55);
+			opacity: 0.4;
+		}
+		68% {
+			transform: scale(1);
+			opacity: 1;
+		}
+		82% {
+			transform: scale(0.9);
+		}
+	}
+	@keyframes dc-reveal {
 		from {
 			opacity: 0;
-			transform: translateY(-12px) rotate(-12deg);
 		}
 	}
 </style>
