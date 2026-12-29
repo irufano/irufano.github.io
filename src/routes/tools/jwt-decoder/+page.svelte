@@ -2,7 +2,7 @@
 	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'JWT Decoder - Tools - irufano';
-	const description = "Decode a JWT's header and payload and inspect its claims.";
+	const description = "Decode a JWT, inspect its claims, and verify its signature.";
 
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
@@ -10,8 +10,22 @@
 	import Clipboard from 'lucide-svelte/icons/clipboard';
 	import Wand2 from 'lucide-svelte/icons/wand-2';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ShieldCheck from 'lucide-svelte/icons/shield-check';
-	import { jwtDecoderState, JWT_EXAMPLE } from '$lib/state/jwt-decoder.svelte';
+	import CircleCheck from 'lucide-svelte/icons/circle-check';
+	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
+	import PasteButton from '$lib/components/PasteButton.svelte';
+	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
+	import {
+		jwtDecoderState,
+		JWT_EXAMPLE,
+		JWT_EXAMPLE_SECRET
+	} from '$lib/state/jwt-decoder.svelte';
+	import {
+		decodeJwt,
+		usesSharedSecret,
+		verifyJwt,
+		type JwtResult,
+		type JwtVerification
+	} from '$lib/utils/jwt';
 
 	let token = $state(jwtDecoderState.token);
 	let copiedHeader = $state(false);
@@ -21,39 +35,31 @@
 		jwtDecoderState.token = token;
 	});
 
-	function base64UrlDecode(segment: string): string {
-		let normalized = segment.trim().replace(/-/g, '+').replace(/_/g, '/');
-		const pad = normalized.length % 4;
-		if (pad) normalized += '='.repeat(4 - pad);
-		const binary = atob(normalized);
-		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-		return new TextDecoder().decode(bytes);
-	}
+	// The key is not kept after leaving the page.
+	let key = $state('');
+	let secretIsBase64 = $state(false);
+	let verification = $state<JwtVerification | null>(null);
 
-	type Decoded = {
-		ok: true;
-		header: Record<string, unknown>;
-		payload: Record<string, unknown>;
-		signature: string;
-	};
-	type DecodeFailure = { ok: false; error: string };
+	const decoded = $derived.by((): JwtResult => {
+		return token.trim() ? decodeJwt(token) : { ok: false, error: '' };
+	});
+	const sharedSecret = $derived(decoded.ok && usesSharedSecret(decoded.header.alg));
+	const unsigned = $derived(decoded.ok && !decoded.signature);
 
-	const decoded = $derived.by((): Decoded | DecodeFailure => {
-		const trimmed = token.trim();
-		if (!trimmed) return { ok: false, error: '' };
-
-		const parts = trimmed.split('.');
-		if (parts.length !== 3) {
-			return { ok: false, error: 'A JWT has three dot-separated parts (header.payload.signature).' };
+	$effect(() => {
+		const input = { token, key, secretIsBase64 };
+		// An unsigned token needs no key to be reported as such.
+		if (!decoded.ok || (!input.key.trim() && !unsigned)) {
+			verification = null;
+			return;
 		}
-
-		try {
-			const header = JSON.parse(base64UrlDecode(parts[0]));
-			const payload = JSON.parse(base64UrlDecode(parts[1]));
-			return { ok: true, header, payload, signature: parts[2] };
-		} catch {
-			return { ok: false, error: "Could not decode this token - check that it's a valid JWT." };
-		}
+		let stale = false;
+		verifyJwt(input.token, input.key, input.secretIsBase64).then((result) => {
+			if (!stale) verification = result;
+		});
+		return () => {
+			stale = true;
+		};
 	});
 
 	const headerJson = $derived(decoded.ok ? JSON.stringify(decoded.header, null, 2) : '');
@@ -117,6 +123,8 @@
 
 	function loadExample() {
 		token = JWT_EXAMPLE;
+		key = JWT_EXAMPLE_SECRET;
+		secretIsBase64 = false;
 	}
 
 	function clearToken() {
@@ -250,11 +258,60 @@
 			<p class="mt-2 break-all rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg-muted">
 				{decoded.signature}
 			</p>
-			<p class="mt-2 flex items-start gap-1.5 text-xs text-fg-muted">
-				<ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0" />
-				Not verified - this tool decodes the token but doesn't check the signature against a secret
-				or public key.
-			</p>
+		</div>
+
+		<div class="mt-6">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<label for="jwt-key" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+					Verify with {sharedSecret ? 'secret' : 'public key'}
+				</label>
+				<div class="flex items-center gap-3">
+					{#if sharedSecret}
+						<label class="flex cursor-pointer items-center gap-2 text-xs text-fg-muted hover:text-fg">
+							<input type="checkbox" bind:checked={secretIsBase64} class="accent-accent" />
+							Secret is Base64
+						</label>
+					{/if}
+					<PasteButton onpaste={(text) => (key = text)} />
+				</div>
+			</div>
+			<textarea
+				id="jwt-key"
+				bind:value={key}
+				rows="4"
+				placeholder={sharedSecret
+					? 'The shared secret, or a JWK...'
+					: 'A public key or certificate as PEM, a JWK, or a JWKS...'}
+				spellcheck="false"
+				autocomplete="off"
+				class="mt-2 block w-full resize-y rounded-none border border-border bg-bg-alt p-4 font-mono text-sm break-all text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none"
+			></textarea>
+			<div role="status">
+				{#if verification}
+					<p
+						class={`mt-2 flex items-start gap-1.5 text-xs ${
+							verification.status === 'valid'
+								? 'text-green-400'
+								: verification.status === 'invalid'
+									? 'text-red-400'
+									: 'text-yellow-500'
+						}`}
+					>
+						{#if verification.status === 'valid'}
+							<CircleCheck class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+						{:else if verification.status === 'invalid'}
+							<CircleX class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+						{:else}
+							<TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+						{/if}
+						{verification.message}
+					</p>
+				{:else}
+					<p class="mt-2 text-xs text-fg-muted">
+						Not verified yet. Enter the key to check that the token was not changed.
+					</p>
+				{/if}
+			</div>
 		</div>
 	{:else}
 		<div class="flex h-full min-h-64 items-center justify-center border border-dashed border-border p-4 text-center text-sm text-fg-muted">
@@ -263,4 +320,6 @@
 	{/if}
 	</div>
 	</div>
+
+	<LocalOnlyNote />
 </section>

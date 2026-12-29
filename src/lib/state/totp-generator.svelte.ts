@@ -1,0 +1,4 @@
+import { DEFAULT_TOTP_OPTIONS } from '$lib/utils/totp';
+
+/** Options only: the secret is not kept after leaving the page. */
+export const totpGeneratorState = $state({ ...DEFAULT_TOTP_OPTIONS });

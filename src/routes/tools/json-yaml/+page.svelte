@@ -12,22 +12,19 @@
 	import ToolButton from '$lib/components/ToolButton.svelte';
 	import CopyButton from '$lib/components/CopyButton.svelte';
 	import PasteButton from '$lib/components/PasteButton.svelte';
+	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
 	import { jsonYamlState, JSON_YAML_EXAMPLES, type JsonYamlMode } from '$lib/state/json-yaml.svelte';
 	import { jsonToYaml, yamlToJson, type ConvertResult } from '$lib/utils/json-yaml';
 
-	const MODES: { key: JsonYamlMode; label: string }[] = [
-		{ key: 'json-to-yaml', label: 'JSON to YAML' },
-		{ key: 'yaml-to-json', label: 'YAML to JSON' }
+	const MODES: { value: JsonYamlMode; label: string }[] = [
+		{ value: 'json-to-yaml', label: 'JSON to YAML' },
+		{ value: 'yaml-to-json', label: 'YAML to JSON' }
 	];
-	const INDENTS = [2, 4];
+	const INDENTS = [2, 4].map((value) => ({ value, label: `${value} spaces` }));
 
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 	const textareaClass =
 		'mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none';
-	const segmentClass = (active: boolean) =>
-		`cursor-pointer border-l border-border px-3 py-1.5 font-mono text-xs tracking-wide uppercase transition first:border-l-0 ${
-			active ? 'bg-accent text-bg' : 'text-fg-muted hover:text-fg'
-		}`;
 
 	const toYaml = $derived(jsonYamlState.mode === 'json-to-yaml');
 	const result = $derived.by((): ConvertResult => {
@@ -50,30 +47,8 @@
 
 	<!-- Options -->
 	<div class="flex flex-wrap items-center gap-4">
-		<div class="inline-flex border border-border" role="group" aria-label="Direction">
-			{#each MODES as mode (mode.key)}
-				<button
-					type="button"
-					onclick={() => (jsonYamlState.mode = mode.key)}
-					aria-pressed={jsonYamlState.mode === mode.key}
-					class={segmentClass(jsonYamlState.mode === mode.key)}
-				>
-					{mode.label}
-				</button>
-			{/each}
-		</div>
-		<div class="inline-flex border border-border" role="group" aria-label="Indentation">
-			{#each INDENTS as indent (indent)}
-				<button
-					type="button"
-					onclick={() => (jsonYamlState.indent = indent)}
-					aria-pressed={jsonYamlState.indent === indent}
-					class={segmentClass(jsonYamlState.indent === indent)}
-				>
-					{indent} spaces
-				</button>
-			{/each}
-		</div>
+		<SegmentedControl label="Direction" options={MODES} bind:value={jsonYamlState.mode} />
+		<SegmentedControl label="Indentation" options={INDENTS} bind:value={jsonYamlState.indent} />
 		<ToolButton onclick={swap} disabled={!output}>
 			<ArrowLeftRight class="h-3.5 w-3.5" />
 			Swap

@@ -114,3 +114,45 @@ export function contrastRatio(l1: number, l2: number): number {
 	const [lighter, darker] = l1 > l2 ? [l1, l2] : [l2, l1];
 	return (lighter + 0.05) / (darker + 0.05);
 }
+
+const HARMONIES = [
+	{ name: 'Complementary', offsets: [0, 180] },
+	{ name: 'Analogous', offsets: [-30, 0, 30] },
+	{ name: 'Triadic', offsets: [0, 120, 240] },
+	{ name: 'Split complementary', offsets: [0, 150, 210] },
+	{ name: 'Tetradic', offsets: [0, 90, 180, 270] }
+];
+
+export function colorHarmonies(base: Rgb): { name: string; colors: string[] }[] {
+	const { h, s, l } = rgbToHsl(base);
+	return HARMONIES.map(({ name, offsets }) => ({
+		name,
+		// The base colour is kept exactly; rounding through HSL would shift it.
+		colors: offsets.map((offset) =>
+			rgbToHex(offset === 0 ? base : hslToRgb({ h: h + offset, s, l }))
+		)
+	}));
+}
+
+// Share of white (positive) or black (negative) mixed into the base, which sits at 500.
+const SHADE_MIXES: [number, number][] = [
+	[50, 0.95],
+	[100, 0.9],
+	[200, 0.75],
+	[300, 0.6],
+	[400, 0.3],
+	[500, 0],
+	[600, -0.1],
+	[700, -0.3],
+	[800, -0.45],
+	[900, -0.55],
+	[950, -0.7]
+];
+
+export function shadeScale({ r, g, b }: Rgb): { step: number; hex: string }[] {
+	return SHADE_MIXES.map(([step, amount]) => {
+		const target = amount > 0 ? 255 : 0;
+		const mix = (c: number) => c + (target - c) * Math.abs(amount);
+		return { step, hex: rgbToHex({ r: mix(r), g: mix(g), b: mix(b) }) };
+	});
+}
