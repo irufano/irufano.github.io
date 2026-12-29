@@ -67,7 +67,7 @@
               {@const Icon = tool.icon}
               <a
                 href={`/tools/${tool.slug}`}
-                class="group relative -ml-px -mt-px flex h-full flex-col gap-2 rounded-none border border-border bg-bg-alt p-5 transition hover:z-10 hover:border-accent/50 focus-visible:z-10"
+                class="group relative -ml-px -mt-px flex flex-col gap-2 rounded-none border border-border bg-bg-alt p-5 transition hover:z-10 hover:border-accent/50 focus-visible:z-10"
               >
                 <div class="flex p-2 bg-accent/10 items-center w-min">
                   <Icon class="h-5 w-5 text-accent" />
