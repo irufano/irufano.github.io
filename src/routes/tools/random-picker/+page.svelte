@@ -5,8 +5,14 @@
 	const description =
 		'Paste a list of names or options and pick a random winner, with an animated reveal and pick history.';
 
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
+	import PickerStage from '$lib/components/picker/PickerStage.svelte';
+	import { makeCast, type Cast } from '$lib/components/picker/scene';
+	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
 	import Dices from 'lucide-svelte/icons/dices';
+	import Maximize from 'lucide-svelte/icons/maximize';
+	import Minimize from 'lucide-svelte/icons/minimize';
+	import ToolButton from '$lib/components/ToolButton.svelte';
 	import Shuffle from 'lucide-svelte/icons/shuffle';
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
@@ -18,10 +24,12 @@
 	import {
 		randomPickerState,
 		saveRandomPickerState,
+		PICKER_MODES,
 		RANDOM_PICKER_EXAMPLE,
 		type RandomPickerHistoryEntry
 	} from '$lib/state/random-picker.svelte';
 
+	let mode = $state(randomPickerState.mode);
 	let input = $state(randomPickerState.input);
 	let removeOnPick = $state(randomPickerState.removeOnPick);
 	let noImmediateRepeat = $state(randomPickerState.noImmediateRepeat);
@@ -33,6 +41,23 @@
 	let justPicked = $state(false);
 	let displayValue = $state(randomPickerState.history[0]?.value ?? '');
 	let copied = $state(false);
+
+	// Full screen covers the stage, the result and the Pick button. Not every browser offers it.
+	let screen = $state<HTMLElement>();
+	let fullscreen = $state(false);
+	let canFullscreen = $state(false);
+	$effect(() => {
+		canFullscreen = document.fullscreenEnabled;
+	});
+
+	function toggleFullscreen() {
+		const request = fullscreen ? document.exitFullscreen() : screen?.requestFullscreen();
+		// Refused by the browser - stay as is.
+		request?.catch(() => {});
+	}
+
+	// Cast of the current or last animated run; the winner is recorded when it ends.
+	let run = $state.raw<{ cast: Cast; winnerIndex: number } | null>(null);
 
 	let spinTimeout: ReturnType<typeof setTimeout> | undefined;
 	let popTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -59,12 +84,17 @@
 		if (key !== poolSourceKey) {
 			poolSourceKey = key;
 			remaining = [...items];
+			if (!untrack(() => spinning)) run = null;
 		}
 	});
 
 	const pool = $derived(removeOnPick ? remaining : items);
 
+	// What the stage shows: the current run, or else a preview of who would take part.
+	const cast = $derived(run?.cast ?? (pool.length ? makeCast(pool, 0) : null));
+
 	$effect(() => {
+		randomPickerState.mode = mode;
 		randomPickerState.input = input;
 		randomPickerState.removeOnPick = removeOnPick;
 		randomPickerState.noImmediateRepeat = noImmediateRepeat;
@@ -94,6 +124,11 @@
 		spinning = true;
 		justPicked = false;
 
+		if (mode !== 'classic') {
+			run = { cast: makeCast(source, winnerIndex), winnerIndex };
+			return;
+		}
+
 		const totalTicks = 22;
 		let tick = 0;
 
@@ -121,6 +156,13 @@
 		}
 		justPicked = true;
 		popTimeout = setTimeout(() => (justPicked = false), 500);
+	}
+
+	function finishRun() {
+		if (!run) return;
+		const winner = run.cast.entrants[run.cast.winner].name;
+		displayValue = winner;
+		finishPick(winner, run.winnerIndex);
 	}
 
 	function refillPool() {
@@ -168,10 +210,21 @@
 	}
 </script>
 
+<svelte:document onfullscreenchange={() => (fullscreen = !!screen && document.fullscreenElement === screen)} />
+
 <Seo {title} {description} path="/tools/random-picker" />
 
 <section class="flex min-h-full w-full flex-col px-4 py-10 sm:px-6">
 	<h1 class="sr-only">Random Picker</h1>
+
+	<div class="mb-4">
+		<SegmentedControl
+			label="Animation"
+			options={[...PICKER_MODES]}
+			disabled={spinning}
+			bind:value={() => mode, (next) => ((mode = next), (run = null))}
+		/>
+	</div>
 
 	<!-- Options -->
 	<div class="flex flex-wrap items-center gap-4">
@@ -195,13 +248,13 @@
 		{/if}
 	</div>
 
-	<div class="mt-6 grid flex-1 gap-6 lg:grid-cols-2">
+	<div class={`mt-6 grid flex-1 gap-6 ${mode === 'classic' ? 'lg:grid-cols-2' : 'xl:grid-cols-[2fr_3fr]'}`}>
 		<!-- Input -->
 		<div class="grid grid-rows-[auto_1fr_auto]">
 			<div class="flex items-center justify-between gap-2">
-				<div class="flex flex-wrap items-baseline gap-x-3"><label for="rp-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
+				<label for="rp-input" class="font-mono text-xs uppercase tracking-wide text-fg-muted">
 					Item list
-				</label><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{items.length}</span> items &middot; <span class="font-bold text-accent">{uniqueCount}</span> unique</p></div>
+				</label>
 				<div class="flex items-center gap-1">
 					<button
 						onclick={loadExample}
@@ -250,54 +303,81 @@
 		<!-- Result -->
 		<div class="flex flex-col">
 			<div class="flex items-center justify-between gap-2">
-				<div class="flex flex-wrap items-baseline gap-x-3"><span class="font-mono text-xs uppercase tracking-wide text-fg-muted">Result</span><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{removeOnPick ? remaining.length : items.length}</span> remaining</p></div>
-				<button
-					onclick={copyWinner}
-					disabled={!displayValue || spinning}
-					class="flex items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
-				>
-					{#if copied}
-						<Check class="h-3.5 w-3.5 text-accent" />
-						Copied
-					{:else}
-						<Copy class="h-3.5 w-3.5" />
-						Copy
+				<div class="flex flex-wrap items-baseline gap-x-3"><span class="font-mono text-xs uppercase tracking-wide text-fg-muted">Result</span><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{items.length}</span> items &middot; <span class="font-bold text-accent">{uniqueCount}</span> unique</p><p class="font-mono text-xs text-fg-muted"><span class="font-bold text-accent">{removeOnPick ? remaining.length : items.length}</span> remaining</p></div>
+				<div class="flex items-center gap-1">
+					{#if canFullscreen}
+						<ToolButton onclick={toggleFullscreen}>
+							<Maximize class="h-3.5 w-3.5" />
+							Full screen
+						</ToolButton>
 					{/if}
+					<button
+						onclick={copyWinner}
+						disabled={!displayValue || spinning}
+						class="flex items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted"
+					>
+						{#if copied}
+							<Check class="h-3.5 w-3.5 text-accent" />
+							Copied
+						{:else}
+							<Copy class="h-3.5 w-3.5" />
+							Copy
+						{/if}
+					</button>
+				</div>
+			</div>
+
+			<div bind:this={screen} class="rp-screen flex flex-col">
+				{#if fullscreen}
+					<div class="flex justify-end">
+						<ToolButton onclick={toggleFullscreen}>
+							<Minimize class="h-3.5 w-3.5" />
+							Exit full screen
+						</ToolButton>
+					</div>
+				{/if}
+
+				{#if mode !== 'classic' && cast}
+					<div class="rp-stage mt-2 flex flex-col border border-border bg-bg-alt">
+						<PickerStage {mode} {cast} playing={spinning && !!run} ondone={finishRun} />
+					</div>
+				{/if}
+
+				<div
+					aria-live={spinning ? 'off' : 'polite'}
+					class={`rp-result mt-2 flex ${mode === 'classic' ? 'h-40' : 'h-20'} items-center justify-center rounded-none border p-4 text-center transition-colors ${
+						spinning
+							? 'rp-result-spinning border-accent/60'
+							: justPicked
+								? 'rp-result-pop border-accent'
+								: 'border-border'
+					} bg-bg-alt`}
+					style={spinning || justPicked
+						? 'box-shadow: 0 0 40px color-mix(in srgb, var(--color-accent) 30%, transparent);'
+						: ''}
+				>
+					{#if mode !== 'classic' && spinning}
+						<p class="font-mono text-sm text-fg-muted">Who will it be?</p>
+					{:else if displayValue}
+						<p class="break-all font-mono text-xl font-bold text-fg sm:text-2xl">
+							<span class={spinning ? 'text-fg-muted' : 'text-accent'}>{displayValue}</span>{#if spinning}<span
+									class="rp-caret text-accent">▍</span
+								>{/if}
+						</p>
+					{:else}
+						<p class="text-sm text-fg-muted">Add items and hit Pick</p>
+					{/if}
+				</div>
+
+				<button
+					onclick={pick}
+					disabled={!pool.length || spinning}
+					class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-accent bg-accent px-4 py-3 text-xs font-mono uppercase tracking-wide text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+				>
+					<Dices class={spinning ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+					{spinning ? 'Picking...' : !pool.length ? 'Pool is empty' : 'Pick'}
 				</button>
 			</div>
-
-			<div
-				aria-live={spinning ? 'off' : 'polite'}
-				class={`rp-result mt-2 flex h-40 items-center justify-center rounded-none border p-4 text-center transition-colors ${
-					spinning
-						? 'rp-result-spinning border-accent/60'
-						: justPicked
-							? 'rp-result-pop border-accent'
-							: 'border-border'
-				} bg-bg-alt`}
-				style={spinning || justPicked
-					? 'box-shadow: 0 0 40px color-mix(in srgb, var(--color-accent) 30%, transparent);'
-					: ''}
-			>
-				{#if displayValue}
-					<p class="break-all font-mono text-xl font-bold text-fg sm:text-2xl">
-						<span class={spinning ? 'text-fg-muted' : 'text-accent'}>{displayValue}</span>{#if spinning}<span
-								class="rp-caret text-accent">▍</span
-							>{/if}
-					</p>
-				{:else}
-					<p class="text-sm text-fg-muted">Add items and hit Pick</p>
-				{/if}
-			</div>
-
-			<button
-				onclick={pick}
-				disabled={!pool.length || spinning}
-				class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-accent bg-accent px-4 py-3 text-xs font-mono uppercase tracking-wide text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-			>
-				<Dices class={spinning ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
-				{spinning ? 'Picking...' : !pool.length ? 'Pool is empty' : 'Pick'}
-			</button>
 
 			<!-- History -->
 			<div class="mt-6 flex flex-1 flex-col">
@@ -374,6 +454,23 @@
 		50% {
 			opacity: 0;
 		}
+	}
+
+	.rp-screen:fullscreen {
+		overflow-y: auto;
+		background: var(--color-bg);
+		padding: 1rem;
+	}
+
+	/* The stage takes the height that is left; the scene keeps its proportions. */
+	.rp-screen:fullscreen .rp-stage {
+		min-height: 0;
+		flex: 1;
+	}
+
+	.rp-screen:fullscreen .rp-stage :global(svg) {
+		min-height: 0;
+		flex: 1;
 	}
 
 	.rp-result-pop {

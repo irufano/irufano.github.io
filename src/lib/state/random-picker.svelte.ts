@@ -1,3 +1,12 @@
+export const PICKER_MODES = [
+	{ value: 'classic', label: 'Classic' },
+	{ value: 'rocket', label: 'Moon rocket' },
+	{ value: 'bomb', label: 'Bomb relay' },
+	{ value: 'fishing', label: 'Fishing' }
+] as const;
+
+export type PickerMode = (typeof PICKER_MODES)[number]['value'];
+
 const STORAGE_KEY = 'tools:random-picker';
 
 export const RANDOM_PICKER_EXAMPLE = `Alice
@@ -12,6 +21,7 @@ export type RandomPickerHistoryEntry = {
 };
 
 type PersistedState = {
+	mode: PickerMode;
 	input: string;
 	removeOnPick: boolean;
 	noImmediateRepeat: boolean;
@@ -22,6 +32,7 @@ type PersistedState = {
 
 function loadPersisted(): PersistedState {
 	const fallback: PersistedState = {
+		mode: 'classic',
 		input: RANDOM_PICKER_EXAMPLE,
 		removeOnPick: false,
 		noImmediateRepeat: true,
@@ -37,6 +48,7 @@ function loadPersisted(): PersistedState {
 		if (!raw) return fallback;
 		const parsed = JSON.parse(raw);
 		return {
+			mode: PICKER_MODES.some((m) => m.value === parsed.mode) ? parsed.mode : fallback.mode,
 			input: typeof parsed.input === 'string' ? parsed.input : fallback.input,
 			removeOnPick:
 				typeof parsed.removeOnPick === 'boolean' ? parsed.removeOnPick : fallback.removeOnPick,
@@ -59,6 +71,7 @@ export function saveRandomPickerState() {
 	if (typeof localStorage === 'undefined') return;
 
 	const payload: PersistedState = {
+		mode: randomPickerState.mode,
 		input: randomPickerState.input,
 		removeOnPick: randomPickerState.removeOnPick,
 		noImmediateRepeat: randomPickerState.noImmediateRepeat,
