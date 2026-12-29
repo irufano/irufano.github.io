@@ -25,6 +25,8 @@
 		"vite": "^8.0.16"
 	},
 	"dependencies": {
+		"croner": "^11.2.1",
+		"cronstrue": "^3.71.0",
 		"diff": "^10.0.1",
 		"gray-matter": "^4.0.3",
 		"hast-util-to-string": "^3.0.1",

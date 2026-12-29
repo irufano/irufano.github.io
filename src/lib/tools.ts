@@ -25,6 +25,7 @@ import ListFilter from 'lucide-svelte/icons/list-filter';
 import ScanSearch from 'lucide-svelte/icons/scan-search';
 import FileCog from 'lucide-svelte/icons/file-cog';
 import Clock from 'lucide-svelte/icons/clock';
+import CalendarClock from 'lucide-svelte/icons/calendar-clock';
 import type { ComponentType, SvelteComponent } from 'svelte';
 
 export const TOOL_CATEGORIES = ['Text', 'Code & Data', 'Encoding & Security', 'Design & Random'] as const;
@@ -144,6 +145,14 @@ export const TOOLS: Tool[] = [
 		icon: Clock,
 		category: 'Code & Data',
 		tags: ['unix', 'epoch', 'date']
+	},
+	{
+		slug: 'cron-parser',
+		label: 'Cron Parser',
+		description: 'Explain a cron expression in plain English and list its next run times.',
+		icon: CalendarClock,
+		category: 'Code & Data',
+		tags: ['cron', 'schedule']
 	},
 	{
 		slug: 'html-viewer',
