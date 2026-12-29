@@ -5,11 +5,12 @@
 	const description = 'Compare two texts and see added, removed, and changed words highlighted.';
 
 	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
 	import Wand2 from 'lucide-svelte/icons/wand-2';
 	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
 	import CircleCheck from 'lucide-svelte/icons/circle-check';
 	import CircleX from 'lucide-svelte/icons/circle-x';
+	import ToolButton from '$lib/components/ToolButton.svelte';
+	import PasteButton from '$lib/components/PasteButton.svelte';
 	import {
 		textCompareState as compare,
 		TEXT_COMPARE_EXAMPLE,
@@ -31,9 +32,6 @@
 	const LINE_CLASS = { equal: '', removed: 'bg-red-400/10', added: 'bg-green-400/10' };
 	const WORD_CLASS = { equal: '', removed: 'bg-red-400/35', added: 'bg-green-400/35' };
 	const SIGN = { equal: ' ', removed: '-', added: '+' };
-
-	const buttonClass =
-		'flex cursor-pointer items-center gap-1.5 rounded-none border border-border px-2.5 py-1.5 text-xs text-fg-muted transition hover:border-accent/50 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg-muted';
 
 	const hasInput = $derived(Boolean(compare.left || compare.right));
 
@@ -68,14 +66,6 @@
 		}
 		return result.concat(added);
 	});
-
-	async function paste(side: Side) {
-		try {
-			compare[side] = await navigator.clipboard.readText();
-		} catch {
-			// clipboard read denied or unavailable - ignore
-		}
-	}
 
 	function loadExample() {
 		Object.assign(compare, TEXT_COMPARE_EXAMPLE);
@@ -131,18 +121,18 @@
 			</label>
 		</div>
 		<div class="flex items-center gap-1">
-			<button onclick={loadExample} class={buttonClass}>
+			<ToolButton onclick={loadExample}>
 				<Wand2 class="h-3.5 w-3.5" />
 				Example
-			</button>
-			<button onclick={swap} disabled={!hasInput} class={buttonClass}>
+			</ToolButton>
+			<ToolButton onclick={swap} disabled={!hasInput}>
 				<ArrowLeftRight class="h-3.5 w-3.5" />
 				Swap
-			</button>
-			<button onclick={clearAll} disabled={!hasInput} class={buttonClass}>
+			</ToolButton>
+			<ToolButton onclick={clearAll} disabled={!hasInput}>
 				<Trash2 class="h-3.5 w-3.5" />
 				Clear
-			</button>
+			</ToolButton>
 		</div>
 	</div>
 
@@ -157,10 +147,7 @@
 					>
 						{side.label}
 					</label>
-					<button onclick={() => paste(side.key)} class={buttonClass}>
-						<Clipboard class="h-3.5 w-3.5" />
-						Paste
-					</button>
+					<PasteButton onpaste={(text) => (compare[side.key] = text)} />
 				</div>
 				<textarea
 					id={`compare-${side.key}`}
