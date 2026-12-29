@@ -21,6 +21,7 @@ import Sparkles from 'lucide-svelte/icons/sparkles';
 import FileJson from 'lucide-svelte/icons/file-json';
 import Diff from 'lucide-svelte/icons/diff';
 import CaseUpper from 'lucide-svelte/icons/case-upper';
+import ListFilter from 'lucide-svelte/icons/list-filter';
 import type { ComponentType, SvelteComponent } from 'svelte';
 
 export const TOOL_CATEGORIES = ['Text', 'Code & Data', 'Encoding & Security', 'Design & Random'] as const;
@@ -59,6 +60,14 @@ export const TOOLS: Tool[] = [
 		icon: CaseUpper,
 		category: 'Text',
 		tags: ['camelcase', 'snake-case', 'naming']
+	},
+	{
+		slug: 'line-tools',
+		label: 'Line Tools',
+		description: 'Sort, deduplicate, trim, wrap, split, and join lines of text.',
+		icon: ListFilter,
+		category: 'Text',
+		tags: ['sort', 'unique', 'join']
 	},
 	{
 		slug: 'text-compare',
