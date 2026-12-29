@@ -191,9 +191,12 @@ export const TOOLS: Tool[] = [
 	}
 ];
 
+/** Groups tools by category, in alphabetical order within each group. */
 export function groupToolsByCategory(tools: Tool[]): { category: ToolCategory; tools: Tool[] }[] {
 	return TOOL_CATEGORIES.map((category) => ({
 		category,
-		tools: tools.filter((tool) => tool.category === category)
+		tools: tools
+			.filter((tool) => tool.category === category)
+			.sort((a, b) => a.label.localeCompare(b.label, 'en'))
 	})).filter((group) => group.tools.length > 0);
 }
