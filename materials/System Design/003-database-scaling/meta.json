@@ -1,0 +1,8 @@
+{
+  "title": "03 - Database Scaling: Saat Satu Database Tidak Cukup",
+  "description": "Pendalaman scaling database lewat simulasi interaktif: index, N+1, connection pool, read replica, failover, partisi, sharding, shard key, dan consistent hashing.",
+  "date": "2026-10-28",
+  "author": "irufano",
+  "tags": ["System Design", "Database"],
+  "type": "slides"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "02 - Caching: Ngebut Tanpa Bikin Data Basi",
+  "description": "Pendalaman caching lewat simulasi interaktif: lapisan cache, strategi baca dan tulis, eviction, TTL, invalidasi, stampede, penetration, avalanche, dan hot key.",
+  "date": "2026-10-27",
+  "author": "irufano",
+  "tags": ["System Design", "Caching"],
+  "type": "slides"
+}

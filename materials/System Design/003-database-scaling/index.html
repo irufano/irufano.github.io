@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Scaling - irufano</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0b;--paper:#f4f3ee;--white:#fff;--lime:#c6f052;--pink:#ff7d9f;--purple:#7b52f4;--line:2px solid var(--ink);--shadow:5px 5px 0 var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:clamp(14px,.5vw + 1vh,19px)/1.55 'Space Mono',ui-monospace,monospace;height:100dvh;padding:clamp(6px,2vw,18px)}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;line-height:1.05;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7vw,5.4rem)}
+h2{font-size:clamp(1.5rem,3.4vw,2.5rem);margin-bottom:12px}
+h3{font-size:1.05rem;margin-bottom:6px}
+button,input{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:var(--line);box-shadow:3px 3px 0 var(--ink);padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);text-align:left;transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled),.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active:not(:disabled),.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+
+.frame{height:100%;max-width:1440px;margin:0 auto;display:flex;flex-direction:column;background:var(--white);border:var(--line);box-shadow:var(--shadow)}
+.bar{display:flex;align-items:stretch;flex:none;border-bottom:var(--line);font-size:13px;font-weight:700}
+.bar.bottom{border-bottom:0;border-top:var(--line)}
+.bar>*{display:flex;align-items:center;padding:10px 16px;border:0;box-shadow:none;background:var(--white);border-radius:0;white-space:nowrap}
+.bar button:hover:not(:disabled),.bar .btn:hover,.bar button:active:not(:disabled),.bar .btn:active{transform:none;box-shadow:none;filter:brightness(.94)}
+.bar .brand{background:var(--lime);border-right:var(--line)}
+.bar .title{flex:1;justify-content:center;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar .accent{background:var(--purple);color:var(--white);border-left:var(--line)}
+.bar .prev{border-right:var(--line)}
+.progress{flex:1;padding:0 16px;display:flex;align-items:center;gap:12px;min-width:0}
+.progress .track{flex:1;height:14px;border:var(--line);background:var(--paper)}
+.progress .fill{height:100%;background:var(--pink);border-right:var(--line);transition:width .25s}
+
+main{flex:1;min-height:0;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(16px,3.5vw,40px)}
+.slide.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.split{padding:0}
+.split.on{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(100%,max-content)}
+.split>div{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+.split>div+div{border-left:var(--line)}
+.grid-bg{background-image:linear-gradient(#0001 1px,transparent 1px),linear-gradient(90deg,#0001 1px,transparent 1px);background-size:24px 24px}
+.pink{background-color:var(--pink)}.lime{background-color:var(--lime)}.purple{background-color:var(--purple);color:var(--white)}.paper{background-color:var(--paper)}.white{background-color:var(--white);color:var(--ink)}
+.tag{display:inline-block;background:var(--purple);color:var(--white);padding:2px 10px;border:var(--line);font-size:12px;font-weight:700;margin-bottom:12px}
+.lead{max-width:62ch;margin-bottom:18px}
+.card{border:var(--line);box-shadow:var(--shadow);padding:16px;background:var(--white);color:var(--ink)}
+.card.lime{background:var(--lime)}.card.pink{background:var(--pink)}.card.purple{background:var(--purple);color:var(--white)}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mt{margin-top:18px}
+.out{border:var(--line);background:var(--paper);padding:12px 14px;margin-top:18px;min-height:3.2em}
+.big{font-family:'Archivo Black',system-ui,sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1}
+small{font-size:12px}
+
+/* cover */
+.code{background:var(--purple);color:var(--white);border:var(--line);box-shadow:8px 8px 0 var(--ink);padding:20px;font-size:13px;white-space:pre;max-width:100%;overflow-x:auto}
+.code b{color:var(--lime)}.code i{color:var(--pink);font-style:normal}
+.cup{font-size:clamp(3rem,9vw,6rem);background:var(--white);border:var(--line);box-shadow:8px 8px 0 var(--lime);padding:8px 28px;rotate:-4deg}
+
+/* every slide fills the frame: the .stage block takes the leftover height */
+.slide.on:not(.split){display:flex;flex-direction:column;gap:14px}
+.slide>*{flex:none}
+.slide>.stage,.card>.stage{flex:1 0 auto}
+.slide>.tag{align-self:flex-start;margin:0}
+.slide>h2,.slide>.lead{margin:0}
+.slide .lead{max-width:80ch}
+.slide>.out,.slide>.row,.slide>.mt{margin-top:0}
+.go{background:var(--lime)}
+.art{display:block;font-size:clamp(3rem,11vh,7rem);line-height:1.2}
+.spread{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:180px;font-size:1.2em}
+.hero h3{font-size:1.4em}.hero>div{max-width:52ch}
+.icons{font-size:1.8em;line-height:1.3;word-break:break-all}
+table{border-collapse:collapse;width:100%;background:var(--white)}
+th,td{border:var(--line);padding:6px 10px;text-align:left}
+th{background:var(--ink);color:var(--lime)}
+pre{background:var(--white);border:var(--line);padding:12px;font:inherit;white-space:pre-wrap}
+
+.i{width:1.5em;height:1.5em;vertical-align:-.4em;flex:none;display:inline-block}
+.ico .i,.art .i,.cup .i,.scissors .i{width:1em;height:1em;vertical-align:top;filter:drop-shadow(3px 3px 0 var(--ink))}
+.art{display:flex!important;justify-content:center;gap:.25em}
+h3 .i{margin-right:6px}
+label .i{margin-right:6px}
+/* flip cards */
+.flip{width:100%;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;white-space:normal;box-shadow:var(--shadow);padding:20px}
+.flip .front,.flip .back{display:flex;flex-direction:column;align-items:center;gap:10px}
+.flip .back,.flip[aria-expanded="true"] .front{display:none}
+.flip[aria-expanded="true"]{background:var(--lime)}
+.flip[aria-expanded="true"] .back{display:flex}
+
+/* diagrams: columns of nodes, joined by the lines drawn in script */
+.diagram{position:relative;display:flex;justify-content:space-between;align-items:stretch;gap:clamp(28px,6vw,90px);min-height:260px;padding:18px;border:var(--line);background:#fff linear-gradient(#0001 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#0001 1px,transparent 1px),linear-gradient(90deg,#0001 1px,transparent 1px);background-size:24px 24px}
+.diagram.short{min-height:0}
+.diagram>svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.diagram>svg path.link{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:9 6;animation:dash 1s linear infinite}
+.diagram>svg path.link.off{stroke:#999;animation:none;stroke-dasharray:3 9}
+.diagram>svg path.link.cut{stroke:var(--pink);stroke-width:5;animation:none}
+.diagram>svg path.link.hot{stroke:var(--purple);stroke-width:5}
+.diagram>svg circle{fill:var(--pink);stroke:var(--ink);stroke-width:3}
+@keyframes dash{to{stroke-dashoffset:-15}}
+.col{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:14px;min-width:0}
+.col.wide{flex:2}.col.end{justify-content:flex-end}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;max-width:230px;padding:clamp(6px,1.2vh,16px) 8px;border:var(--line);box-shadow:var(--shadow);background:var(--white);text-align:center;font-size:.9em;transition:background .2s;overflow-wrap:anywhere}
+.col.wide .node{max-width:380px}
+.node .ico{font-size:clamp(2.4rem,6.5vh,4.5rem);line-height:1.15}
+.node[data-sub]::after{content:attr(data-sub);font-size:.82em;opacity:.75}
+.node.hot{background:var(--lime)}
+.node.down{background:var(--ink);color:var(--pink)}
+.node.warn{background:var(--pink)}
+button.node[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+#steps button.node[aria-pressed="true"]{background:var(--purple);color:var(--white)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;min-height:2.6em;width:100%}
+.slots .empty{opacity:.4;border-style:dashed;box-shadow:none}
+.scissors{font-size:clamp(2rem,7vh,4rem);text-align:center;position:relative;z-index:1;background:var(--white);border:var(--line);padding:4px 14px}
+.col-card{display:flex;flex-direction:column;gap:8px}
+.diagram.tree{flex-direction:column;gap:44px;min-height:240px;padding:12px}
+.tree .col{flex:none;flex-direction:row;justify-content:center;align-items:stretch;gap:10px}
+.tree .node{max-width:150px;font-size:.82em}
+.tree .node .ico{font-size:2.4rem}
+#lbServers .node,#scaleServers .node{flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:6px 10px}
+#lbServers .ico,#scaleServers .ico{font-size:2.2rem}
+#scaleServers,#lbServers{gap:10px}
+.load{height:10px;border:var(--line);background:var(--white);width:100%;color:var(--ink)}
+.load i{display:block;height:100%;background:var(--purple);transition:width .2s}
+.node button{font-size:.8em;padding:2px 8px;color:var(--ink)}
+
+.cell{border:var(--line);background:var(--white);box-shadow:3px 3px 0 var(--ink);padding:6px 12px;font-weight:700;color:var(--ink)}
+.cell.pink{background:var(--pink)}
+input[type=number]{border:var(--line);padding:6px 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--purple)}
+label{font-weight:700;display:block}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.arch button{flex-direction:column;justify-content:center;text-align:center;padding:14px 8px}
+.arch span{font-size:1.8rem}
+
+.options{display:grid;gap:18px;grid-template-columns:repeat(3,1fr);min-height:200px}
+.options button{justify-content:center;text-align:center;font-size:1.15em}
+.options button.right{background:var(--lime);opacity:1}
+.options button.wrong{background:var(--pink);opacity:1}
+
+.menu{position:absolute;inset:0;background:var(--purple);overflow-y:auto;padding:24px;z-index:5}
+.menu ol{list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.menu button{width:100%}
+
+@media(max-width:760px){
+  body{font-size:14px}
+  .split.on{display:block}
+  .split>div{min-height:auto}
+  .split>div+div{border-left:0;border-top:var(--line)}
+  .options{grid-template-columns:1fr}
+  .diagram{flex-direction:column;gap:40px;min-height:0;padding:12px}
+  .col,.col.wide,.col.end{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .diagram .node{max-width:260px}
+  .col .node{width:auto;min-width:96px;flex:1}
+  #lbServers,#scaleServers{flex-direction:column;align-items:stretch}
+  #steps .col .node,#arch .col .node{min-width:80px}
+  .cols{grid-template-columns:1fr}
+  .bar .title,.progress .track,.bar .word{display:none}
+  .bar .brand{flex:1}
+  .progress{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.key{min-width:3.2em;border:var(--line);background:var(--white);padding:3px 6px;text-align:center;font-weight:700;color:var(--ink)}
+.key.lime{background:var(--lime)}.key.pink{background:var(--pink)}.key.purple{background:var(--purple);color:var(--white)}
+.key.ink{background:var(--ink);color:var(--lime)}.key.paper{background:var(--paper)}
+.key.dim{opacity:.25}.key.moved{outline:3px dashed var(--ink);outline-offset:1px}
+#sg .col{gap:10px} #s0,#s1,#s2{flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:6px 10px} #s0 .ico,#s1 .ico,#s2 .ico{font-size:2.2rem}
+#ladder{align-content:stretch}
+/* primary sits above the app-to-replica line, so both paths stay readable */
+@media(min-width:761px){#rep .col{justify-content:flex-end} #rep .col:has(#rpPri){justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- icon set: thick black outlines and flat palette fills; used with <svg class="i"><use href="#i-name"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><style>.s{stroke:#0b0b0b;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.W{fill:#fff}.L{fill:#c6f052}.P{fill:#ff7d9f}.U{fill:#7b52f4}.K{fill:#0b0b0b}.N{fill:none}</style></defs>
+<symbol id="i-cup" viewBox="0 0 64 64"><g class="s"><path class="N" d="M22 6q-5 5 0 10M34 6q-5 5 0 10"/><path class="N" d="M46 28h5a8 8 0 0 1 0 16h-6"/><path class="P" d="M10 22h36v22a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z"/><path class="W" d="M10 22h36v8H10z"/></g></symbol>
+<symbol id="i-receipt" viewBox="0 0 64 64"><g class="s"><path class="W" d="M14 6h36v52l-6-5-6 5-6-5-6 5-6-5-6 5z"/><path class="L" d="M22 14h20v9H22z"/><path class="N" d="M22 31h20M22 40h13"/></g></symbol>
+<symbol id="i-bolt" viewBox="0 0 64 64"><g class="s"><path class="L" d="M36 4 12 36h16l-4 24 28-36H35z"/></g></symbol>
+<symbol id="i-scale" viewBox="0 0 64 64"><g class="s"><path class="N" d="M32 8v46M12 16h40M12 16 5 34M12 16l7 18M52 16l-7 18M52 16l7 18"/><path class="P" d="M4 34h16a8 8 0 0 1-16 0z"/><path class="L" d="M44 34h16a8 8 0 0 1-16 0z"/><path class="U" d="M20 52h24v6H20z"/></g></symbol>
+<symbol id="i-question" viewBox="0 0 64 64"><g class="s"><path class="P" d="M6 8h52v38H32L18 58V46H6z"/><path class="N" d="M25 21a7 7 0 1 1 10 6q-3 2-3 5"/><circle class="K" cx="32" cy="39" r="1.5"/></g></symbol>
+<symbol id="i-calc" viewBox="0 0 64 64"><g class="s"><path class="U" d="M12 5h40v54H12z"/><path class="W" d="M19 12h26v12H19z"/><path class="L" d="M19 31h8v8h-8zM37 31h8v8h-8zM19 45h8v8h-8z"/><path class="P" d="M37 45h8v8h-8z"/></g></symbol>
+<symbol id="i-pencil" viewBox="0 0 64 64"><g class="s"><path class="L" d="M42 8 56 22 24 54 10 40z"/><path class="P" d="M42 8l5-4 13 13-4 5z"/><path class="W" d="M10 40l14 14-19 6z"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 64 64"><g class="s"><path class="U" d="m38 44 6-6 16 16-6 6z"/><circle class="W" cx="26" cy="26" r="20"/><circle class="L" cx="26" cy="26" r="11"/></g></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><g class="s"><rect class="U" x="15" y="4" width="34" height="56" rx="6"/><path class="W" d="M21 13h22v35H21z"/><path class="L" d="M25 18h14v8H25z"/><path class="N" d="M25 33h14M25 40h9"/><circle class="W" cx="32" cy="54" r="2"/></g></symbol>
+<symbol id="i-map" viewBox="0 0 64 64"><g class="s"><path class="L" d="M5 14l18-7v43L5 57z"/><path class="W" d="M23 7l18 7v43l-18-7z"/><path class="L" d="M41 14l18-7v43l-18 7z"/><path class="P" d="M32 18a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9z"/><circle class="W" cx="32" cy="27" r="3"/></g></symbol>
+<symbol id="i-chef" viewBox="0 0 64 64"><g class="s"><path class="W" d="M18 26a10 10 0 0 1 4-19 11 11 0 0 1 20 0 10 10 0 0 1 4 19v6H18z"/><circle class="P" cx="32" cy="39" r="12"/><circle class="K" cx="27" cy="38" r="1"/><circle class="K" cx="37" cy="38" r="1"/><path class="N" d="M28 44q4 3 8 0"/><path class="U" d="M10 61c2-9 10-12 22-12s20 3 22 12z"/></g></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><g class="s"><path class="U" d="M10 13v38c0 5 10 9 22 9s22-4 22-9V13z"/><path class="N" d="M10 26c0 5 10 9 22 9s22-4 22-9M10 39c0 5 10 9 22 9s22-4 22-9"/><ellipse class="L" cx="32" cy="13" rx="22" ry="9"/></g></symbol>
+<symbol id="i-users" viewBox="0 0 64 64"><g class="s"><circle class="P" cx="44" cy="20" r="9"/><path class="P" d="M32 52c1-13 6-19 13-19s14 6 15 19z"/><circle class="L" cx="23" cy="18" r="11"/><path class="U" d="M5 58c1-17 8-25 18-25s18 8 19 25z"/></g></symbol>
+<symbol id="i-loop" viewBox="0 0 64 64"><g class="s"><path class="L" d="M10 28c2-12 12-18 24-18h8V3l16 13-16 13v-8h-8c-7 0-12 3-13 10z"/><path class="P" d="M54 36c-2 12-12 18-24 18h-8v7L6 48l16-13v8h8c7 0 12-3 13-10z"/></g></symbol>
+<symbol id="i-server" viewBox="0 0 64 64"><g class="s"><path class="W" d="M8 8h48v22H8z"/><path class="W" d="M8 34h48v22H8z"/><circle class="L" cx="18" cy="19" r="4"/><circle class="L" cx="18" cy="45" r="4"/><path class="N" d="M32 19h16M32 45h16"/></g></symbol>
+<symbol id="i-dead" viewBox="0 0 64 64"><g class="s"><path class="P" d="M8 8h48v48H8z"/><path class="N" d="m20 20 24 24M44 20 20 44"/></g></symbol>
+<symbol id="i-balancer" viewBox="0 0 64 64"><g class="s"><path class="U" d="M20 4h24v48H20z"/><path class="N" d="M32 52v9M22 61h20"/><circle class="P" cx="32" cy="15" r="6"/><circle class="W" cx="32" cy="29" r="6"/><circle class="L" cx="32" cy="43" r="6"/></g></symbol>
+<symbol id="i-espresso" viewBox="0 0 64 64"><g class="s"><path class="N" d="M44 30h4a7 7 0 0 1 0 14h-5"/><path class="U" d="M14 24h30v16a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z"/><path class="W" d="M8 54h44v6H8z"/><path class="N" d="M28 8q-4 4 0 9"/></g></symbol>
+<symbol id="i-latte" viewBox="0 0 64 64"><g class="s"><path class="W" d="M16 8h32l-4 50H20z"/><path class="P" d="M18 28h28l-2 30H20z"/></g></symbol>
+<symbol id="i-mocha" viewBox="0 0 64 64"><g class="s"><path class="W" d="M16 14h32l-4 46H20z"/><path class="U" d="M18 32h28l-2 28H20z"/><path class="P" d="M16 14c0-12 12-6 16-10 4 4 16-2 16 10z"/></g></symbol>
+<symbol id="i-matcha" viewBox="0 0 64 64"><g class="s"><path class="W" d="M8 28h48c0 18-10 28-24 28S8 46 8 28z"/><ellipse class="L" cx="32" cy="28" rx="24" ry="8"/></g></symbol>
+<symbol id="i-boba" viewBox="0 0 64 64"><g class="s"><path class="N" d="m36 22 8-19"/><path class="P" d="M15 20h34l-5 40H20z"/><path class="W" d="M11 15h42v7H11z"/><circle class="K" cx="26" cy="50" r="3"/><circle class="K" cx="37" cy="51" r="3"/><circle class="K" cx="32" cy="42" r="3"/></g></symbol>
+<symbol id="i-table" viewBox="0 0 64 64"><g class="s"><path class="W" d="M6 10h52v44H6z"/><path class="L" d="M6 10h52v12H6z"/><path class="N" d="M6 38h52M24 22v32M42 22v32"/></g></symbol>
+<symbol id="i-basket" viewBox="0 0 64 64"><g class="s"><path class="N" d="M20 26 30 6M44 26 34 6"/><path class="U" d="M6 26h52l-7 32H13z"/><path class="W" d="M20 36v12M32 36v12M44 36v12"/></g></symbol>
+<symbol id="i-doc" viewBox="0 0 64 64"><g class="s"><path class="W" d="M12 5h28l12 12v42H12z"/><path class="P" d="M40 5v12h12z"/><path class="L" d="M20 26h24v8H20z"/><path class="N" d="M20 42h24M20 50h16"/></g></symbol>
+<symbol id="i-router" viewBox="0 0 64 64"><g class="s"><path class="L" d="M6 6h52v52H6z"/><path class="N" d="M32 14v18M32 32 17 48M32 32l15 16M32 32v18"/><circle class="P" cx="32" cy="32" r="6"/></g></symbol>
+<symbol id="i-shard" viewBox="0 0 64 64"><g class="s"><path class="P" d="M8 8h48v48H8z"/><path class="N" d="M8 32h48"/><path class="W" d="M24 17h16v7H24zM24 41h16v7H24z"/></g></symbol>
+<symbol id="i-cashier" viewBox="0 0 64 64"><g class="s"><circle class="P" cx="20" cy="16" r="10"/><path class="U" d="M6 52c0-16 5-24 14-24s14 8 14 24z"/><path class="W" d="M38 26h20v18H38z"/><path class="L" d="M42 30h12v6H42z"/><path class="L" d="M3 50h58v10H3z"/></g></symbol>
+<symbol id="i-board" viewBox="0 0 64 64"><g class="s"><path class="U" d="M10 10h44v50H10z"/><path class="W" d="M16 16h32v38H16z"/><path class="L" d="M22 4h20v12H22z"/><path class="N" d="M23 27h18M23 36h18M23 45h11"/></g></symbol>
+<symbol id="i-robot" viewBox="0 0 64 64"><g class="s"><path class="N" d="M32 16V7"/><circle class="P" cx="32" cy="7" r="4"/><path class="W" d="M10 16h44v36H10z"/><path class="U" d="M3 26h7v16H3zM54 26h7v16h-7z"/><circle class="L" cx="23" cy="30" r="6"/><circle class="L" cx="41" cy="30" r="6"/><path class="N" d="M22 43h20"/></g></symbol>
+<symbol id="i-bucket" viewBox="0 0 64 64"><g class="s"><path class="N" d="M12 20C14 2 50 2 52 20"/><path class="U" d="M8 20h48l-7 40H15z"/><ellipse class="L" cx="32" cy="20" rx="24" ry="6"/></g></symbol>
+<symbol id="i-coin" viewBox="0 0 64 64"><g class="s"><circle class="L" cx="32" cy="32" r="27"/><circle class="W" cx="32" cy="32" r="16"/><path class="N" d="M32 23v18"/></g></symbol>
+<symbol id="i-store" viewBox="0 0 64 64"><g class="s"><path class="W" d="M10 26h44v34H10z"/><path class="L" d="M6 10h52l3 16H3z"/><path class="N" d="M22 10l-3 16M42 10l3 16M32 10v16"/><path class="U" d="M18 38h13v22H18z"/><path class="P" d="M38 38h10v10H38z"/></g></symbol>
+<symbol id="i-store2" viewBox="0 0 64 64"><g class="s"><path class="W" d="M10 26h44v34H10z"/><path class="P" d="M6 10h52l3 16H3z"/><path class="N" d="M22 10l-3 16M42 10l3 16M32 10v16"/><path class="L" d="M33 38h13v22H33z"/><path class="U" d="M16 38h10v10H16z"/></g></symbol>
+<symbol id="i-scissors" viewBox="0 0 64 64"><g class="s"><path class="W" d="m18 8 24 34-7 4L12 12zM46 8 22 42l7 4 23-34z"/><circle class="P" cx="18" cy="50" r="9"/><circle class="P" cx="46" cy="50" r="9"/><circle class="W" cx="18" cy="50" r="3"/><circle class="W" cx="46" cy="50" r="3"/></g></symbol>
+<symbol id="i-globe" viewBox="0 0 64 64"><g class="s"><circle class="U" cx="32" cy="32" r="27"/><path class="L" d="M14 18q14-6 16 5t-8 11q-9 1-14-6zM40 38q12-6 16 2-5 12-16 16-6-9 0-18z"/><path class="N" d="M5 32h54M32 5c-18 14-18 40 0 54M32 5c18 14 18 40 0 54"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 64 64"><g class="s"><path class="L" d="M27 4h10l2 8 6 3 8-4 7 7-4 8 2 6 8 2v10l-8 2-3 6 4 8-7 7-8-4-6 2-2 8H27l-2-8-6-3-8 4-7-7 4-8-2-6-8-2V27l8-2 3-6-4-8 7-7 8 4 6-2z" transform="translate(3.2 3.2) scale(.9)"/><circle class="W" cx="32" cy="32" r="10"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><g class="s"><circle class="W" cx="32" cy="34" r="25"/><path class="N" d="M32 20v15l11 7"/><path class="P" d="M25 3h14v7H25z"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><g class="s"><path class="U" d="M32 4 56 13v18c0 15-10 24-24 30C18 55 8 46 8 31V13z"/><path class="L" d="m19 31 9 9 18-18 0 9-18 18-9-9z"/></g></symbol>
+<symbol id="i-rocket" viewBox="0 0 64 64"><g class="s"><path class="P" d="M22 34 9 46l13 1zM42 34l13 12-13 1z"/><path class="W" d="M32 4c11 9 14 24 10 44H22C18 28 21 13 32 4z"/><circle class="U" cx="32" cy="24" r="6"/><path class="L" d="M25 48h14l-7 13z"/></g></symbol>
+</svg>
+<div class="frame">
+  <header class="bar">
+    <a class="btn brand" href="/materials">&lt;/&gt; irufano</a>
+    <span class="title" id="slideTitle"></span>
+    <button class="accent" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ <span class="word">Daftar Slide</span></button>
+  </header>
+
+  <main id="deck">
+
+    <section class="slide split" data-title="Mulai">
+      <div class="grid-bg">
+        <span class="tag">SYSTEM DESIGN · BAGIAN 3</span>
+        <h1>Database<br>Scaling</h1>
+        <h3>Saat satu database tidak cukup</h3>
+        <p>Cache sudah dipasang, tapi buku catatan warung kopi makin tebal dan pesanan baru <b>tetap harus ditulis</b>. Kasirnya mulai antre di satu buku.</p>
+        <div class="row">
+          <button data-go="1" class="go">Mulai belajar →</button>
+          <small>Geser, klik, atau pakai tombol ← →</small>
+        </div>
+      </div>
+      <div class="lime" style="align-items:center">
+        <div class="cup" aria-hidden="true"><svg class="i"><use href="#i-db"/></svg></div>
+        <div class="code">&gt; SELECT * FROM pesanan
+  WHERE pelanggan_id = 42;
+<i>Seq Scan</i>    → 1.240 ms
+&gt; CREATE <b>INDEX</b> ON pesanan(pelanggan_id);
+<i>Index Scan</i>  → 2 ms</div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Tanda Kewalahan">
+      <span class="tag">01 · GEJALA</span>
+      <h2>Kapan database kewalahan?</h2>
+      <p class="lead">Klik tiap kartu. Obatnya beda-beda, jadi kenali dulu sakitnya sebelum menambah mesin.</p>
+      <div class="cards stage">
+        <button class="flip" aria-expanded="false"><span class="front"><span class="art"><svg class="i"><use href="#i-search"/></svg></span><b>Query makin lambat</b></span><span class="back">Biasanya <b>index</b> kurang atau query boros. Ini yang paling murah diperbaiki.</span></button>
+        <button class="flip" aria-expanded="false"><span class="front"><span class="art"><svg class="i"><use href="#i-users"/></svg></span><b>"Too many connections"</b></span><span class="back">Koneksi habis. Pasang <b>connection pool</b>.</span></button>
+        <button class="flip" aria-expanded="false"><span class="front"><span class="art"><svg class="i"><use href="#i-bolt"/></svg></span><b>CPU tinggi karena baca</b></span><span class="back">Tambahkan <b>cache</b> atau <b>read replica</b>.</span></button>
+        <button class="flip" aria-expanded="false"><span class="front"><span class="art"><svg class="i"><use href="#i-scale"/></svg></span><b>Disk penuh, tulis mentok</b></span><span class="back">Perbesar mesin, partisi, dan kalau tetap mentok: <b>sharding</b>.</span></button>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Index">
+      <span class="tag">02 · INDEX</span>
+      <h2>Buka satu-satu atau lompat?</h2>
+      <p class="lead">Tanpa index, database memeriksa <b>baris demi baris</b>. Index seperti daftar isi yang terurut: tiap langkah membuang separuh kemungkinan.</p>
+      <div class="row">
+        <button id="scanBtn">Cari tanpa index</button>
+        <button id="indexBtn" class="go">Cari dengan index</button>
+        <button id="newOrder">↺ Ganti nomor yang dicari</button>
+      </div>
+      <div class="card stage spread">
+        <b id="target"></b>
+        <div class="keys" id="rows"></div>
+        <small>64 pesanan, urut nomor. Harga index: makan disk, dan setiap INSERT/UPDATE harus ikut memperbaruinya.</small>
+      </div>
+      <div class="out" id="idxOut" aria-live="polite">Coba dua-duanya, lalu hitung langkahnya.</div>
+    </section>
+
+    <section class="slide" data-title="N+1 Query">
+      <span class="tag">03 · QUERY BOROS</span>
+      <h2>Masalah N+1</h2>
+      <p class="lead">Ambil 10 pesanan (1 query), lalu untuk <b>tiap pesanan</b> ambil nama pelanggannya (10 query lagi). Solusinya: ambil sekaligus dengan <b>JOIN</b> atau <b>IN (…)</b>.</p>
+      <div class="row">
+        <button id="batch" aria-pressed="false">Ambil sekaligus (batch)</button>
+        <button id="nBtn" class="go">Tampilkan 10 pesanan</button>
+      </div>
+      <div class="diagram stage" id="nplus" data-links="npApp>npDb">
+        <div class="col"><div class="node" id="npApp"><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>Aplikasi</b></div></div>
+        <div class="col"><div class="node" id="npDb" data-sub="0 query"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Database</b></div></div>
+      </div>
+      <div class="out" id="nOut" aria-live="polite">Asumsi: satu bolak-balik ke database 5 ms.</div>
+    </section>
+
+    <section class="slide" data-title="Connection Pool">
+      <span class="tag">04 · KONEKSI</span>
+      <h2>Connection pool</h2>
+      <p class="lead">Membuka koneksi itu mahal dan jumlahnya terbatas. <b>Pool</b> menyimpan beberapa koneksi terbuka lalu dipakai bergantian. Contoh: database menerima maksimal 10 koneksi.</p>
+      <div class="row">
+        <button id="pool" aria-pressed="false">Pakai pool (5 koneksi)</button>
+        <button id="poolBtn" class="go">Kirim 20 request</button>
+      </div>
+      <div class="card stage spread">
+        <div><b>Request</b><div class="keys" id="reqs"></div></div>
+        <div><b>Koneksi ke database</b><div class="keys" id="conns"></div></div>
+      </div>
+      <div class="out" id="poolOut" aria-live="polite">Coba tanpa pool dulu.</div>
+    </section>
+
+    <section class="slide" data-title="Read Replica">
+      <span class="tag">05 · REPLIKASI</span>
+      <h2>Salinan yang telat menyusul</h2>
+      <p class="lead">Tulis ke <b>primary</b>, baca dari <b>replica</b>. Salinannya butuh waktu, di sini sengaja dibuat 3 detik (<b>replication lag</b>).</p>
+      <div class="row">
+        <button id="sticky" aria-pressed="false">Setelah menulis, baca dari primary</button>
+        <button id="writeName" class="go">Ganti nama profil</button>
+        <button id="readName">Buka profil</button>
+      </div>
+      <div class="diagram stage" id="rep" data-links="rpApp>rpPri rpPri>rpRep rpApp>rpRep">
+        <div class="col"><div class="node" id="rpApp"><span class="ico"><svg class="i"><use href="#i-phone"/></svg></span><b>Aplikasi</b></div></div>
+        <div class="col"><div class="node" id="rpPri"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Primary</b></div></div>
+        <div class="col"><div class="node" id="rpRep"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Replica</b></div></div>
+      </div>
+      <div class="out" id="repOut" aria-live="polite">Ganti nama, lalu buka profil cepat-cepat.</div>
+    </section>
+
+    <section class="slide" data-title="Failover">
+      <span class="tag">06 · PRIMARY MATI</span>
+      <h2>Failover: siapa jadi bos?</h2>
+      <p class="lead">Replica dipromosikan jadi primary. Dengan replikasi <b>async</b>, transaksi yang belum sempat terkirim bisa hilang. <b>Sync</b> aman, tapi tiap tulis harus menunggu.</p>
+      <div class="row">
+        <button id="sync" aria-pressed="false">Replikasi sync</button>
+        <button id="sale">+ Catat pesanan</button>
+        <button id="crash" class="go">Primary mati</button>
+        <button id="foReset">↺ Reset</button>
+      </div>
+      <div class="diagram stage" id="fo" data-links="foApp>foPri foPri>foRep">
+        <div class="col"><div class="node" id="foApp"><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>Aplikasi</b></div></div>
+        <div class="col"><div class="node" id="foPri"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Server 1</b></div></div>
+        <div class="col"><div class="node" id="foRep"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Server 2</b></div></div>
+      </div>
+      <div class="out" id="foOut" aria-live="polite">Catat beberapa pesanan dengan cepat, lalu matikan primary.</div>
+    </section>
+
+    <section class="slide" data-title="Partisi vs Sharding">
+      <span class="tag">07 · MEMBAGI DATA</span>
+      <h2>Partisi dulu, sharding belakangan</h2>
+      <p class="lead">Dua-duanya memotong tabel besar. Bedanya: potongannya ada di mana.</p>
+      <div class="cols stage">
+        <div class="card spread">
+          <span class="art"><svg class="i"><use href="#i-db"/></svg></span>
+          <h3>Partitioning</h3>
+          <p>Satu database, tabel dipecah jadi beberapa bagian, misalnya per bulan.</p>
+          <p>✔ Query per rentang lebih cepat<br>✔ Buang data lama cukup hapus satu partisi<br>✘ Kapasitas tetap satu mesin</p>
+        </div>
+        <div class="card lime spread">
+          <span class="art"><svg class="i"><use href="#i-db"/></svg><svg class="i"><use href="#i-db"/></svg><svg class="i"><use href="#i-db"/></svg></span>
+          <h3>Sharding</h3>
+          <p>Tiap potongan hidup di server database sendiri.</p>
+          <p>✔ Kapasitas tulis dan simpan ikut bertambah<br>✘ JOIN dan transaksi lintas shard jadi sulit<br>✘ Operasional berlipat</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Shard Key">
+      <span class="tag">08 · SHARD KEY</span>
+      <h2>Salah pilih kunci, satu shard jebol</h2>
+      <p class="lead">Shard key menentukan baris masuk ke mana. Yang baik: nilainya banyak, tersebar rata, dan sering dipakai untuk mencari.</p>
+      <div class="row">
+        <button data-key="user" aria-pressed="true">hash(pelanggan_id)</button>
+        <button data-key="city" aria-pressed="false">kota</button>
+        <button data-key="date" aria-pressed="false">tanggal pesanan</button>
+      </div>
+      <div class="cards stage" id="shards"></div>
+      <div class="out" id="keyOut" aria-live="polite"></div>
+    </section>
+
+    <section class="slide" data-title="Consistent Hashing">
+      <span class="tag">09 · TAMBAH NODE</span>
+      <h2>Menambah shard tanpa bongkar semua</h2>
+      <p class="lead"><b>hash mod N</b>: N berubah, hampir semua key pindah. <b>Consistent hashing</b>: key dan node ditaruh di sebuah lingkaran, jadi cuma sebagian yang pindah.</p>
+      <div class="row">
+        <button data-hash="mod" aria-pressed="true">hash mod N</button>
+        <button data-hash="ring" aria-pressed="false">Consistent hashing</button>
+        <button id="addNode" class="go">+ Tambah node</button>
+        <button id="hashReset">↺ Reset</button>
+      </div>
+      <div class="card stage spread">
+        <b id="legend"></b>
+        <div class="keys" id="keys"></div>
+        <small>60 key. Garis putus-putus tebal = pindah node.</small>
+      </div>
+      <div class="out" id="hashOut" aria-live="polite"></div>
+    </section>
+
+    <section class="slide" data-title="Harga Sharding">
+      <span class="tag">10 · ONGKOS</span>
+      <h2>Query lintas shard</h2>
+      <p class="lead">Kalau query membawa shard key, cukup tanya <b>satu</b> shard. Kalau tidak, harus tanya <b>semuanya</b> lalu digabung (<b>scatter-gather</b>).</p>
+      <div class="row">
+        <button id="one" class="go">Pesanan milik pelanggan 42</button>
+        <button id="all">Total penjualan hari ini</button>
+      </div>
+      <div class="diagram stage" id="sg" data-links="sgRouter>s0 sgRouter>s1 sgRouter>s2">
+        <div class="col"><div class="node" id="sgRouter" data-sub="router"><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><b>Aplikasi</b></div></div>
+        <div class="col">
+          <div class="node" id="s0"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Shard 1</b></div>
+          <div class="node" id="s1"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Shard 2</b></div>
+          <div class="node" id="s2"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Shard 3</b></div>
+        </div>
+      </div>
+      <div class="out" id="sgOut" aria-live="polite">Latensi scatter-gather ditentukan oleh shard yang paling lambat.</div>
+    </section>
+
+    <section class="slide" data-title="Urutan Langkah">
+      <span class="tag">11 · JANGAN LOMPAT</span>
+      <h2>Tangga sebelum sharding</h2>
+      <p class="lead">Naik satu anak tangga hanya kalau yang sebelumnya sudah tidak cukup. Tandai yang sudah kamu lakukan.</p>
+      <div class="cards stage" id="ladder">
+        <button aria-pressed="false">1. Perbaiki query dan index</button>
+        <button aria-pressed="false">2. Pasang connection pool</button>
+        <button aria-pressed="false">3. Perbesar mesin</button>
+        <button aria-pressed="false">4. Cache</button>
+        <button aria-pressed="false">5. Read replica</button>
+        <button aria-pressed="false">6. Partisi dan arsipkan data lama</button>
+        <button aria-pressed="false">7. Sharding</button>
+      </div>
+      <div class="out" id="ladderOut" aria-live="polite">Mulai dari anak tangga pertama.</div>
+    </section>
+
+    <section class="slide" data-title="Kuis">
+      <span class="tag">12 · UJI NYALI</span>
+      <h2>Kuis kilat</h2>
+      <p id="qCount"><small></small></p>
+      <p class="lead" id="question" style="margin-bottom:0"></p>
+      <div class="options stage" id="options"></div>
+      <div class="out" id="quizOut" aria-live="polite"></div>
+      <button class="mt" id="quizNext">Lanjut →</button>
+    </section>
+
+    <section class="slide split" data-title="Penutup">
+      <div class="purple grid-bg">
+        <h2 style="font-size:clamp(2rem,5vw,3.6rem)">Sharding itu jalan terakhir, bukan langkah pertama.</h2>
+        <p>Ukur dulu, cari sumber lambatnya, pakai obat paling sederhana yang cukup.</p>
+        <div class="row">
+          <button data-go="0">↺ Ulangi</button>
+          <a class="btn" href="/materials">Materi lainnya →</a>
+        </div>
+      </div>
+      <div class="pink">
+        <h3>Contekan</h3>
+        <div class="card" style="width:100%">
+          <p>✔ Query lambat → index, EXPLAIN</p>
+          <p>✔ Banyak query kecil → batch / JOIN</p>
+          <p>✔ Koneksi habis → pool</p>
+          <p>✔ Berat baca → cache, read replica</p>
+          <p>✔ Tabel raksasa → partisi</p>
+          <p>✔ Tulis mentok → sharding + shard key yang rata</p>
+        </div>
+        <p><b>Latihan:</b> aplikasi chat dengan 1 miliar pesan. Apa shard key-nya, dan query apa yang jadi lintas shard?</p>
+      </div>
+    </section>
+
+    <nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
+  </main>
+
+  <footer class="bar bottom">
+    <button class="prev" id="prev">← <span class="word">Sebelumnya</span></button>
+    <div class="progress"><span id="counter"></span><div class="track"><div class="fill" id="fill"></div></div></div>
+    <button class="accent" id="next"><span class="word">Lanjut</span> →</button>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+const press = (group, on) => group.forEach((b) => b.setAttribute('aria-pressed', b === on));
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+let current = 0;
+function show(i) {
+  current = Math.min(Math.max(i, 0), slides.length - 1);
+  slides.forEach((s, n) => s.classList.toggle('on', n === current));
+  slides[current].scrollTop = 0;
+  $('#slideTitle').textContent = 'Database Scaling · ' + slides[current].dataset.title;
+  $('#counter').textContent = `${current + 1}/${slides.length}`;
+  $('#fill').style.width = `${((current + 1) / slides.length) * 100}%`;
+  $('#prev').disabled = current === 0;
+  $('#next').disabled = current === slides.length - 1;
+  toggleMenu(false);
+  history.replaceState(null, '', `#${current + 1}`);
+}
+function toggleMenu(open) {
+  $('#menu').hidden = !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+}
+slides.forEach((s, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.textContent = `${i + 1}. ${s.dataset.title}`;
+  b.onclick = () => show(i);
+  li.append(b);
+  $('#menuList').append(li);
+});
+$('#prev').onclick = () => show(current - 1);
+$('#next').onclick = () => show(current + 1);
+$('#menuBtn').onclick = () => toggleMenu($('#menu').hidden);
+$$('[data-go]').forEach((b) => (b.onclick = () => show(+b.dataset.go)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    // claims the key, so the toolbar does not also leave the page
+    if (!$('#menu').hidden) e.preventDefault();
+    return toggleMenu(false);
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+});
+let touch;
+$('#deck').addEventListener('touchstart', (e) => (touch = e.target.matches('input') ? null : e.touches[0]), { passive: true });
+$('#deck').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX;
+  const dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+/* ---------- connectors ---------- */
+const SVG = 'http://www.w3.org/2000/svg';
+// layout offsets, not screen rects, so zoom and hover transforms don't skew the lines
+function box(el, root) {
+  let x = 0, y = 0;
+  for (let n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+function connect(diagram) {
+  let svg = diagram.querySelector(':scope > svg');
+  if (!svg) {
+    svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    diagram.prepend(svg);
+  }
+  if (!diagram.offsetWidth) return;
+  // trees and narrow screens stack their columns, so lines run top to bottom
+  const stacked = getComputedStyle(diagram).flexDirection === 'column';
+  const paths = (diagram.dataset.links || '').split(' ').filter(Boolean).map((spec) => {
+    const [pair, state = ''] = spec.split(':');
+    const [from, to] = pair.split('>').map((id) => document.getElementById(id));
+    const a = box(from, diagram), b = box(to, diagram);
+    let d;
+    if (!stacked) {
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, m = (x1 + x2) / 2;
+      d = `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+    } else {
+      const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y, m = (y1 + y2) / 2;
+      d = `M${x1} ${y1} C${x1} ${m} ${x2} ${m} ${x2} ${y2}`;
+    }
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('class', `link ${state}`);
+    path.dataset.pair = pair;
+    return path;
+  });
+  svg.querySelectorAll('path').forEach((p) => p.remove());
+  svg.prepend(...paths);
+}
+// moves a dot along the line between two nodes, in either direction
+function packet(from, to, ms = 600) {
+  return new Promise((done) => {
+    const forward = document.querySelector(`path[data-pair="${from}>${to}"]`);
+    const path = forward || document.querySelector(`path[data-pair="${to}>${from}"]`);
+    if (!path) return done();
+    const dot = document.createElementNS(SVG, 'circle');
+    dot.setAttribute('r', 9);
+    path.parentNode.append(dot);
+    const length = path.getTotalLength(), start = performance.now();
+    (function move(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
+      const p = path.getPointAtLength(length * (forward ? t : 1 - t));
+      dot.setAttribute('cx', p.x);
+      dot.setAttribute('cy', p.y);
+      if (t < 1) return requestAnimationFrame(move);
+      dot.remove();
+      done();
+    })(start);
+  });
+}
+// redraw whenever a diagram or one of its nodes changes size (includes a slide becoming visible)
+const resized = new ResizeObserver((entries) => new Set(entries.map((e) => e.target.closest('.diagram'))).forEach((d) => d && connect(d)));
+const watch = (el) => resized.observe(el);
+$$('.diagram, .diagram .node').forEach(watch);
+document.fonts.ready.then(() => $$('.diagram').forEach(connect));
+
+/* ---------- flip cards ---------- */
+$$('.flip').forEach((c) => (c.onclick = () => c.setAttribute('aria-expanded', c.getAttribute('aria-expanded') !== 'true')));
+
+/* ---------- shared helpers ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function node(id, sub, state = '') {
+  if (sub !== undefined) $(id).dataset.sub = sub;
+  $(id).className = `node ${state}`;
+}
+function links(diagram, value) {
+  $(diagram).dataset.links = value;
+  connect($(diagram));
+}
+// ignore clicks while an animation is running, so two runs can't interleave
+let busy = false;
+const animate = (fn) => async (...args) => {
+  if (busy) return;
+  busy = true;
+  try { await fn(...args); } finally { busy = false; }
+};
+const toggle = (id, onChange) => {
+  $(id).onclick = () => {
+    const on = $(id).getAttribute('aria-pressed') !== 'true';
+    $(id).setAttribute('aria-pressed', on);
+    onChange?.(on);
+  };
+};
+const isOn = (id) => $(id).getAttribute('aria-pressed') === 'true';
+
+/* ---------- index ---------- */
+const orders = Array.from({ length: 64 }, (_, i) => 101 + i);
+let wanted = 150;
+const rows = () => [...$('#rows').children];
+function drawRows() {
+  $('#rows').replaceChildren(...orders.map((n) => {
+    const el = document.createElement('span');
+    el.className = 'key';
+    el.textContent = n;
+    return el;
+  }));
+  $('#target').textContent = `Cari pesanan #${wanted}`;
+}
+$('#newOrder').onclick = () => {
+  if (busy) return;
+  wanted = orders[Math.floor(Math.random() * orders.length)];
+  drawRows();
+};
+$('#scanBtn').onclick = animate(async () => {
+  drawRows();
+  for (let i = 0; i < orders.length; i++) {
+    const found = orders[i] === wanted;
+    rows()[i].className = `key ${found ? 'lime' : 'pink'}`;
+    if (found) {
+      $('#idxOut').textContent = `Tanpa index: ketemu setelah ${i + 1} baris diperiksa. Di tabel jutaan baris, bisa jutaan.`;
+      return;
+    }
+    await sleep(35);
+  }
+});
+$('#indexBtn').onclick = animate(async () => {
+  drawRows();
+  let low = 0, high = orders.length - 1, steps = 0;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    steps++;
+    rows().forEach((el, i) => el.classList.toggle('dim', i < low || i > high));
+    rows()[mid].className = `key ${orders[mid] === wanted ? 'lime' : 'pink'}`;
+    await sleep(500);
+    if (orders[mid] === wanted) break;
+    if (orders[mid] < wanted) low = mid + 1;
+    else high = mid - 1;
+  }
+  $('#idxOut').textContent = `Dengan index: cukup ${steps} langkah. Untuk 1 juta baris pun sekitar 20 perbandingan.`;
+});
+drawRows();
+
+/* ---------- N+1 ---------- */
+toggle('#batch', () => !busy && node('#npDb', '0 query'));
+$('#nBtn').onclick = animate(async () => {
+  const batched = isOn('#batch');
+  const total = batched ? 2 : 11;
+  node('#npDb', '0 query');
+  for (let i = 1; i <= total; i++) {
+    await packet('npApp', 'npDb', batched ? 700 : 220);
+    node('#npDb', `${i} query`, batched ? 'hot' : 'warn');
+    await packet('npDb', 'npApp', batched ? 700 : 220);
+  }
+  $('#nOut').textContent = batched
+    ? '2 query = 10 ms. Jumlahnya tetap 2 walau pesanannya 1.000.'
+    : '11 query = 55 ms. Kalau 1.000 pesanan: 1.001 query, sekitar 5 detik.';
+});
+
+/* ---------- connection pool ---------- */
+const boxes = (id, n, text) => {
+  $(id).replaceChildren(...Array.from({ length: n }, (_, i) => {
+    const el = document.createElement('span');
+    el.className = 'key';
+    el.textContent = text(i);
+    return el;
+  }));
+  return [...$(id).children];
+};
+function resetPool() {
+  boxes('#reqs', 20, (i) => i + 1);
+  boxes('#conns', isOn('#pool') ? 5 : 10, () => 'bebas');
+}
+toggle('#pool', () => !busy && resetPool());
+resetPool();
+$('#poolBtn').onclick = animate(async () => {
+  const pooled = isOn('#pool');
+  resetPool();
+  const reqs = [...$('#reqs').children];
+  const conns = [...$('#conns').children];
+  const served = pooled ? 20 : conns.length;
+  if (!pooled) reqs.slice(served).forEach((r) => (r.className = 'key pink'));
+  for (let start = 0; start < served; start += conns.length) {
+    conns.forEach((c, i) => { c.className = 'key purple'; c.textContent = `#${start + i + 1}`; reqs[start + i].className = 'key purple'; });
+    await sleep(700);
+    conns.forEach((c, i) => { c.className = 'key'; c.textContent = 'bebas'; reqs[start + i].className = 'key lime'; });
+    await sleep(200);
+  }
+  $('#poolOut').textContent = pooled
+    ? '20 request selesai, bergiliran memakai 5 koneksi yang sama. Tidak ada yang ditolak.'
+    : '10 request dapat koneksi, 10 ditolak: "too many connections". Tiap koneksi juga dibuka dari nol.';
+});
+
+/* ---------- read replica ---------- */
+let primaryName = 'Budi', replicaName = 'Budi', justWrote = false, lagTimer;
+function drawRep() {
+  node('#rpApp');
+  node('#rpPri', `nama: ${primaryName}`, 'hot');
+  node('#rpRep', `nama: ${replicaName}`, replicaName === primaryName ? 'hot' : 'warn');
+}
+drawRep();
+toggle('#sticky');
+$('#writeName').onclick = animate(async () => {
+  clearTimeout(lagTimer);
+  await packet('rpApp', 'rpPri', 600);
+  primaryName = primaryName === 'Budi' ? 'Sari' : 'Budi';
+  justWrote = true;
+  drawRep();
+  $('#repOut').textContent = 'Tersimpan di primary. Replica belum menerima.';
+  lagTimer = setTimeout(async () => {
+    await packet('rpPri', 'rpRep', 600);
+    replicaName = primaryName;
+    justWrote = false;
+    drawRep();
+    $('#repOut').textContent = 'Replica sudah menyusul.';
+  }, 3000);
+});
+$('#readName').onclick = animate(async () => {
+  const fromPrimary = isOn('#sticky') && justWrote;
+  const target = fromPrimary ? 'rpPri' : 'rpRep';
+  await packet('rpApp', target, 500);
+  await packet(target, 'rpApp', 500);
+  const seen = fromPrimary ? primaryName : replicaName;
+  $('#repOut').textContent = seen === primaryName
+    ? `Profil menampilkan "${seen}", sudah benar${fromPrimary ? ' karena dibaca dari primary' : ''}.`
+    : `Profil menampilkan "${seen}", padahal baru diganti jadi "${primaryName}". Pengguna mengira gagal tersimpan.`;
+});
+
+/* ---------- failover ---------- */
+let sold = 0, copied = 0, dead = false, foRun = 0;
+function drawFo() {
+  node('#foApp');
+  node('#foPri', dead ? 'MATI' : `primary · ${sold} pesanan`, dead ? 'down' : 'hot');
+  node('#foRep', dead ? `primary baru · ${copied} pesanan` : `replica · ${copied} pesanan`, dead ? 'hot' : copied < sold ? 'warn' : '');
+  links('#fo', dead ? 'foApp>foRep:hot foPri>foRep:cut' : 'foApp>foPri foPri>foRep');
+  $('#sale').disabled = $('#crash').disabled = $('#sync').disabled = dead;
+}
+function resetFo() {
+  foRun++;
+  sold = copied = 0;
+  dead = false;
+  drawFo();
+  $('#foOut').textContent = 'Catat beberapa pesanan dengan cepat, lalu matikan primary.';
+}
+toggle('#sync');
+$('#foReset').onclick = resetFo;
+$('#sale').onclick = async () => {
+  if (busy || dead) return;
+  const run = foRun;
+  const mine = ++sold;
+  drawFo();
+  const sync = isOn('#sync');
+  if (sync) busy = true;
+  $('#foOut').textContent = sync ? 'Menunggu replica mengonfirmasi…' : 'Langsung dianggap sukses, salinan menyusul.';
+  await packet('foApp', 'foPri', 300);
+  await packet('foPri', 'foRep', sync ? 900 : 2500);
+  if (sync) busy = false;
+  if (run !== foRun || dead) return;
+  copied = Math.max(copied, mine);
+  drawFo();
+  if (sync) $('#foOut').textContent = `Pesanan ${mine} aman di dua server.`;
+};
+$('#crash').onclick = () => {
+  if (busy || dead) return;
+  dead = true;
+  const lost = sold - copied;
+  drawFo();
+  $('#foOut').textContent = lost
+    ? `Failover selesai, tapi ${lost} pesanan yang belum tersalin hilang.`
+    : 'Failover selesai tanpa kehilangan data.';
+};
+resetFo();
+
+/* ---------- shard key ---------- */
+const keyCases = {
+  user: [[34, 33, 33], 'Rata. Mencari pesanan satu pelanggan cukup ke satu shard.'],
+  city: [[78, 14, 8], 'Pelanggan menumpuk di satu kota besar, shard 1 kepanasan sementara yang lain santai.'],
+  date: [[0, 0, 100], 'Semua pesanan baru punya tanggal terbaru, jadi seluruh tulisan menghantam shard terakhir.']
+};
+function drawShards(key) {
+  const [loads, why] = keyCases[key];
+  $('#shards').replaceChildren(...loads.map((load, i) => {
+    const el = document.createElement('div');
+    el.className = `card spread${load > 60 ? ' pink' : ''}`;
+    el.innerHTML = `<span class="art"><svg class="i"><use href="#i-db"/></svg></span><h3>Shard ${i + 1}</h3><div class="big">${load}%</div><div class="load" style="height:22px"><i style="width:${load}%"></i></div><small>dari tulisan baru</small>`;
+    return el;
+  }));
+  $('#keyOut').textContent = why;
+}
+$$('[data-key]').forEach((b) => (b.onclick = () => { press($$('[data-key]'), b); drawShards(b.dataset.key); }));
+drawShards('user');
+
+/* ---------- consistent hashing ---------- */
+const NAMES = 'ABCDEF';
+const COLORS = ['lime', 'pink', 'purple', '', 'ink', 'paper'];
+// FNV-1a with a final mix, so similar names still land far apart on the ring
+function hash(text) {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+function owner(key, count, mode) {
+  if (mode === 'mod') return hash(key) % count;
+  // each node takes 100 points on the ring, a key belongs to the next point clockwise
+  const points = [];
+  for (let n = 0; n < count; n++) for (let v = 0; v < 100; v++) points.push([hash(`node-${n}-${v}`), n]);
+  points.sort((a, b) => a[0] - b[0]);
+  return (points.find(([at]) => at >= hash(key)) ?? points[0])[1];
+}
+let mode = 'mod', nodes = 3;
+function drawKeys(before) {
+  const keys = Array.from({ length: 60 }, (_, i) => `key-${i + 1}`);
+  let moved = 0;
+  $('#keys').replaceChildren(...keys.map((key) => {
+    const n = owner(key, nodes, mode);
+    const changed = before && owner(key, before, mode) !== n;
+    if (changed) moved++;
+    const el = document.createElement('span');
+    el.className = `key ${COLORS[n]}${changed ? ' moved' : ''}`;
+    el.textContent = NAMES[n];
+    return el;
+  }));
+  $('#legend').textContent = `${nodes} node: ${[...NAMES.slice(0, nodes)].join(', ')}`;
+  $('#hashOut').textContent = before
+    ? `Dari ${before} ke ${nodes} node: ${moved} dari 60 key pindah (${Math.round(moved / 60 * 100)}%).`
+    : 'Tambahkan node, lalu bandingkan kedua cara.';
+  $('#addNode').disabled = nodes === NAMES.length;
+}
+$$('[data-hash]').forEach((b) => (b.onclick = () => {
+  press($$('[data-hash]'), b);
+  mode = b.dataset.hash;
+  nodes = 3;
+  drawKeys();
+}));
+$('#addNode').onclick = () => { nodes++; drawKeys(nodes - 1); };
+$('#hashReset').onclick = () => { nodes = 3; drawKeys(); };
+drawKeys();
+
+/* ---------- scatter-gather ---------- */
+const shardIds = ['s0', 's1', 's2'];
+const resetSg = () => shardIds.forEach((id) => node(`#${id}`, ''));
+resetSg();
+$('#one').onclick = animate(async () => {
+  resetSg();
+  node('#s1', '8 ms', 'hot');
+  await packet('sgRouter', 's1', 600);
+  await packet('s1', 'sgRouter', 600);
+  $('#sgOut').textContent = 'Satu shard ditanya, selesai dalam 8 ms.';
+});
+$('#all').onclick = animate(async () => {
+  resetSg();
+  const times = [8, 10, 90];
+  await Promise.all(shardIds.map(async (id, i) => {
+    await packet('sgRouter', id, 600);
+    await sleep(times[i] * 12);
+    node(`#${id}`, `${times[i]} ms`, times[i] > 50 ? 'warn' : 'hot');
+    await packet(id, 'sgRouter', 600);
+  }));
+  $('#sgOut').textContent = 'Tiga shard ditanya, hasil baru lengkap setelah 90 ms karena menunggu shard 3.';
+});
+
+/* ---------- ladder ---------- */
+const rungs = $$('#ladder button');
+rungs.forEach((b) => (b.onclick = () => {
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  const next = rungs.findIndex((r) => r.getAttribute('aria-pressed') !== 'true');
+  $('#ladderOut').textContent = next === -1
+    ? 'Semua sudah dicoba. Sekarang sharding memang pantas dirawat dengan serius.'
+    : next === rungs.length - 1
+      ? 'Tinggal sharding. Pastikan angkanya memang menuntut itu.'
+      : `Langkah berikutnya: ${rungs[next].textContent.slice(3)}.`;
+}));
+
+/* ---------- quiz ---------- */
+const quiz = [
+  ['Query pencarian lambat di tabel besar. Coba apa dulu?', ['Sharding', 'Index', 'Tambah replica'], 1, 'Paling murah dan sering kali sudah cukup.'],
+  ['1 halaman memicu 101 query. Ini masalah…', ['N+1', 'Failover', 'Hot key'], 0, 'Gabungkan dengan JOIN atau IN.'],
+  ['Pengguna mengganti foto, tapi masih melihat foto lama. Penyebab yang mungkin?', ['Pool habis', 'Replication lag', 'Shard key salah'], 1, 'Dibaca dari replica yang belum menyusul.'],
+  ['Shard key mana yang membuat semua tulisan baru menumpuk di satu shard?', ['hash(user_id)', 'Tanggal dibuat', 'UUID acak'], 1, 'Data baru selalu jatuh ke rentang terakhir.'],
+  ['Menambah node tanpa memindahkan hampir semua key pakai…', ['hash mod N', 'Consistent hashing', 'Partisi per bulan'], 1, 'Hanya sebagian key yang pindah.']
+];
+let q = 0, score = 0;
+function drawQuiz() {
+  const over = q === quiz.length;
+  $('#options').replaceChildren();
+  $('#quizOut').textContent = '';
+  $('#quizOut').hidden = true;
+  $('#quizNext').textContent = over ? '↺ Ulangi kuis' : 'Lanjut →';
+  $('#quizNext').disabled = !over;
+  $('#qCount').textContent = over ? '' : `Soal ${q + 1} dari ${quiz.length}`;
+  if (over) {
+    $('#question').innerHTML = `<span class="big">Skor ${score}/${quiz.length}</span><br>` +
+      (score === quiz.length ? 'Sempurna! Warungmu siap berkembang.' : score >= 3 ? 'Mantap, tinggal dipoles.' : 'Ulangi slide-nya, pasti nyantol.');
+    return;
+  }
+  const [question, options, answer, why] = quiz[q];
+  $('#question').textContent = question;
+  options.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = () => {
+      [...$('#options').children].forEach((o, k) => { o.disabled = true; if (k === answer) o.classList.add('right'); });
+      if (i === answer) score++; else b.classList.add('wrong');
+      $('#quizOut').textContent = `${i === answer ? 'Benar!' : 'Belum tepat.'} ${why}`;
+      $('#quizOut').hidden = false;
+      $('#quizNext').disabled = false;
+    };
+    $('#options').append(b);
+  });
+}
+$('#quizNext').onclick = () => {
+  if (q === quiz.length) { q = 0; score = 0; } else q++;
+  drawQuiz();
+};
+drawQuiz();
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

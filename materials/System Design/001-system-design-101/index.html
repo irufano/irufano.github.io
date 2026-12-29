@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design 101 - irufano</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0b;--paper:#f4f3ee;--white:#fff;--lime:#c6f052;--pink:#ff7d9f;--purple:#7b52f4;--line:2px solid var(--ink);--shadow:5px 5px 0 var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:clamp(14px,.5vw + 1vh,19px)/1.55 'Space Mono',ui-monospace,monospace;height:100dvh;padding:clamp(6px,2vw,18px)}
+h1,h2,h3{font-family:'Archivo Black',system-ui,sans-serif;line-height:1.05;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7vw,5.4rem)}
+h2{font-size:clamp(1.5rem,3.4vw,2.5rem);margin-bottom:12px}
+h3{font-size:1.05rem;margin-bottom:6px}
+button,input{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:var(--line);box-shadow:3px 3px 0 var(--ink);padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);text-align:left;transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled),.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active:not(:disabled),.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+
+.frame{height:100%;max-width:1440px;margin:0 auto;display:flex;flex-direction:column;background:var(--white);border:var(--line);box-shadow:var(--shadow)}
+.bar{display:flex;align-items:stretch;flex:none;border-bottom:var(--line);font-size:13px;font-weight:700}
+.bar.bottom{border-bottom:0;border-top:var(--line)}
+.bar>*{display:flex;align-items:center;padding:10px 16px;border:0;box-shadow:none;background:var(--white);border-radius:0;white-space:nowrap}
+.bar button:hover:not(:disabled),.bar .btn:hover,.bar button:active:not(:disabled),.bar .btn:active{transform:none;box-shadow:none;filter:brightness(.94)}
+.bar .brand{background:var(--lime);border-right:var(--line)}
+.bar .title{flex:1;justify-content:center;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar .accent{background:var(--purple);color:var(--white);border-left:var(--line)}
+.bar .prev{border-right:var(--line)}
+.progress{flex:1;padding:0 16px;display:flex;align-items:center;gap:12px;min-width:0}
+.progress .track{flex:1;height:14px;border:var(--line);background:var(--paper)}
+.progress .fill{height:100%;background:var(--pink);border-right:var(--line);transition:width .25s}
+
+main{flex:1;min-height:0;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(16px,3.5vw,40px)}
+.slide.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.split{padding:0}
+.split.on{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(100%,max-content)}
+.split>div{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+.split>div+div{border-left:var(--line)}
+.grid-bg{background-image:linear-gradient(#0001 1px,transparent 1px),linear-gradient(90deg,#0001 1px,transparent 1px);background-size:24px 24px}
+.pink{background-color:var(--pink)}.lime{background-color:var(--lime)}.purple{background-color:var(--purple);color:var(--white)}.paper{background-color:var(--paper)}.white{background-color:var(--white);color:var(--ink)}
+.tag{display:inline-block;background:var(--purple);color:var(--white);padding:2px 10px;border:var(--line);font-size:12px;font-weight:700;margin-bottom:12px}
+.lead{max-width:62ch;margin-bottom:18px}
+.card{border:var(--line);box-shadow:var(--shadow);padding:16px;background:var(--white);color:var(--ink)}
+.card.lime{background:var(--lime)}.card.pink{background:var(--pink)}.card.purple{background:var(--purple);color:var(--white)}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mt{margin-top:18px}
+.out{border:var(--line);background:var(--paper);padding:12px 14px;margin-top:18px;min-height:3.2em}
+.big{font-family:'Archivo Black',system-ui,sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1}
+small{font-size:12px}
+
+/* cover */
+.code{background:var(--purple);color:var(--white);border:var(--line);box-shadow:8px 8px 0 var(--ink);padding:20px;font-size:13px;white-space:pre;max-width:100%;overflow-x:auto}
+.code b{color:var(--lime)}.code i{color:var(--pink);font-style:normal}
+.cup{font-size:clamp(3rem,9vw,6rem);background:var(--white);border:var(--line);box-shadow:8px 8px 0 var(--lime);padding:8px 28px;rotate:-4deg}
+
+/* every slide fills the frame: the .stage block takes the leftover height */
+.slide.on:not(.split){display:flex;flex-direction:column;gap:14px}
+.slide>*{flex:none}
+.slide>.stage,.card>.stage{flex:1 0 auto}
+.slide>.tag{align-self:flex-start;margin:0}
+.slide>h2,.slide>.lead{margin:0}
+.slide .lead{max-width:80ch}
+.slide>.out,.slide>.row,.slide>.mt{margin-top:0}
+.go{background:var(--lime)}
+.art{display:block;font-size:clamp(3rem,11vh,7rem);line-height:1.2}
+.spread{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:180px;font-size:1.2em}
+.hero h3{font-size:1.4em}.hero>div{max-width:52ch}
+.icons{font-size:1.8em;line-height:1.3;word-break:break-all}
+table{border-collapse:collapse;width:100%;background:var(--white)}
+th,td{border:var(--line);padding:6px 10px;text-align:left}
+th{background:var(--ink);color:var(--lime)}
+pre{background:var(--white);border:var(--line);padding:12px;font:inherit;white-space:pre-wrap}
+
+.i{width:1.5em;height:1.5em;vertical-align:-.4em;flex:none;display:inline-block}
+.ico .i,.art .i,.cup .i,.scissors .i{width:1em;height:1em;vertical-align:top;filter:drop-shadow(3px 3px 0 var(--ink))}
+.art{display:flex!important;justify-content:center;gap:.25em}
+h3 .i{margin-right:6px}
+label .i{margin-right:6px}
+/* flip cards */
+.flip{width:100%;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;white-space:normal;box-shadow:var(--shadow);padding:20px}
+.flip .front,.flip .back{display:flex;flex-direction:column;align-items:center;gap:10px}
+.flip .back,.flip[aria-expanded="true"] .front{display:none}
+.flip[aria-expanded="true"]{background:var(--lime)}
+.flip[aria-expanded="true"] .back{display:flex}
+
+/* diagrams: columns of nodes, joined by the lines drawn in script */
+.diagram{position:relative;display:flex;justify-content:space-between;align-items:stretch;gap:clamp(28px,6vw,90px);min-height:260px;padding:18px;border:var(--line);background:#fff linear-gradient(#0001 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#0001 1px,transparent 1px),linear-gradient(90deg,#0001 1px,transparent 1px);background-size:24px 24px}
+.diagram.short{min-height:0}
+.diagram>svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.diagram>svg path.link{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:9 6;animation:dash 1s linear infinite}
+.diagram>svg path.link.off{stroke:#999;animation:none;stroke-dasharray:3 9}
+.diagram>svg path.link.cut{stroke:var(--pink);stroke-width:5;animation:none}
+.diagram>svg path.link.hot{stroke:var(--purple);stroke-width:5}
+.diagram>svg circle{fill:var(--pink);stroke:var(--ink);stroke-width:3}
+@keyframes dash{to{stroke-dashoffset:-15}}
+.col{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:14px;min-width:0}
+.col.wide{flex:2}.col.end{justify-content:flex-end}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;max-width:230px;padding:clamp(6px,1.2vh,16px) 8px;border:var(--line);box-shadow:var(--shadow);background:var(--white);text-align:center;font-size:.9em;transition:background .2s;overflow-wrap:anywhere}
+.col.wide .node{max-width:380px}
+.node .ico{font-size:clamp(2.4rem,6.5vh,4.5rem);line-height:1.15}
+.node[data-sub]::after{content:attr(data-sub);font-size:.82em;opacity:.75}
+.node.hot{background:var(--lime)}
+.node.down{background:var(--ink);color:var(--pink)}
+.node.warn{background:var(--pink)}
+button.node[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+#steps button.node[aria-pressed="true"]{background:var(--purple);color:var(--white)}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;min-height:2.6em;width:100%}
+.slots .empty{opacity:.4;border-style:dashed;box-shadow:none}
+.scissors{font-size:clamp(2rem,7vh,4rem);text-align:center;position:relative;z-index:1;background:var(--white);border:var(--line);padding:4px 14px}
+.col-card{display:flex;flex-direction:column;gap:8px}
+.diagram.tree{flex-direction:column;gap:44px;min-height:240px;padding:12px}
+.tree .col{flex:none;flex-direction:row;justify-content:center;align-items:stretch;gap:10px}
+.tree .node{max-width:150px;font-size:.82em}
+.tree .node .ico{font-size:2.4rem}
+#lbServers .node,#scaleServers .node{flex-direction:row;flex-wrap:wrap;gap:4px 10px;padding:6px 10px}
+#lbServers .ico,#scaleServers .ico{font-size:2.2rem}
+#scaleServers,#lbServers{gap:10px}
+.load{height:10px;border:var(--line);background:var(--white);width:100%;color:var(--ink)}
+.load i{display:block;height:100%;background:var(--purple);transition:width .2s}
+.node button{font-size:.8em;padding:2px 8px;color:var(--ink)}
+
+.cell{border:var(--line);background:var(--white);box-shadow:3px 3px 0 var(--ink);padding:6px 12px;font-weight:700;color:var(--ink)}
+.cell.pink{background:var(--pink)}
+input[type=number]{border:var(--line);padding:6px 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--purple)}
+label{font-weight:700;display:block}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.arch button{flex-direction:column;justify-content:center;text-align:center;padding:14px 8px}
+.arch span{font-size:1.8rem}
+
+.options{display:grid;gap:18px;grid-template-columns:repeat(3,1fr);min-height:200px}
+.options button{justify-content:center;text-align:center;font-size:1.15em}
+.options button.right{background:var(--lime);opacity:1}
+.options button.wrong{background:var(--pink);opacity:1}
+
+.menu{position:absolute;inset:0;background:var(--purple);overflow-y:auto;padding:24px;z-index:5}
+.menu ol{list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.menu button{width:100%}
+
+@media(max-width:760px){
+  body{font-size:14px}
+  .split.on{display:block}
+  .split>div{min-height:auto}
+  .split>div+div{border-left:0;border-top:var(--line)}
+  .options{grid-template-columns:1fr}
+  .diagram{flex-direction:column;gap:40px;min-height:0;padding:12px}
+  .col,.col.wide,.col.end{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .diagram .node{max-width:260px}
+  .col .node{width:auto;min-width:96px;flex:1}
+  #lbServers,#scaleServers{flex-direction:column;align-items:stretch}
+  #steps .col .node,#arch .col .node{min-width:80px}
+  .cols{grid-template-columns:1fr}
+  .bar .title,.progress .track,.bar .word{display:none}
+  .bar .brand{flex:1}
+  .progress{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- icon set: thick black outlines and flat palette fills; used with <svg class="i"><use href="#i-name"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><style>.s{stroke:#0b0b0b;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.W{fill:#fff}.L{fill:#c6f052}.P{fill:#ff7d9f}.U{fill:#7b52f4}.K{fill:#0b0b0b}.N{fill:none}</style></defs>
+<symbol id="i-cup" viewBox="0 0 64 64"><g class="s"><path class="N" d="M22 6q-5 5 0 10M34 6q-5 5 0 10"/><path class="N" d="M46 28h5a8 8 0 0 1 0 16h-6"/><path class="P" d="M10 22h36v22a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z"/><path class="W" d="M10 22h36v8H10z"/></g></symbol>
+<symbol id="i-receipt" viewBox="0 0 64 64"><g class="s"><path class="W" d="M14 6h36v52l-6-5-6 5-6-5-6 5-6-5-6 5z"/><path class="L" d="M22 14h20v9H22z"/><path class="N" d="M22 31h20M22 40h13"/></g></symbol>
+<symbol id="i-bolt" viewBox="0 0 64 64"><g class="s"><path class="L" d="M36 4 12 36h16l-4 24 28-36H35z"/></g></symbol>
+<symbol id="i-scale" viewBox="0 0 64 64"><g class="s"><path class="N" d="M32 8v46M12 16h40M12 16 5 34M12 16l7 18M52 16l-7 18M52 16l7 18"/><path class="P" d="M4 34h16a8 8 0 0 1-16 0z"/><path class="L" d="M44 34h16a8 8 0 0 1-16 0z"/><path class="U" d="M20 52h24v6H20z"/></g></symbol>
+<symbol id="i-question" viewBox="0 0 64 64"><g class="s"><path class="P" d="M6 8h52v38H32L18 58V46H6z"/><path class="N" d="M25 21a7 7 0 1 1 10 6q-3 2-3 5"/><circle class="K" cx="32" cy="39" r="1.5"/></g></symbol>
+<symbol id="i-calc" viewBox="0 0 64 64"><g class="s"><path class="U" d="M12 5h40v54H12z"/><path class="W" d="M19 12h26v12H19z"/><path class="L" d="M19 31h8v8h-8zM37 31h8v8h-8zM19 45h8v8h-8z"/><path class="P" d="M37 45h8v8h-8z"/></g></symbol>
+<symbol id="i-pencil" viewBox="0 0 64 64"><g class="s"><path class="L" d="M42 8 56 22 24 54 10 40z"/><path class="P" d="M42 8l5-4 13 13-4 5z"/><path class="W" d="M10 40l14 14-19 6z"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 64 64"><g class="s"><path class="U" d="m38 44 6-6 16 16-6 6z"/><circle class="W" cx="26" cy="26" r="20"/><circle class="L" cx="26" cy="26" r="11"/></g></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><g class="s"><rect class="U" x="15" y="4" width="34" height="56" rx="6"/><path class="W" d="M21 13h22v35H21z"/><path class="L" d="M25 18h14v8H25z"/><path class="N" d="M25 33h14M25 40h9"/><circle class="W" cx="32" cy="54" r="2"/></g></symbol>
+<symbol id="i-map" viewBox="0 0 64 64"><g class="s"><path class="L" d="M5 14l18-7v43L5 57z"/><path class="W" d="M23 7l18 7v43l-18-7z"/><path class="L" d="M41 14l18-7v43l-18 7z"/><path class="P" d="M32 18a9 9 0 0 1 9 9c0 7-9 15-9 15s-9-8-9-15a9 9 0 0 1 9-9z"/><circle class="W" cx="32" cy="27" r="3"/></g></symbol>
+<symbol id="i-chef" viewBox="0 0 64 64"><g class="s"><path class="W" d="M18 26a10 10 0 0 1 4-19 11 11 0 0 1 20 0 10 10 0 0 1 4 19v6H18z"/><circle class="P" cx="32" cy="39" r="12"/><circle class="K" cx="27" cy="38" r="1"/><circle class="K" cx="37" cy="38" r="1"/><path class="N" d="M28 44q4 3 8 0"/><path class="U" d="M10 61c2-9 10-12 22-12s20 3 22 12z"/></g></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><g class="s"><path class="U" d="M10 13v38c0 5 10 9 22 9s22-4 22-9V13z"/><path class="N" d="M10 26c0 5 10 9 22 9s22-4 22-9M10 39c0 5 10 9 22 9s22-4 22-9"/><ellipse class="L" cx="32" cy="13" rx="22" ry="9"/></g></symbol>
+<symbol id="i-users" viewBox="0 0 64 64"><g class="s"><circle class="P" cx="44" cy="20" r="9"/><path class="P" d="M32 52c1-13 6-19 13-19s14 6 15 19z"/><circle class="L" cx="23" cy="18" r="11"/><path class="U" d="M5 58c1-17 8-25 18-25s18 8 19 25z"/></g></symbol>
+<symbol id="i-loop" viewBox="0 0 64 64"><g class="s"><path class="L" d="M10 28c2-12 12-18 24-18h8V3l16 13-16 13v-8h-8c-7 0-12 3-13 10z"/><path class="P" d="M54 36c-2 12-12 18-24 18h-8v7L6 48l16-13v8h8c7 0 12-3 13-10z"/></g></symbol>
+<symbol id="i-server" viewBox="0 0 64 64"><g class="s"><path class="W" d="M8 8h48v22H8z"/><path class="W" d="M8 34h48v22H8z"/><circle class="L" cx="18" cy="19" r="4"/><circle class="L" cx="18" cy="45" r="4"/><path class="N" d="M32 19h16M32 45h16"/></g></symbol>
+<symbol id="i-dead" viewBox="0 0 64 64"><g class="s"><path class="P" d="M8 8h48v48H8z"/><path class="N" d="m20 20 24 24M44 20 20 44"/></g></symbol>
+<symbol id="i-balancer" viewBox="0 0 64 64"><g class="s"><path class="U" d="M20 4h24v48H20z"/><path class="N" d="M32 52v9M22 61h20"/><circle class="P" cx="32" cy="15" r="6"/><circle class="W" cx="32" cy="29" r="6"/><circle class="L" cx="32" cy="43" r="6"/></g></symbol>
+<symbol id="i-espresso" viewBox="0 0 64 64"><g class="s"><path class="N" d="M44 30h4a7 7 0 0 1 0 14h-5"/><path class="U" d="M14 24h30v16a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z"/><path class="W" d="M8 54h44v6H8z"/><path class="N" d="M28 8q-4 4 0 9"/></g></symbol>
+<symbol id="i-latte" viewBox="0 0 64 64"><g class="s"><path class="W" d="M16 8h32l-4 50H20z"/><path class="P" d="M18 28h28l-2 30H20z"/></g></symbol>
+<symbol id="i-mocha" viewBox="0 0 64 64"><g class="s"><path class="W" d="M16 14h32l-4 46H20z"/><path class="U" d="M18 32h28l-2 28H20z"/><path class="P" d="M16 14c0-12 12-6 16-10 4 4 16-2 16 10z"/></g></symbol>
+<symbol id="i-matcha" viewBox="0 0 64 64"><g class="s"><path class="W" d="M8 28h48c0 18-10 28-24 28S8 46 8 28z"/><ellipse class="L" cx="32" cy="28" rx="24" ry="8"/></g></symbol>
+<symbol id="i-boba" viewBox="0 0 64 64"><g class="s"><path class="N" d="m36 22 8-19"/><path class="P" d="M15 20h34l-5 40H20z"/><path class="W" d="M11 15h42v7H11z"/><circle class="K" cx="26" cy="50" r="3"/><circle class="K" cx="37" cy="51" r="3"/><circle class="K" cx="32" cy="42" r="3"/></g></symbol>
+<symbol id="i-table" viewBox="0 0 64 64"><g class="s"><path class="W" d="M6 10h52v44H6z"/><path class="L" d="M6 10h52v12H6z"/><path class="N" d="M6 38h52M24 22v32M42 22v32"/></g></symbol>
+<symbol id="i-basket" viewBox="0 0 64 64"><g class="s"><path class="N" d="M20 26 30 6M44 26 34 6"/><path class="U" d="M6 26h52l-7 32H13z"/><path class="W" d="M20 36v12M32 36v12M44 36v12"/></g></symbol>
+<symbol id="i-doc" viewBox="0 0 64 64"><g class="s"><path class="W" d="M12 5h28l12 12v42H12z"/><path class="P" d="M40 5v12h12z"/><path class="L" d="M20 26h24v8H20z"/><path class="N" d="M20 42h24M20 50h16"/></g></symbol>
+<symbol id="i-router" viewBox="0 0 64 64"><g class="s"><path class="L" d="M6 6h52v52H6z"/><path class="N" d="M32 14v18M32 32 17 48M32 32l15 16M32 32v18"/><circle class="P" cx="32" cy="32" r="6"/></g></symbol>
+<symbol id="i-shard" viewBox="0 0 64 64"><g class="s"><path class="P" d="M8 8h48v48H8z"/><path class="N" d="M8 32h48"/><path class="W" d="M24 17h16v7H24zM24 41h16v7H24z"/></g></symbol>
+<symbol id="i-cashier" viewBox="0 0 64 64"><g class="s"><circle class="P" cx="20" cy="16" r="10"/><path class="U" d="M6 52c0-16 5-24 14-24s14 8 14 24z"/><path class="W" d="M38 26h20v18H38z"/><path class="L" d="M42 30h12v6H42z"/><path class="L" d="M3 50h58v10H3z"/></g></symbol>
+<symbol id="i-board" viewBox="0 0 64 64"><g class="s"><path class="U" d="M10 10h44v50H10z"/><path class="W" d="M16 16h32v38H16z"/><path class="L" d="M22 4h20v12H22z"/><path class="N" d="M23 27h18M23 36h18M23 45h11"/></g></symbol>
+<symbol id="i-robot" viewBox="0 0 64 64"><g class="s"><path class="N" d="M32 16V7"/><circle class="P" cx="32" cy="7" r="4"/><path class="W" d="M10 16h44v36H10z"/><path class="U" d="M3 26h7v16H3zM54 26h7v16h-7z"/><circle class="L" cx="23" cy="30" r="6"/><circle class="L" cx="41" cy="30" r="6"/><path class="N" d="M22 43h20"/></g></symbol>
+<symbol id="i-bucket" viewBox="0 0 64 64"><g class="s"><path class="N" d="M12 20C14 2 50 2 52 20"/><path class="U" d="M8 20h48l-7 40H15z"/><ellipse class="L" cx="32" cy="20" rx="24" ry="6"/></g></symbol>
+<symbol id="i-coin" viewBox="0 0 64 64"><g class="s"><circle class="L" cx="32" cy="32" r="27"/><circle class="W" cx="32" cy="32" r="16"/><path class="N" d="M32 23v18"/></g></symbol>
+<symbol id="i-store" viewBox="0 0 64 64"><g class="s"><path class="W" d="M10 26h44v34H10z"/><path class="L" d="M6 10h52l3 16H3z"/><path class="N" d="M22 10l-3 16M42 10l3 16M32 10v16"/><path class="U" d="M18 38h13v22H18z"/><path class="P" d="M38 38h10v10H38z"/></g></symbol>
+<symbol id="i-store2" viewBox="0 0 64 64"><g class="s"><path class="W" d="M10 26h44v34H10z"/><path class="P" d="M6 10h52l3 16H3z"/><path class="N" d="M22 10l-3 16M42 10l3 16M32 10v16"/><path class="L" d="M33 38h13v22H33z"/><path class="U" d="M16 38h10v10H16z"/></g></symbol>
+<symbol id="i-scissors" viewBox="0 0 64 64"><g class="s"><path class="W" d="m18 8 24 34-7 4L12 12zM46 8 22 42l7 4 23-34z"/><circle class="P" cx="18" cy="50" r="9"/><circle class="P" cx="46" cy="50" r="9"/><circle class="W" cx="18" cy="50" r="3"/><circle class="W" cx="46" cy="50" r="3"/></g></symbol>
+<symbol id="i-globe" viewBox="0 0 64 64"><g class="s"><circle class="U" cx="32" cy="32" r="27"/><path class="L" d="M14 18q14-6 16 5t-8 11q-9 1-14-6zM40 38q12-6 16 2-5 12-16 16-6-9 0-18z"/><path class="N" d="M5 32h54M32 5c-18 14-18 40 0 54M32 5c18 14 18 40 0 54"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 64 64"><g class="s"><path class="L" d="M27 4h10l2 8 6 3 8-4 7 7-4 8 2 6 8 2v10l-8 2-3 6 4 8-7 7-8-4-6 2-2 8H27l-2-8-6-3-8 4-7-7 4-8-2-6-8-2V27l8-2 3-6-4-8 7-7 8 4 6-2z" transform="translate(3.2 3.2) scale(.9)"/><circle class="W" cx="32" cy="32" r="10"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><g class="s"><circle class="W" cx="32" cy="34" r="25"/><path class="N" d="M32 20v15l11 7"/><path class="P" d="M25 3h14v7H25z"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><g class="s"><path class="U" d="M32 4 56 13v18c0 15-10 24-24 30C18 55 8 46 8 31V13z"/><path class="L" d="m19 31 9 9 18-18 0 9-18 18-9-9z"/></g></symbol>
+<symbol id="i-rocket" viewBox="0 0 64 64"><g class="s"><path class="P" d="M22 34 9 46l13 1zM42 34l13 12-13 1z"/><path class="W" d="M32 4c11 9 14 24 10 44H22C18 28 21 13 32 4z"/><circle class="U" cx="32" cy="24" r="6"/><path class="L" d="M25 48h14l-7 13z"/></g></symbol>
+</svg>
+<div class="frame">
+  <header class="bar">
+    <a class="btn brand" href="/materials">&lt;/&gt; irufano</a>
+    <span class="title" id="slideTitle"></span>
+    <button class="accent" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ <span class="word">Daftar Slide</span></button>
+  </header>
+
+  <main id="deck">
+
+    <section class="slide split" data-title="Mulai">
+      <div class="grid-bg">
+        <span class="tag">BELAJAR SAMBIL NGOPI <svg class="i"><use href="#i-cup"/></svg></span>
+        <h1>System<br>Design<br>101</h1>
+        <p>Gimana caranya aplikasi tetap ngebut saat penggunanya naik dari 10 jadi 10 juta? Kita bedah pakai cerita <b>warung kopi</b> yang mendadak viral.</p>
+        <div class="row">
+          <button class="lime" data-go="1" style="background:var(--lime)">Mulai belajar →</button>
+          <small>Geser, klik, atau pakai tombol ← →</small>
+        </div>
+      </div>
+      <div class="pink" style="align-items:center">
+        <div class="cup" aria-hidden="true"><svg class="i"><use href="#i-cup"/></svg></div>
+        <div class="code">&gt; const <b>warungKopi</b> = {
+  <i>pelanggan</i>: 'membludak',
+  <i>antrian</i>: 'sampai parkiran',
+  <i>barista</i>: 1,
+  <i>misi</i>: 'jangan sampai tumbang'
+}</div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Apa itu System Design?">
+      <span class="tag">01 · DASAR</span>
+      <h2>Apa itu system design?</h2>
+      <p class="lead">Menentukan <b>komponen apa saja</b> yang dibutuhkan sebuah sistem, <b>bagaimana mereka ngobrol</b>, dan <b>kompromi apa</b> yang kita terima. Klik kartunya.</p>
+      <div class="cards stage">
+        <button class="flip" aria-expanded="false">
+          <span class="front"><span class="art"><svg class="i"><use href="#i-receipt"/></svg></span><h3>Fungsional</h3><span>"Sistemnya <b>bisa apa</b>?"</span><br><small>klik untuk contoh</small></span>
+          <span class="back"><span class="art"><svg class="i"><use href="#i-cup"/></svg><svg class="i"><use href="#i-coin"/></svg><svg class="i"><use href="#i-receipt"/></svg></span><h3>Contoh di warung</h3>Pesan kopi, bayar, dapat struk. Tanpa ini, warungnya nggak jualan.</span>
+        </button>
+        <button class="flip" aria-expanded="false">
+          <span class="front"><span class="art"><svg class="i"><use href="#i-bolt"/></svg></span><h3>Non-fungsional</h3><span>"Sistemnya harus <b>sebagus apa</b>?"</span><br><small>klik untuk contoh</small></span>
+          <span class="back"><span class="art"><svg class="i"><use href="#i-clock"/></svg><svg class="i"><use href="#i-shield"/></svg><svg class="i"><use href="#i-users"/></svg></span><h3>Contoh di warung</h3>Kopi jadi &lt; 3 menit, tetap buka walau satu mesin rusak, kuat melayani 500 orang per jam.</span>
+        </button>
+        <button class="flip" aria-expanded="false">
+          <span class="front"><span class="art"><svg class="i"><use href="#i-scale"/></svg></span><h3>Trade-off</h3><span>"Apa yang <b>dikorbankan</b>?"</span><br><small>klik untuk contoh</small></span>
+          <span class="back"><span class="art"><svg class="i"><use href="#i-coin"/></svg><svg class="i"><use href="#i-rocket"/></svg></span><h3>Contoh di warung</h3>Tambah barista = lebih cepat, tapi biaya naik dan koordinasi makin ribet. Tidak ada desain yang gratis.</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Cara Berpikir">
+      <span class="tag">02 · RESEP</span>
+      <h2>4 langkah mendesain</h2>
+      <p class="lead">Jangan langsung gambar kotak dan panah. Klik tiap langkah, urut dari kiri.</p>
+      <div class="diagram short" id="steps" data-links="st1>st2 st2>st3 st3>st4">
+        <div class="col"><button class="node" id="st1" aria-pressed="true"><span class="ico"><svg class="i"><use href="#i-question"/></svg></span><b>1. Tanya</b></button></div>
+        <div class="col"><button class="node" id="st2" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-calc"/></svg></span><b>2. Hitung</b></button></div>
+        <div class="col"><button class="node" id="st3" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-pencil"/></svg></span><b>3. Gambar</b></button></div>
+        <div class="col"><button class="node" id="st4" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-search"/></svg></span><b>4. Cari yang jebol</b></button></div>
+      </div>
+      <div class="card stage hero" aria-live="polite"><div class="art" id="stepArt"></div><div id="stepOut"></div></div>
+    </section>
+
+    <section class="slide" data-title="Client, Server, Database">
+      <span class="tag">03 · PONDASI</span>
+      <h2>Perjalanan satu request</h2>
+      <p class="lead"><b>Client</b> itu pelanggan, <b>server</b> itu barista, <b>database</b> itu buku catatan. <b>DNS</b> itu peta yang memberi alamat warungnya.</p>
+      <div class="row"><button id="sendReq" class="go">▶ Pesan satu es kopi susu</button></div>
+      <div class="diagram stage" id="flow" data-links="fc>fd fc>fs fs>fb">
+        <div class="col"><div class="node" id="fc" data-sub="aplikasi pelanggan"><span class="ico"><svg class="i"><use href="#i-phone"/></svg></span><b>Client</b></div></div>
+        <div class="col"><div class="node" id="fd" data-sub="pemberi alamat"><span class="ico"><svg class="i"><use href="#i-map"/></svg></span><b>DNS</b></div><div class="node" id="fs" data-sub="yang memproses"><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>Server</b></div></div>
+        <div class="col end"><div class="node" id="fb" data-sub="yang mencatat"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Database</b></div></div>
+      </div>
+      <div class="out" id="flowOut" aria-live="polite">Tekan tombolnya, lalu ikuti titik yang berjalan.</div>
+    </section>
+
+    <section class="slide" data-title="Hitung Kasar">
+      <span class="tag">04 · ANGKA</span>
+      <h2>Hitung kasar dulu</h2>
+      <p class="lead"><b>Latency</b> = berapa lama satu pesanan selesai. <b>Throughput</b> = berapa pesanan selesai per detik. Geser dan lihat bebannya.</p>
+      <div class="cols stage">
+        <div class="card spread">
+          <div><label for="dau"><svg class="i"><use href="#i-users"/></svg> Pengguna aktif harian</label><div class="big" id="dauOut"></div><input type="range" id="dau" min="3" max="7" step="0.1" value="5"></div>
+          <div><label for="rpu"><svg class="i"><use href="#i-loop"/></svg> Request per pengguna per hari</label><div class="big" id="rpuOut"></div><input type="range" id="rpu" min="1" max="100" value="20"></div>
+          <small>Rumus: pengguna × request ÷ 86.400 detik. Tidak perlu presisi, yang dicari ordenya.</small>
+        </div>
+        <div class="card lime spread" aria-live="polite">
+          <div><small>Rata-rata request per detik (QPS)</small><div class="big" id="qps"></div></div>
+          <div><small>Jam sibuk, asumsi 3× rata-rata</small><div class="big" id="peak"></div></div>
+          <div><small id="fleetNote"></small><div class="icons" id="need" aria-hidden="true"></div></div>
+          <p id="verdict"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Scaling">
+      <span class="tag">05 · SCALING</span>
+      <h2>Besarkan atau perbanyak?</h2>
+      <p class="lead"><b>Vertical</b>: satu barista dilatih jadi super. <b>Horizontal</b>: rekrut barista tambahan. Coba dua-duanya, lalu simulasikan ada yang sakit.</p>
+      <div class="row">
+        <button id="up">Upgrade (vertical)</button>
+        <button id="out">Tambah server (horizontal)</button>
+        <button id="crash">Satu server mati</button>
+        <button id="resetScale">↺ Reset</button>
+      </div>
+      <div class="diagram stage" id="scale">
+        <div class="col"><div class="node" id="scUsers" ><span class="ico"><svg class="i"><use href="#i-users"/></svg></span><b>Pelanggan</b></div></div>
+        <div class="col"><div class="node" id="scLb" ><span class="ico"><svg class="i"><use href="#i-balancer"/></svg></span><b>Load balancer</b></div></div>
+        <div class="col" id="scaleServers"></div>
+      </div>
+      <div class="out" id="scaleOut" aria-live="polite"></div>
+    </section>
+
+    <section class="slide" data-title="Load Balancer">
+      <span class="tag">06 · PEMBAGI ANTRIAN</span>
+      <h2>Load balancer</h2>
+      <p class="lead">Kalau baristanya banyak, butuh <b>kasir pembagi antrian</b>. Ganti strateginya, kirim pesanan, dan coba matikan salah satu.</p>
+      <div class="row">
+        <button data-algo="rr" aria-pressed="true">Round robin</button>
+        <button data-algo="lc" aria-pressed="false">Least connections</button>
+        <button id="lbSend" class="go">Kirim pesanan</button>
+        <button id="lbBurst">Kirim 9 sekaligus</button>
+      </div>
+      <div class="diagram stage" id="lb" data-links="lbUsers>lbNode lbNode>lbA lbNode>lbB lbNode>lbC">
+        <div class="col"><div class="node" id="lbUsers" ><span class="ico"><svg class="i"><use href="#i-users"/></svg></span><b>Pelanggan</b></div></div>
+        <div class="col"><div class="node" id="lbNode" ><span class="ico"><svg class="i"><use href="#i-balancer"/></svg></span><b>Load balancer</b></div></div>
+        <div class="col" id="lbServers"></div>
+      </div>
+      <div class="out" id="lbOut" aria-live="polite">Round robin: digilir satu per satu.</div>
+    </section>
+
+    <section class="slide" data-title="Cache">
+      <span class="tag">07 · JALAN PINTAS</span>
+      <h2>Cache: jangan bolak-balik ke gudang</h2>
+      <p class="lead">Menu yang sering dipesan taruh di meja depan. Cache cuma muat <b>3</b>; kalau penuh, yang paling lama tidak dipakai dibuang (<b>LRU</b>).</p>
+      <div class="row" id="menuItems">
+        <button data-item="Espresso"><svg class="i"><use href="#i-espresso"/></svg>Espresso</button><button data-item="Latte"><svg class="i"><use href="#i-latte"/></svg>Latte</button><button data-item="Mocha"><svg class="i"><use href="#i-mocha"/></svg>Mocha</button><button data-item="Matcha"><svg class="i"><use href="#i-matcha"/></svg>Matcha</button><button data-item="Boba"><svg class="i"><use href="#i-boba"/></svg>Boba</button>
+      </div>
+      <div class="diagram stage" id="cacheFlow" data-links="caApp>caBox caBox>caDb">
+        <div class="col"><div class="node" id="caApp" ><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>App server</b></div></div>
+        <div class="col wide"><div class="node" id="caBox"><span class="ico"><svg class="i"><use href="#i-bolt"/></svg></span><b>Cache · 1 ms</b><div class="slots" id="cacheCells"></div></div></div>
+        <div class="col"><div class="node" id="caDb" data-sub="100 ms, jauh di gudang"><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Database</b></div></div>
+      </div>
+      <div class="out" id="cacheOut" aria-live="polite">Pesan menu yang sama dua kali, rasakan bedanya.</div>
+      <p><small>Waktu hanya ilustrasi. Kalau data asli berubah, cache harus dibuang (invalidasi) atau diberi masa berlaku (TTL). <b>CDN</b> adalah cache file statis yang ditaruh dekat pengguna.</small></p>
+    </section>
+
+    <section class="slide" data-title="SQL atau NoSQL">
+      <span class="tag">08 · PENYIMPANAN</span>
+      <h2>SQL atau NoSQL?</h2>
+      <div class="cards stage">
+        <div class="card lime spread"><div><h3><svg class="i"><use href="#i-table"/></svg> SQL</h3>Tabel rapi, relasi jelas, transaksi kuat (ACID). Contoh: PostgreSQL, MySQL.</div>
+          <table><tr><th>id</th><th>nama</th><th>menu_id</th></tr><tr><td>1</td><td>Sari</td><td>7 (FK)</td></tr><tr><td>2</td><td>Budi</td><td>3 (FK)</td></tr></table></div>
+        <div class="card pink spread"><div><h3><svg class="i"><use href="#i-basket"/></svg> NoSQL</h3>Bentuk data lentur, mudah disebar ke banyak mesin. Contoh: MongoDB, Cassandra, Redis.</div>
+          <pre>{ "nama": "Sari",
+  "pesanan": ["latte", "boba"],
+  "catatan": "less sugar" }</pre></div>
+      </div>
+      <div class="card">
+        <h3>Tebak cepat</h3>
+        <p id="dbCase" class="lead"></p>
+        <div class="row"><button data-db="SQL">SQL</button><button data-db="NoSQL">NoSQL</button><button id="dbNext">Kasus lain →</button></div>
+        <p class="mt" id="dbOut" aria-live="polite">Pilih jawabanmu. Ini kecenderungan, bukan hukum mutlak.</p>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Replikasi dan Sharding">
+      <span class="tag">09 · DATABASE MEMBESAR</span>
+      <h2>Replikasi vs sharding</h2>
+      <div class="cols stage">
+        <div class="card col-card">
+          <h3><svg class="i"><use href="#i-doc"/></svg> Replikasi: fotokopi</h3>
+          <p>Data <b>sama</b> di beberapa mesin. Tulis ke primary, baca dari replica.</p>
+          <div class="row mt"><button id="write">Tulis data</button></div>
+          <div class="diagram tree stage" id="rep" data-links="rp>r1 rp>r2">
+            <div class="col"><div class="node" id="rp" ><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Primary</b></div></div>
+            <div class="col"><div class="node" id="r1" ><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Replica 1</b></div><div class="node" id="r2" ><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Replica 2</b></div></div>
+          </div>
+          <p id="repOut"><small>Replica butuh waktu menyusul (replication lag).</small></p>
+        </div>
+        <div class="card col-card">
+          <h3><svg class="i"><use href="#i-shard"/></svg> Sharding: potong-potong</h3>
+          <p>Tiap mesin pegang data <b>berbeda</b>. Kuncinya menentukan mesinnya.</p>
+          <label for="uid" class="mt">User ID</label>
+          <input type="number" id="uid" min="0" step="1" value="42">
+          <div class="diagram tree stage" id="sh" data-links="router>s0 router>s1 router>s2">
+            <div class="col"><div class="node" id="router" ><span class="ico"><svg class="i"><use href="#i-router"/></svg></span><b>Router</b></div></div>
+            <div class="col"><div class="node" id="s0" ><span class="ico"><svg class="i"><use href="#i-shard"/></svg></span><b>Shard 0</b></div><div class="node" id="s1" ><span class="ico"><svg class="i"><use href="#i-shard"/></svg></span><b>Shard 1</b></div><div class="node" id="s2" ><span class="ico"><svg class="i"><use href="#i-shard"/></svg></span><b>Shard 2</b></div></div>
+          </div>
+          <p id="shardOut" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Message Queue">
+      <span class="tag">10 · ANTRIAN</span>
+      <h2>Message queue</h2>
+      <p class="lead">Kasir tidak menunggu kopi jadi. Pesanan ditempel di papan, barista mengerjakan sesuai kemampuan. Lonjakan tertampung, tidak ada yang ditolak di pintu.</p>
+      <div class="row">
+        <button id="qAdd" class="go">Pesanan masuk</button>
+        <button id="qBurst">Rombongan (6)</button>
+        <button id="qWorker" aria-pressed="false">Barista kedua</button>
+      </div>
+      <div class="diagram stage" id="mq" data-links="qCashier>qBoard qBoard>w1">
+        <div class="col"><div class="node" id="qCashier" data-sub="producer"><span class="ico"><svg class="i"><use href="#i-cashier"/></svg></span><b>Kasir</b></div></div>
+        <div class="col wide"><div class="node" id="qBoard"><span class="ico"><svg class="i"><use href="#i-board"/></svg></span><b>Papan antrian</b><div class="slots" id="queue"></div></div></div>
+        <div class="col"><div class="node" id="w1" data-sub="consumer"><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>Barista 1</b></div><div class="node" id="w2" data-sub="consumer" hidden><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>Barista 2</b></div></div>
+      </div>
+      <div class="out" id="qOut" aria-live="polite">Antrian kosong. Barista santai.</div>
+    </section>
+
+    <section class="slide" data-title="Rate Limiting">
+      <span class="tag">11 · SATPAM</span>
+      <h2>Rate limiting</h2>
+      <p class="lead">Biar satu orang tidak memborong layanan. Model <b>token bucket</b>: tiap request memakai 1 token, token terisi lagi 1 per 2 detik, maksimal 5.</p>
+      <div class="row"><button id="hit" class="go">Kirim request (spam saja)</button></div>
+      <div class="diagram stage" id="rl" data-links="rlUser>rlBox rlBox>rlServer">
+        <div class="col"><div class="node" id="rlUser" ><span class="ico"><svg class="i"><use href="#i-robot"/></svg></span><b>Client doyan spam</b></div></div>
+        <div class="col wide"><div class="node" id="rlBox"><span class="ico"><svg class="i"><use href="#i-bucket"/></svg></span><b>Ember token</b><div class="slots" id="tokens" role="img"></div></div></div>
+        <div class="col"><div class="node" id="rlServer" ><span class="ico"><svg class="i"><use href="#i-server"/></svg></span><b>Server</b></div></div>
+      </div>
+      <div class="out" id="rlOut" aria-live="polite">Server mengembalikan <b>429 Too Many Requests</b> kalau token habis.</div>
+    </section>
+
+    <section class="slide" data-title="CAP Theorem">
+      <span class="tag">12 · PILIHAN SULIT</span>
+      <h2>CAP theorem</h2>
+      <p class="lead">Dua cabang warung berbagi stok. Tiba-tiba <b>sambungan antar cabang putus</b> (partition). Cabang B menerima pesanan kopi terakhir. Apa yang kamu lakukan?</p>
+      <div class="row">
+        <button data-cap="c">Tolak dulu, takut stok salah</button>
+        <button data-cap="a">Layani saja, cocokkan nanti</button>
+      </div>
+      <div class="diagram stage" id="cap" data-links="capA>capB:cut capB>capUser">
+        <div class="col"><div class="node" id="capA" data-sub="stok: 1 kopi"><span class="ico"><svg class="i"><use href="#i-store"/></svg></span><b>Cabang A</b></div></div>
+        <div class="col"><div class="scissors"><svg class="i"><use href="#i-scissors"/></svg><br><small>jaringan putus</small></div></div>
+        <div class="col"><div class="node" id="capB" data-sub="ada yang pesan!"><span class="ico"><svg class="i"><use href="#i-store2"/></svg></span><b>Cabang B</b></div></div>
+        <div class="col"><div class="node" id="capUser" data-sub="mau 1 kopi"><span class="ico"><svg class="i"><use href="#i-users"/></svg></span><b>Pelanggan</b></div></div>
+      </div>
+      <div class="out" id="capOut" aria-live="polite">Saat jaringan putus, kamu harus memilih: <b>Consistency</b> atau <b>Availability</b>.</div>
+    </section>
+
+    <section class="slide" data-title="Gambar Besarnya">
+      <span class="tag">13 · RANGKAI</span>
+      <h2>Gambar besarnya</h2>
+      <p class="lead">Semua potongan tadi dalam satu arsitektur. Klik tiap komponen.</p>
+      <div class="diagram stage" id="arch" data-links="aC>aCdn aC>aLb aLb>aApp aApp>aCache aApp>aDb aApp>aQ aQ>aW">
+        <div class="col"><button class="node" id="aC" aria-pressed="false" data-info="Aplikasi atau browser pengguna. Sumber semua request."><span class="ico"><svg class="i"><use href="#i-phone"/></svg></span><b>Client</b></button></div>
+        <div class="col"><button class="node" id="aCdn" aria-pressed="false" data-info="Menyajikan gambar, CSS, dan JS dari lokasi terdekat, sehingga server utama tidak terbebani."><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><b>CDN</b></button><button class="node" id="aLb" aria-pressed="false" data-info="Membagi request ke server yang sehat. Di produksi ia sendiri juga dibuat cadangan."><span class="ico"><svg class="i"><use href="#i-balancer"/></svg></span><b>Load Balancer</b></button></div>
+        <div class="col"><button class="node" id="aApp" aria-pressed="false" data-info="Menjalankan logika bisnis. Dibuat stateless agar mudah ditambah atau diganti."><span class="ico"><svg class="i"><use href="#i-chef"/></svg></span><b>App Server</b></button></div>
+        <div class="col"><button class="node" id="aCache" aria-pressed="false" data-info="Menyimpan hasil yang sering dibaca agar tidak selalu ke database."><span class="ico"><svg class="i"><use href="#i-bolt"/></svg></span><b>Cache</b></button><button class="node" id="aDb" aria-pressed="false" data-info="Sumber kebenaran data. Diberi replica untuk baca, di-shard kalau sudah tidak muat."><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Database</b></button><button class="node" id="aQ" aria-pressed="false" data-info="Menampung kerja berat (kirim email, olah gambar) untuk dikerjakan belakangan."><span class="ico"><svg class="i"><use href="#i-receipt"/></svg></span><b>Queue</b></button></div>
+        <div class="col end"><button class="node" id="aW" aria-pressed="false" data-info="Mengambil tugas dari queue dan mengerjakannya tanpa membuat pengguna menunggu."><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><b>Worker</b></button></div>
+      </div>
+      <div class="out" id="archOut" aria-live="polite">Kerja berat lewat Queue ke Worker, sisanya langsung dijawab App Server.</div>
+    </section>
+
+    <section class="slide" data-title="Kuis">
+      <span class="tag">14 · UJI NYALI</span>
+      <h2>Kuis kilat</h2>
+      <p id="qCount"><small></small></p>
+      <p class="lead" id="question" style="margin-bottom:0"></p>
+      <div class="options stage" id="options"></div>
+      <div class="out" id="quizOut" aria-live="polite"></div>
+      <button class="mt" id="quizNext">Lanjut →</button>
+    </section>
+
+    <section class="slide split" data-title="Penutup">
+      <div class="purple grid-bg">
+        <h2 style="font-size:clamp(2rem,5vw,3.6rem)">Mulai sederhana, besarkan saat perlu.</h2>
+        <p>Warung dengan 10 pelanggan tidak butuh sharding. Tambah komponen hanya kalau ada masalah nyata yang dipecahkan.</p>
+        <div class="row">
+          <button data-go="0">↺ Ulangi</button>
+          <a class="btn" href="/materials">Materi lainnya →</a>
+        </div>
+      </div>
+      <div class="lime">
+        <h3>Contekan</h3>
+        <div class="card" style="width:100%">
+          <p>✔ Server kewalahan → scale out + load balancer</p>
+          <p>✔ Baca data lambat → index, cache, read replica</p>
+          <p>✔ Data tidak muat → sharding</p>
+          <p>✔ Kerja berat → message queue</p>
+          <p>✔ Disalahgunakan → rate limiting</p>
+          <p>✔ Satu titik gagal → redundansi</p>
+        </div>
+        <p><b>Latihan:</b> desain URL shortener dengan 4 langkah tadi.</p>
+      </div>
+    </section>
+
+    <nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
+  </main>
+
+  <footer class="bar bottom">
+    <button class="prev" id="prev">← <span class="word">Sebelumnya</span></button>
+    <div class="progress"><span id="counter"></span><div class="track"><div class="fill" id="fill"></div></div></div>
+    <button class="accent" id="next"><span class="word">Lanjut</span> →</button>
+  </footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+const press = (group, on) => group.forEach((b) => b.setAttribute('aria-pressed', b === on));
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+let current = 0;
+function show(i) {
+  current = Math.min(Math.max(i, 0), slides.length - 1);
+  slides.forEach((s, n) => s.classList.toggle('on', n === current));
+  slides[current].scrollTop = 0;
+  $('#slideTitle').textContent = 'System Design 101 · ' + slides[current].dataset.title;
+  $('#counter').textContent = `${current + 1}/${slides.length}`;
+  $('#fill').style.width = `${((current + 1) / slides.length) * 100}%`;
+  $('#prev').disabled = current === 0;
+  $('#next').disabled = current === slides.length - 1;
+  toggleMenu(false);
+  history.replaceState(null, '', `#${current + 1}`);
+}
+function toggleMenu(open) {
+  $('#menu').hidden = !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+}
+slides.forEach((s, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.textContent = `${i + 1}. ${s.dataset.title}`;
+  b.onclick = () => show(i);
+  li.append(b);
+  $('#menuList').append(li);
+});
+$('#prev').onclick = () => show(current - 1);
+$('#next').onclick = () => show(current + 1);
+$('#menuBtn').onclick = () => toggleMenu($('#menu').hidden);
+$$('[data-go]').forEach((b) => (b.onclick = () => show(+b.dataset.go)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    // claims the key, so the toolbar does not also leave the page
+    if (!$('#menu').hidden) e.preventDefault();
+    return toggleMenu(false);
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+});
+let touch;
+$('#deck').addEventListener('touchstart', (e) => (touch = e.target.matches('input') ? null : e.touches[0]), { passive: true });
+$('#deck').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX;
+  const dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+/* ---------- connectors ---------- */
+const SVG = 'http://www.w3.org/2000/svg';
+// layout offsets, not screen rects, so zoom and hover transforms don't skew the lines
+function box(el, root) {
+  let x = 0, y = 0;
+  for (let n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+function connect(diagram) {
+  let svg = diagram.querySelector(':scope > svg');
+  if (!svg) {
+    svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('aria-hidden', 'true');
+    diagram.prepend(svg);
+  }
+  if (!diagram.offsetWidth) return;
+  // trees and narrow screens stack their columns, so lines run top to bottom
+  const stacked = getComputedStyle(diagram).flexDirection === 'column';
+  const paths = (diagram.dataset.links || '').split(' ').filter(Boolean).map((spec) => {
+    const [pair, state = ''] = spec.split(':');
+    const [from, to] = pair.split('>').map((id) => document.getElementById(id));
+    const a = box(from, diagram), b = box(to, diagram);
+    let d;
+    if (!stacked) {
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2, m = (x1 + x2) / 2;
+      d = `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+    } else {
+      const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y, m = (y1 + y2) / 2;
+      d = `M${x1} ${y1} C${x1} ${m} ${x2} ${m} ${x2} ${y2}`;
+    }
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('class', `link ${state}`);
+    path.dataset.pair = pair;
+    return path;
+  });
+  svg.querySelectorAll('path').forEach((p) => p.remove());
+  svg.prepend(...paths);
+}
+// moves a dot along the line between two nodes, in either direction
+function packet(from, to, ms = 600) {
+  return new Promise((done) => {
+    const forward = document.querySelector(`path[data-pair="${from}>${to}"]`);
+    const path = forward || document.querySelector(`path[data-pair="${to}>${from}"]`);
+    if (!path) return done();
+    const dot = document.createElementNS(SVG, 'circle');
+    dot.setAttribute('r', 9);
+    path.parentNode.append(dot);
+    const length = path.getTotalLength(), start = performance.now();
+    (function move(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
+      const p = path.getPointAtLength(length * (forward ? t : 1 - t));
+      dot.setAttribute('cx', p.x);
+      dot.setAttribute('cy', p.y);
+      if (t < 1) return requestAnimationFrame(move);
+      dot.remove();
+      done();
+    })(start);
+  });
+}
+// redraw whenever a diagram or one of its nodes changes size (includes a slide becoming visible)
+const resized = new ResizeObserver((entries) => new Set(entries.map((e) => e.target.closest('.diagram'))).forEach((d) => d && connect(d)));
+const watch = (el) => resized.observe(el);
+$$('.diagram, .diagram .node').forEach(watch);
+document.fonts.ready.then(() => $$('.diagram').forEach(connect));
+
+/* ---------- flip cards ---------- */
+$$('.flip').forEach((c) => (c.onclick = () => c.setAttribute('aria-expanded', c.getAttribute('aria-expanded') !== 'true')));
+
+/* ---------- 4 steps ---------- */
+const stepText = [
+  ['<svg class="i"><use href="#i-question"/></svg>', '<h3>Tanya kebutuhannya</h3>Fitur apa yang wajib? Berapa penggunanya? Lebih banyak baca atau tulis? Boleh tidak datanya telat beberapa detik?'],
+  ['<svg class="i"><use href="#i-calc"/></svg>', '<h3>Hitung kasar</h3>Berapa request per detik? Berapa besar data setahun? Angka ini menentukan perlu tidaknya komponen rumit.'],
+  ['<svg class="i"><use href="#i-pencil"/></svg>', '<h3>Gambar versi sederhana</h3>Client → server → database. Pastikan satu alur utama jalan dari ujung ke ujung.'],
+  ['<svg class="i"><use href="#i-search"/></svg>', '<h3>Cari yang bakal jebol</h3>Mana yang penuh duluan? Mana yang kalau mati, semua ikut mati? Baru tambahkan cache, replica, atau queue.']
+];
+const steps = $$('#steps button');
+function showStep(i) {
+  press(steps, steps[i]);
+  [$('#stepArt').innerHTML, $('#stepOut').innerHTML] = stepText[i];
+}
+steps.forEach((b, i) => (b.onclick = () => { showStep(i); if (i) packet(`st${i}`, `st${i + 1}`); }));
+showStep(0);
+
+/* ---------- request flow ---------- */
+const hops = [
+  ['fc', 'fd', '1. Client bertanya ke DNS: "Warung kopinya di alamat mana?"'],
+  ['fd', 'fc', '2. DNS menjawab dengan alamat IP.'],
+  ['fc', 'fs', '3. Client mengirim pesanan ke server.'],
+  ['fs', 'fb', '4. Server meminta database mencatat pesanan dan mengecek stok.'],
+  ['fb', 'fs', '5. Database menjawab: stok aman.'],
+  ['fs', 'fc', '6. Client menerima "200 OK". Kopi sampai!']
+];
+$('#sendReq').onclick = async () => {
+  $('#sendReq').disabled = true;
+  for (const [from, to, text] of hops) {
+    $$('#flow .node').forEach((n) => n.classList.toggle('hot', n.id === from));
+    $('#flowOut').textContent = text;
+    await packet(from, to, 1000);
+    $$('#flow .node').forEach((n) => n.classList.toggle('hot', n.id === to));
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  $('#sendReq').disabled = false;
+};
+
+/* ---------- estimation ---------- */
+function estimate() {
+  const dau = Math.round(10 ** $('#dau').value);
+  const rpu = +$('#rpu').value;
+  const qps = (dau * rpu) / 86400;
+  $('#dauOut').textContent = fmt(dau);
+  $('#rpuOut').textContent = rpu;
+  $('#qps').textContent = fmt(qps);
+  $('#peak').textContent = fmt(qps * 3);
+  const servers = Math.max(1, Math.ceil((qps * 3) / 500));
+  $('#fleetNote').textContent = `Perkiraan server saat sibuk (500 req/s per server): ${fmt(servers)}`;
+  $('#need').innerHTML = '<svg class="i"><use href="#i-server"/></svg>'.repeat(Math.min(servers, 24)) + (servers > 24 ? '…' : '');
+  $('#verdict').textContent =
+    qps * 3 < 500 ? 'Satu server yang waras biasanya cukup.'
+    : qps * 3 < 5000 ? 'Saatnya beberapa server, load balancer, dan cache.'
+    : 'Butuh scale out serius, cache berlapis, dan strategi database.';
+}
+$('#dau').oninput = $('#rpu').oninput = estimate;
+estimate();
+
+/* ---------- scaling ---------- */
+let fleet;
+function drawFleet(message) {
+  const capacity = fleet.filter((s) => !s.down).reduce((sum, s) => sum + s.level * 100, 0);
+  $('#scaleServers').replaceChildren(...fleet.map((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'node' + (s.down ? ' down' : '');
+    el.id = `sc${i}`;
+    el.innerHTML = `<span class="ico" style="font-size:${1.2 + s.level * 0.6}rem">${s.down ? '<svg class="i"><use href="#i-dead"/></svg>' : '<svg class="i"><use href="#i-server"/></svg>'}</span><b>Server ${i + 1} · ${s.level * 100} req/s</b>`;
+    watch(el);
+    return el;
+  }));
+  const many = fleet.length > 1;
+  $('#scLb').parentElement.hidden = !many;
+  $('#scale').dataset.links = (many ? 'scUsers>scLb ' : '') +
+    fleet.map((s, i) => `${many ? 'scLb' : 'scUsers'}>sc${i}${s.down ? ':off' : ''}`).join(' ');
+  connect($('#scale'));
+  $('#scaleOut').innerHTML = `Kapasitas aktif: <b>${fmt(capacity)} req/s</b>. ${message}`;
+  $('#up').disabled = fleet.every((s) => s.level === 3);
+  $('#out').disabled = fleet.length === 5;
+  $('#crash').disabled = fleet.every((s) => s.down);
+}
+function resetFleet() { fleet = [{ level: 1, down: false }]; drawFleet('Masih satu server.'); }
+$('#up').onclick = () => {
+  fleet.find((s) => s.level < 3).level++;
+  drawFleet('Gampang, tapi ada batas fisik dan harganya cepat mahal.');
+};
+$('#out').onclick = () => {
+  fleet.push({ level: 1, down: false });
+  drawFleet('Hampir tanpa batas, tapi butuh load balancer.');
+};
+$('#crash').onclick = () => {
+  fleet.find((s) => !s.down).down = true;
+  drawFleet(fleet.some((s) => !s.down)
+    ? 'Layanan tetap jalan karena ada cadangan.'
+    : 'SEMUA MATI. Itulah single point of failure.');
+};
+$('#resetScale').onclick = resetFleet;
+resetFleet();
+
+/* ---------- load balancer ---------- */
+const pool = ['A', 'B', 'C'].map((name) => ({ name, busy: 0, down: false, el: document.createElement('div') }));
+let algo = 'rr', turn = 0;
+function drawPool(target) {
+  pool.forEach((s) => {
+    s.el.className = 'node' + (s.down ? ' down' : s === target ? ' hot' : '');
+    s.el.querySelector('.count').textContent = s.down ? 'MATI' : `${s.busy} pesanan`;
+    s.el.querySelector('i').style.width = `${Math.min(s.busy * 20, 100)}%`;
+    s.el.querySelector('button').textContent = s.down ? 'Hidupkan' : 'Matikan';
+  });
+}
+pool.forEach((s) => {
+  s.el.id = `lb${s.name}`;
+  s.el.innerHTML = `<span class="ico"><svg class="i"><use href="#i-server"/></svg></span><b>Server ${s.name}</b><span class="count"></span><button></button><div class="load"><i></i></div>`;
+  s.el.querySelector('button').onclick = () => {
+    s.down = !s.down;
+    if (s.down) s.busy = 0;
+    $('#lb').dataset.links = 'lbUsers>lbNode ' + pool.map((p) => `lbNode>lb${p.name}${p.down ? ':off' : ''}`).join(' ');
+    connect($('#lb'));
+    $('#lbOut').textContent = `Server ${s.name} ${s.down ? 'mati. Health check membuat load balancer melewatinya.' : 'hidup lagi dan kembali menerima pesanan.'}`;
+    drawPool();
+  };
+  $('#lbServers').append(s.el);
+  watch(s.el);
+});
+function dispatch() {
+  const alive = pool.filter((s) => !s.down);
+  if (!alive.length) return ($('#lbOut').textContent = '503 Service Unavailable: tidak ada server yang hidup.');
+  let target;
+  if (algo === 'rr') {
+    do target = pool[turn++ % pool.length]; while (target.down);
+  } else {
+    target = alive.reduce((a, b) => (b.busy < a.busy ? b : a));
+  }
+  target.busy++;
+  packet('lbUsers', 'lbNode', 250).then(() => packet('lbNode', `lb${target.name}`, 450));
+  $('#lbOut').textContent = `Pesanan masuk ke Server ${target.name}.`;
+  drawPool(target);
+  // server C is a slow barista, which is what makes the two strategies differ
+  setTimeout(() => { target.busy = Math.max(0, target.busy - 1); drawPool(); }, target.name === 'C' ? 9000 : 3000);
+}
+$('#lbSend').onclick = dispatch;
+$('#lbBurst').onclick = () => { for (let i = 0; i < 9; i++) setTimeout(dispatch, i * 250); };
+const algos = $$('[data-algo]');
+algos.forEach((b) => (b.onclick = () => {
+  algo = b.dataset.algo;
+  press(algos, b);
+  $('#lbOut').textContent = algo === 'rr'
+    ? 'Round robin: digilir satu per satu.'
+    : 'Least connections: pilih yang antriannya paling sedikit. Server C lebih lambat, lihat bedanya.';
+}));
+drawPool();
+
+/* ---------- LRU cache ---------- */
+let cache = [], hits = 0, total = 0;
+function drawCache() {
+  $('#cacheCells').replaceChildren(...[0, 1, 2].map((i) => {
+    const el = document.createElement('div');
+    el.className = 'cell' + (cache[i] ? (i ? '' : ' pink') : ' empty');
+    el.innerHTML = cache[i] ? $(`#menuItems [data-item="${cache[i]}"]`).innerHTML : 'kosong';
+    return el;
+  }));
+}
+$$('#menuItems button').forEach((b) => (b.onclick = async () => {
+  const item = b.dataset.item;
+  const hit = cache.includes(item);
+  const evicted = !hit && cache.length === 3 ? cache[2] : null;
+  cache = [item, ...cache.filter((c) => c !== item)].slice(0, 3);
+  total++;
+  if (hit) hits++;
+  drawCache();
+  $('#cacheOut').textContent =
+    (hit ? 'CACHE HIT · 1 ms' : 'CACHE MISS · ambil dari database · 100 ms') +
+    (evicted ? ` · ${evicted} dibuang` : '') +
+    ` · hit rate ${Math.round((hits / total) * 100)}%`;
+  await packet('caApp', 'caBox', 300);
+  if (!hit) {
+    await packet('caBox', 'caDb', 700);
+    await packet('caDb', 'caBox', 700);
+  }
+  packet('caBox', 'caApp', 300);
+}));
+drawCache();
+
+/* ---------- SQL / NoSQL ---------- */
+const cases = [
+  ['Transfer uang antar rekening bank.', 'SQL', 'Butuh transaksi: uang tidak boleh hilang di tengah jalan.'],
+  ['Jutaan log sensor per menit dengan bentuk yang berubah-ubah.', 'NoSQL', 'Volume tulis besar dan skema lentur.'],
+  ['Data sesi login yang dibaca lewat satu kunci.', 'NoSQL', 'Pola key-value, cocok untuk Redis.'],
+  ['Laporan penjualan yang menggabungkan produk, pelanggan, dan pesanan.', 'SQL', 'Banyak relasi dan query gabungan (JOIN).']
+];
+let dbIndex = 0;
+function drawCase() { $('#dbCase').textContent = `"${cases[dbIndex][0]}"`; }
+$$('[data-db]').forEach((b) => (b.onclick = () => {
+  const [, answer, why] = cases[dbIndex];
+  $('#dbOut').textContent = `${b.dataset.db === answer ? 'Pas!' : `Lebih cocok ${answer}.`} ${why}`;
+}));
+$('#dbNext').onclick = () => {
+  dbIndex = (dbIndex + 1) % cases.length;
+  drawCase();
+  $('#dbOut').textContent = 'Pilih jawabanmu.';
+};
+drawCase();
+
+/* ---------- replication & sharding ---------- */
+let version = 1, seen = [1, 1];
+function drawReplicas() {
+  $('#rp b').textContent = `Primary v${version}`;
+  seen.forEach((v, i) => ($(`#r${i + 1} b`).textContent = `Replica ${i + 1} v${v}${v < version ? ' (menyusul)' : ''}`));
+}
+$('#write').onclick = () => {
+  const v = ++version;
+  drawReplicas();
+  seen.forEach((_, i) => packet('rp', `r${i + 1}`, 900 * (i + 1)).then(() => { seen[i] = Math.max(seen[i], v); drawReplicas(); }));
+};
+drawReplicas();
+function shard() {
+  const id = Number($('#uid').value);
+  const valid = $('#uid').value !== '' && Number.isSafeInteger(id) && id >= 0;
+  [0, 1, 2].forEach((n) => $(`#s${n}`).classList.toggle('hot', valid && id % 3 === n));
+  $('#shardOut').textContent = valid ? `${id} mod 3 = ${id % 3} → disimpan di Shard ${id % 3}.` : 'Isi dengan bilangan bulat, minimal 0.';
+  if (valid) packet('router', `s${id % 3}`);
+}
+$('#uid').oninput = shard;
+shard();
+
+/* ---------- message queue ---------- */
+let queue = [], orderId = 0, done = 0, workers = 1;
+function drawQueue() {
+  $('#queue').replaceChildren(...queue.map((n, i) => {
+    const el = document.createElement('div');
+    el.className = 'cell' + (i < workers ? ' pink' : '');
+    el.textContent = `#${n}`;
+    return el;
+  }));
+  $('#qOut').textContent = queue.length
+    ? `Menunggu: ${queue.length} · selesai: ${done}`
+    : `Antrian kosong. Barista santai. Selesai: ${done}`;
+}
+function enqueue(count) {
+  for (let i = 0; i < count; i++) queue.push(++orderId);
+  packet('qCashier', 'qBoard', 400);
+  drawQueue();
+}
+$('#qAdd').onclick = () => enqueue(1);
+$('#qBurst').onclick = () => enqueue(6);
+$('#qWorker').onclick = () => {
+  workers = workers === 1 ? 2 : 1;
+  $('#qWorker').setAttribute('aria-pressed', workers === 2);
+  $('#w2').hidden = workers === 1;
+  $('#mq').dataset.links = 'qCashier>qBoard qBoard>w1' + (workers === 2 ? ' qBoard>w2' : '');
+  connect($('#mq'));
+  drawQueue();
+};
+setInterval(() => {
+  if (!queue.length) return;
+  const taken = queue.splice(0, workers).length;
+  for (let i = 0; i < taken; i++) packet('qBoard', `w${i + 1}`, 500);
+  done += taken;
+  drawQueue();
+}, 1500);
+
+/* ---------- token bucket ---------- */
+let tokens = 5;
+function drawTokens() {
+  $('#tokens').innerHTML = Array.from({ length: 5 }, (_, i) => `<div class="cell${i < tokens ? ' pink' : ''}">${i < tokens ? '<svg class="i"><use href="#i-coin"/></svg>' : '·'}</div>`).join('');
+  $('#tokens').setAttribute('aria-label', `${tokens} token tersisa`);
+}
+$('#hit').onclick = () => {
+  packet('rlUser', 'rlBox', 250).then(() => allowed && packet('rlBox', 'rlServer', 350));
+  const allowed = tokens > 0;
+  $('#rlServer').classList.toggle('hot', allowed);
+  $('#rlUser').classList.toggle('down', !allowed);
+  if (allowed) {
+    tokens--;
+    $('#rlOut').textContent = `200 OK · sisa token ${tokens}`;
+  } else {
+    $('#rlOut').textContent = '429 Too Many Requests · tunggu token terisi lagi.';
+  }
+  drawTokens();
+};
+setInterval(() => { if (tokens < 5) { tokens++; drawTokens(); } }, 2000);
+drawTokens();
+
+/* ---------- CAP ---------- */
+const capText = {
+  c: '<b>CP</b> (Consistency + Partition tolerance): data dijamin benar, tapi sebagian pelanggan ditolak. Cocok untuk saldo bank dan stok tiket.',
+  a: '<b>AP</b> (Availability + Partition tolerance): semua dilayani, tapi kopi terakhir bisa terjual dua kali dan harus dibereskan nanti. Cocok untuk like, feed, dan keranjang belanja.'
+};
+const capButtons = $$('[data-cap]');
+function capNode(id, sub, state = '') {
+  $(id).dataset.sub = sub;
+  $(id).className = `node ${state}`;
+}
+let capRun = 0;
+capButtons.forEach((b) => (b.onclick = async () => {
+  const run = ++capRun; // a newer click takes over the animation
+  const choice = b.dataset.cap;
+  press(capButtons, b);
+  $('#capOut').textContent = 'Pelanggan memesan kopi terakhir di Cabang B…';
+  capNode('#capA', 'stok: 1 kopi');
+  capNode('#capB', 'ada yang pesan!', 'hot');
+  capNode('#capUser', 'mau 1 kopi');
+  await packet('capUser', 'capB', 900);
+  if (run !== capRun) return;
+  await packet('capB', 'capUser', 900);
+  if (run !== capRun) return;
+  if (choice === 'c') {
+    capNode('#capA', 'stok: 1, aman', 'hot');
+    capNode('#capB', 'pesanan ditolak', 'down');
+    capNode('#capUser', 'pulang tanpa kopi', 'warn');
+  } else {
+    capNode('#capA', 'stok: 1 (belum tahu!)', 'warn');
+    capNode('#capB', 'terjual, stok: 0', 'hot');
+    capNode('#capUser', 'dapat kopi', 'hot');
+  }
+  $('#capOut').innerHTML = capText[choice];
+}));
+
+/* ---------- architecture ---------- */
+const arch = $$('#arch button');
+arch.forEach((b) => (b.onclick = () => { press(arch, b); $('#archOut').textContent = b.dataset.info; }));
+
+/* ---------- quiz ---------- */
+const quiz = [
+  ['Server cuma satu dan sering tumbang saat ramai. Langkah paling tepat?', ['Ganti nama domain', 'Tambah server di belakang load balancer', 'Perbesar ukuran font'], 1, 'Kapasitas naik dan tidak ada lagi satu titik gagal.'],
+  ['Halaman produk dibaca ribuan kali per detik tapi jarang berubah. Pakai apa?', ['Cache', 'Sharding dulu', 'Message queue'], 0, 'Data yang sering dibaca dan jarang berubah adalah sasaran empuk cache.'],
+  ['Kirim email konfirmasi bikin checkout lambat. Solusinya?', ['Replica database', 'Rate limiting', 'Masukkan ke queue, kirim lewat worker'], 2, 'Pengguna tidak perlu menunggu email terkirim.'],
+  ['Saat network partition, sistem menolak request agar data tetap benar. Ini…', ['AP', 'CP', 'CDN'], 1, 'Konsistensi didahulukan daripada ketersediaan.'],
+  ['Data 50 TB tidak muat di satu mesin. Butuh…', ['Sharding', 'Read replica', 'TTL'], 0, 'Replica menyalin data yang sama; sharding membaginya.']
+];
+let q = 0, score = 0;
+function drawQuiz() {
+  const over = q === quiz.length;
+  $('#options').replaceChildren();
+  $('#quizOut').textContent = '';
+  $('#quizOut').hidden = true;
+  $('#quizNext').textContent = over ? '↺ Ulangi kuis' : 'Lanjut →';
+  $('#quizNext').disabled = !over;
+  $('#qCount').textContent = over ? '' : `Soal ${q + 1} dari ${quiz.length}`;
+  if (over) {
+    $('#question').innerHTML = `<span class="big">Skor ${score}/${quiz.length}</span><br>` +
+      (score === quiz.length ? 'Sempurna! Warungmu siap viral.' : score >= 3 ? 'Mantap, tinggal dipoles.' : 'Ulangi slide-nya, pasti nyantol.');
+    return;
+  }
+  const [question, options, answer, why] = quiz[q];
+  $('#question').textContent = question;
+  options.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.onclick = () => {
+      [...$('#options').children].forEach((o, k) => { o.disabled = true; if (k === answer) o.classList.add('right'); });
+      if (i === answer) score++; else b.classList.add('wrong');
+      $('#quizOut').textContent = `${i === answer ? 'Benar!' : 'Belum tepat.'} ${why}`;
+      $('#quizOut').hidden = false;
+      $('#quizNext').disabled = false;
+    };
+    $('#options').append(b);
+  });
+}
+$('#quizNext').onclick = () => {
+  if (q === quiz.length) { q = 0; score = 0; } else q++;
+  drawQuiz();
+};
+drawQuiz();
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

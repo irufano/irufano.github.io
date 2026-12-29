@@ -1,0 +1,8 @@
+{
+  "title": "01 - System Design 101",
+  "description": "Belajar dasar system design lewat analogi warung kopi dan simulasi interaktif: scaling, load balancer, cache, database, queue, sampai CAP theorem.",
+  "date": "2026-10-20",
+  "author": "irufano",
+  "tags": ["System Design", "Backend"],
+  "type": "slides"
+}
