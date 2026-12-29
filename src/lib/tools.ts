@@ -23,6 +23,7 @@ import Diff from 'lucide-svelte/icons/diff';
 import CaseUpper from 'lucide-svelte/icons/case-upper';
 import ListFilter from 'lucide-svelte/icons/list-filter';
 import ScanSearch from 'lucide-svelte/icons/scan-search';
+import FileCog from 'lucide-svelte/icons/file-cog';
 import type { ComponentType, SvelteComponent } from 'svelte';
 
 export const TOOL_CATEGORIES = ['Text', 'Code & Data', 'Encoding & Security', 'Design & Random'] as const;
@@ -126,6 +127,14 @@ export const TOOLS: Tool[] = [
 		icon: FileJson,
 		category: 'Code & Data',
 		tags: ['escape', 'unescape']
+	},
+	{
+		slug: 'json-yaml',
+		label: 'JSON YAML Converter',
+		description: 'Convert JSON to YAML and YAML to JSON, with anchors and multiple documents.',
+		icon: FileCog,
+		category: 'Code & Data',
+		tags: ['json', 'yaml', 'convert']
 	},
 	{
 		slug: 'html-viewer',
