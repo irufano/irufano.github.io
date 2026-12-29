@@ -1,5 +1,6 @@
 import type { RequestHandler } from './$types';
 import { getAllPosts, getAllTags } from '$lib/server/posts';
+import { canonicalUrl, getAllMaterials } from '$lib/server/materials';
 import { TOOLS } from '$lib/tools';
 import { SITE_URL } from '$lib/seo';
 
@@ -39,6 +40,13 @@ export const GET: RequestHandler = () => {
 		{ loc: `${SITE_URL}/`, changefreq: 'monthly', priority: '1.0' },
 		{ loc: `${SITE_URL}/posts`, changefreq: 'daily', priority: '0.8' },
 		{ loc: `${SITE_URL}/tools`, changefreq: 'weekly', priority: '0.8' },
+		{ loc: `${SITE_URL}/materials`, changefreq: 'weekly', priority: '0.8' },
+		...getAllMaterials().map((material) => ({
+			loc: canonicalUrl(material),
+			lastmod: toIsoDate(material.date),
+			changefreq: 'monthly' as const,
+			priority: '0.7'
+		})),
 		...posts.map((post) => ({
 			loc: `${SITE_URL}/posts/${post.categorySlug}/${post.slug}`,
 			lastmod: toIsoDate(post.date),

@@ -16,6 +16,7 @@
 	const links = [
 		{ label: 'Home', description: 'Back to home', href: '/' },
 		{ label: 'Posts', description: 'Developer notes and docs', href: '/posts' },
+		{ label: 'Materials', description: 'Interactive slides', href: '/materials' },
 		{ label: 'Tools', description: 'Tools and utilities', href: '/tools' }
 	];
 </script>

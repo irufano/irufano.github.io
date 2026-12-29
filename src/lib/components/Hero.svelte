@@ -10,6 +10,11 @@
       href: "/posts",
     },
     {
+      label: "Materials",
+      description: "Interactive slides",
+      href: "/materials",
+    },
+    {
       label: "Tools",
       description: "Tools and utilities",
       href: "/tools",
