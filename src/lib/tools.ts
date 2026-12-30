@@ -125,7 +125,7 @@ export const TOOLS: Tool[] = [
 	{
 		slug: 'table-md-generator',
 		label: 'Table MD Generator',
-		description: 'Turn CSV, TSV, or delimited data into a clean Markdown table.',
+		description: 'Turn CSV, TSV, delimited data, or DBeaver results into a clean Markdown table.',
 		icon: Table,
 		category: 'Text',
 		tags: ['markdown', 'csv', 'tsv']

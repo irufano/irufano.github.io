@@ -59,6 +59,32 @@ export function parseDelimited(text: string, delimiter: string): string[][] {
 	return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
+/**
+ * DBeaver's plain-text result: a header, a `-+----+` rule, then fixed-width rows.
+ * Cells are sliced by the rule's widths, so a `|` inside a value stays in its cell.
+ * The leading `#` row-number column is dropped. Returns null for any other input.
+ */
+export function parseDbeaver(text: string): string[][] | null {
+	const [header = '', rule = '', ...body] = text.replace(/\r\n/g, '\n').trim().split('\n');
+	if (!/^(-+[+|])+$/.test(rule.trim())) return null;
+
+	const widths = rule.trim().slice(0, -1).split(/[+|]/).map((dashes) => dashes.length);
+	const rows: string[][] = [];
+
+	for (const line of [header, ...body.filter((l) => l.trim())]) {
+		const cells: string[] = [];
+		let start = 0;
+		for (const width of widths) {
+			if (line[start + width] !== '|') return null;
+			cells.push(line.slice(start, start + width).trim());
+			start += width + 1;
+		}
+		rows.push(cells);
+	}
+
+	return rows[0][0] === '#' ? rows.map((r) => r.slice(1)) : rows;
+}
+
 function escapeCell(cell: string): string {
 	return cell.trim().replace(/\|/g, '\\|').replace(/\n/g, '<br>');
 }

@@ -3,7 +3,7 @@
 
 	const title = 'Table MD Generator - Tools - irufano';
 	const description =
-		'Paste CSV, TSV, or delimited data and get a clean Markdown table, ready to paste into a README.';
+		'Paste CSV, TSV, delimited data, or a DBeaver result and get a clean Markdown table, ready to paste into a README.';
 
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
@@ -16,7 +16,7 @@
 		type TableDelimiter,
 		type TableAlignment
 	} from '$lib/state/table-md-generator.svelte';
-	import { detectDelimiter, parseDelimited, buildMarkdownTable } from '$lib/utils/markdown-table';
+	import { detectDelimiter, parseDbeaver, parseDelimited, buildMarkdownTable } from '$lib/utils/markdown-table';
 
 	let input = $state(tableMdGeneratorState.input);
 	let delimiter = $state<TableDelimiter>(tableMdGeneratorState.delimiter);
@@ -35,8 +35,8 @@
 
 	const rows = $derived.by(() => {
 		if (!input.trim()) return [];
-		const d = delimiter === 'auto' ? detectDelimiter(input) : delimiter;
-		return parseDelimited(input, d);
+		if (delimiter !== 'auto') return parseDelimited(input, delimiter);
+		return parseDbeaver(input) ?? parseDelimited(input, detectDelimiter(input));
 	});
 
 	const output = $derived(buildMarkdownTable(rows, hasHeader, alignment, pretty));
@@ -197,8 +197,9 @@
 			></textarea>
 
 			<p class="mt-2 text-xs text-fg-muted">
-				Paste CSV, TSV, or semicolon/pipe-delimited data - quoted fields with embedded delimiters
-				are supported. Cells containing <code class="text-fg">|</code> are escaped automatically.
+				Paste CSV, TSV, semicolon/pipe-delimited data, or a DBeaver text result (with Auto-detect; its
+				row-number column is dropped). Quoted fields with embedded delimiters are supported. Cells
+				containing <code class="text-fg">|</code> are escaped automatically.
 			</p>
 		</div>
 
