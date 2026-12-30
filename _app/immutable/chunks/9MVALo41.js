@@ -1,0 +1,1 @@
+import{E as e,H as t,V as n,ct as r,i,t as a}from"./coIyB_ez.js";import{t as o}from"./DuLwN-in.js";function s(s,c){let l=a(c,[`children`,`$$slots`,`$$events`,`$$legacy`]),u=[[`path`,{d:`M18 6 6 18`}],[`path`,{d:`m6 6 12 12`}]];o(s,i({name:`x`},()=>l,{get iconNode(){return u},children:(i,a)=>{var o=t();e(r(o),c,`default`,{},null),n(i,o)},$$slots:{default:!0}}))}export{s as t};
