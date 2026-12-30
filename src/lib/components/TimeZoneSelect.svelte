@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '$lib/components/Select.svelte';
 	import { onMount } from 'svelte';
 
 	let { id, value = $bindable() }: { id: string; value: string } = $props();
@@ -12,14 +13,15 @@
 </script>
 
 <label for={id} class="font-mono text-xs tracking-wide text-fg-muted uppercase">Time zone</label>
-<select
+<Select
 	{id}
 	bind:value
-	class="mt-2 block h-9 w-full rounded-none border border-border bg-bg-alt px-3 font-mono text-sm text-fg focus:border-accent focus:outline-none"
+	wrapperClass="mt-2"
+	class="block h-9 w-full rounded-none border border-border bg-bg-alt px-3 font-mono text-sm text-fg focus:border-accent focus:outline-none"
 >
 	<option value="">Browser time zone</option>
 	<option value="UTC">UTC</option>
 	{#each zones as zone (zone)}
 		<option value={zone}>{zone}</option>
 	{/each}
-</select>
+</Select>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '$lib/components/Select.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Image Compressor - Tools - irufano';
@@ -145,14 +146,14 @@
 	<div class="flex flex-wrap items-end gap-4">
 		<label class="flex flex-col gap-2 font-mono text-xs tracking-wide text-fg-muted uppercase">
 			Format
-			<select
+			<Select
 				bind:value={settings.type}
-				class="h-9 cursor-pointer rounded-none border border-border bg-bg-alt px-2 text-sm text-fg focus:border-accent focus:outline-none"
+				class="block h-9 w-full rounded-none border border-border bg-bg-alt pl-2 text-sm text-fg focus:border-accent focus:outline-none"
 			>
 				{#each IMAGE_COMPRESSOR_FORMATS as format (format.value)}
 					<option value={format.value}>{format.label}</option>
 				{/each}
-			</select>
+			</Select>
 		</label>
 		<label class="flex flex-col gap-2 font-mono text-xs tracking-wide text-fg-muted uppercase">
 			Quality: {settings.type === 'image/png' ? 'lossless' : `${settings.quality}%`}

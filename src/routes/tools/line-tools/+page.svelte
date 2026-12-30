@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '$lib/components/Select.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Line Tools - Tools - irufano';
@@ -42,6 +43,7 @@
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 	const fieldClass =
 		'mt-2 block h-9 w-full rounded-none border border-border bg-bg-alt px-3 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none';
+	const selectClass = fieldClass.replace('mt-2 ', '');
 	const textareaClass =
 		'mt-2 min-h-64 w-full resize-y self-stretch rounded-none border border-border bg-bg-alt p-4 font-mono text-sm text-fg placeholder:text-fg-muted focus:border-accent focus:outline-none';
 
@@ -68,12 +70,12 @@
 		{#each DELIMITER_FIELDS as field (field.key)}
 			<div>
 				<label for={`line-${field.key}`} class={labelClass}>{field.label}</label>
-				<select id={`line-${field.key}`} bind:value={options[field.key]} class={fieldClass}>
+				<Select id={`line-${field.key}`} bind:value={options[field.key]} wrapperClass="mt-2" class={selectClass}>
 					{#each Object.entries(DELIMITERS) as [key, { label }] (key)}
 						<option value={key}>{label}</option>
 					{/each}
 					<option value="custom">Custom</option>
-				</select>
+				</Select>
 				{#if options[field.key] === 'custom'}
 					<input
 						bind:value={options[field.custom]}
@@ -87,11 +89,11 @@
 		{/each}
 		<div class="col-span-2 lg:col-span-1">
 			<label for="line-sort" class={labelClass}>Sort</label>
-			<select id="line-sort" bind:value={options.sort} class={fieldClass}>
+			<Select id="line-sort" bind:value={options.sort} wrapperClass="mt-2" class={selectClass}>
 				{#each SORTS as sort (sort.key)}
 					<option value={sort.key}>{sort.label}</option>
 				{/each}
-			</select>
+			</Select>
 		</div>
 		{#each AFFIXES as affix (affix.key)}
 			<div>

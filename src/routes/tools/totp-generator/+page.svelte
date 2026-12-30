@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '$lib/components/Select.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'TOTP Generator - Tools - irufano';
@@ -20,6 +21,7 @@
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 	const fieldClass =
 		'mt-2 block h-9 w-full rounded-none border border-border bg-bg-alt px-3 font-mono text-sm text-fg focus:border-accent focus:outline-none';
+	const selectClass = fieldClass.replace('mt-2 ', '');
 
 	let secret = $state('');
 	let account = $state('');
@@ -148,19 +150,19 @@
 			<div class="mt-4 grid grid-cols-3 gap-4">
 				<div>
 					<label for="totp-algorithm" class={labelClass}>Algorithm</label>
-					<select id="totp-algorithm" bind:value={options.algorithm} class={fieldClass}>
+					<Select id="totp-algorithm" bind:value={options.algorithm} wrapperClass="mt-2" class={selectClass}>
 						{#each TOTP_ALGORITHMS as algorithm (algorithm)}
 							<option value={algorithm}>{algorithm}</option>
 						{/each}
-					</select>
+					</Select>
 				</div>
 				<div>
 					<label for="totp-digits" class={labelClass}>Digits</label>
-					<select id="totp-digits" bind:value={options.digits} class={fieldClass}>
+					<Select id="totp-digits" bind:value={options.digits} wrapperClass="mt-2" class={selectClass}>
 						{#each [6, 7, 8] as digits (digits)}
 							<option value={digits}>{digits}</option>
 						{/each}
-					</select>
+					</Select>
 				</div>
 				<div>
 					<label for="totp-period" class={labelClass}>Period (s)</label>

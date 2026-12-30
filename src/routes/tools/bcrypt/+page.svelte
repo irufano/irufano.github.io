@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Select from '$lib/components/Select.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	const title = 'Bcrypt Hash & Verify - Tools - irufano';
@@ -108,15 +109,16 @@
 			{#if isTruncated(password)}{@render truncatedWarning()}{/if}
 
 			<label for="bcrypt-cost" class={`mt-4 block ${labelClass}`}>Cost</label>
-			<select
+			<Select
 				id="bcrypt-cost"
 				bind:value={bcryptState.cost}
-				class="mt-2 block h-11 w-full rounded-none border border-border bg-bg-alt px-3 font-mono text-sm text-fg focus:border-accent focus:outline-none"
+				wrapperClass="mt-2"
+				class="block h-11 w-full rounded-none border border-border bg-bg-alt pl-3 font-mono text-sm text-fg focus:border-accent focus:outline-none"
 			>
 				{#each COSTS as cost (cost)}
 					<option value={cost}>{cost} ({(2 ** cost).toLocaleString('en-US')} rounds)</option>
 				{/each}
-			</select>
+			</Select>
 			<p class="mt-2 text-xs text-fg-muted">
 				Each step up doubles the time, for you and for an attacker. Use at least 10.
 			</p>
