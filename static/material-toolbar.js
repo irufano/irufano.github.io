@@ -37,6 +37,9 @@
 	.swatch:not([aria-pressed="true"]) { opacity: .45; }
 	.swatch[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 2px var(--bg); }
 	.toast { position: fixed; left: 50%; bottom: 70px; translate: -50% 0; z-index: 2147483647; padding: 8px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); white-space: nowrap; }
+	dialog[open] { display: block; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: transparent; }
+	dialog::backdrop { background: rgb(0 0 0 / .7); backdrop-filter: blur(4px); }
+	iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: normal; transition: opacity .25s; }
 	@media print { * { display: none !important; } }
 </style>
 <canvas aria-hidden="true"></canvas>
@@ -47,6 +50,7 @@
 		<button data-act="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Salin link</button>
 		<button data-act="downloadMd" data-md hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>Download MD</button>
 		<button data-act="copyMd" data-md hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 13H8M16 17H8"/></svg>Salin URL MD</button>
+		<button data-act="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>Countdown</button>
 		<div class="row">
 			<button data-act="smaller" aria-label="Perkecil tampilan">A−</button>
 			<button data-act="reset" aria-label="Ukuran normal">100%</button>
@@ -64,7 +68,8 @@
 	</div>
 	<button class="fab" aria-label="Pengaturan materi (bisa digeser)" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div>
-<div class="toast" role="status" hidden></div>`;
+<div class="toast" role="status" hidden></div>
+<dialog aria-label="Countdown"></dialog>`;
 	document.documentElement.append(host);
 
 	// the site's mono font: a material need not load it itself
@@ -294,6 +299,39 @@
 		if (strokes.length) clear();
 	}, 200);
 
+	/* ---------- countdown ---------- */
+	// the site's /countdown page in a full-screen frame: the same timer and settings as the slide viewer
+	const timer = $('dialog');
+	let countdownFrame;
+
+	function openTimer() {
+		setOpen(false);
+		countdownFrame = document.createElement('iframe');
+		countdownFrame.title = 'Countdown';
+		// passed down to the YouTube player inside
+		countdownFrame.allow = 'autoplay; encrypted-media';
+		countdownFrame.src = '/countdown';
+		// shown once the page says it has painted itself see-through
+		countdownFrame.style.opacity = '0';
+		countdownFrame.onload = () => countdownFrame?.contentWindow.focus();
+		timer.append(countdownFrame);
+		timer.showModal();
+	}
+
+	// removing the frame is what stops the music
+	timer.addEventListener('close', () => {
+		countdownFrame?.remove();
+		countdownFrame = undefined;
+	});
+	addEventListener('message', (e) => {
+		if (e.origin !== location.origin || e.source !== countdownFrame?.contentWindow) return;
+		if (e.data === 'countdown:ready') countdownFrame.style.opacity = '1';
+		if (e.data === 'countdown:close') {
+			// fade back to the material instead of cutting to it
+			timer.animate([{ opacity: 1 }, { opacity: 0 }], 600).finished.then(() => timer.close());
+		}
+	});
+
 	/* ---------- actions ---------- */
 	// hides only the button and menu: the laser, drawing and their shortcuts keep working
 	function toggleHidden() {
@@ -329,6 +367,7 @@
 			link.download = markdownUrl.split('/').pop();
 			link.click();
 		},
+		timer: openTimer,
 		smaller: () => setZoom(zoom - 0.1),
 		reset: () => setZoom(1),
 		bigger: () => setZoom(zoom + 0.1),
@@ -361,7 +400,7 @@
 	}, true);
 
 	addEventListener('keydown', (e) => {
-		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		if (e.ctrlKey || e.metaKey || e.altKey || timer.open) return;
 		if (e.target.closest?.('input:not([type=range]), textarea, select, [contenteditable]')) return;
 		const key = e.key.toLowerCase();
 		if (key === 'h') return toggleHidden();

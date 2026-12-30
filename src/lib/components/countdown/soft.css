@@ -1,0 +1,121 @@
+/*
+ * The countdown's "soft" style, after the Machine Learning material: lavender paper, purple,
+ * squircle cards and soft shadows. Like brutalism, it re-points the theme variables.
+ */
+.countdown-soft {
+	--ink: #14103a;
+	--paper: #f7f8fd;
+	--lav: #e6e6f7;
+	--purple: #6660ea;
+	--shadow: 0 14px 38px #1d1a5a1f, 0 2px 6px #1d1a5a0f;
+	--color-bg: var(--paper);
+	--color-bg-alt: #fff;
+	--color-fg: var(--ink);
+	--color-fg-muted: #56546f;
+	--color-border: var(--lav);
+	--color-accent: var(--purple);
+	--font-mono: 'Urbanist', system-ui, sans-serif;
+	--font-sans: 'Urbanist', system-ui, sans-serif;
+	color-scheme: light;
+	font-family: var(--font-sans);
+}
+
+.countdown-soft :is(.countdown-timer-block, .countdown-text-block, .countdown-visualizer-block) {
+	border-radius: 40px;
+	corner-shape: squircle;
+	background: #fff;
+	box-shadow: var(--shadow);
+	padding: 1.5rem 1.75rem;
+}
+.countdown-soft .countdown-text-block {
+	background: var(--lav);
+}
+
+.countdown-soft .countdown-label,
+.countdown-soft .countdown-highlight-block [aria-hidden] > p {
+	align-self: inherit;
+	width: fit-content;
+	border-radius: 14px;
+	background: var(--lav);
+	padding: 0.25rem 0.875rem;
+	font-weight: 700;
+	color: var(--purple);
+}
+
+.countdown-soft [data-highlight-card] {
+	border: 0;
+	border-radius: 32px;
+	corner-shape: squircle;
+	background: #fff;
+	box-shadow: var(--shadow);
+}
+
+/* the card can't clip its own corners, as the progress bar hangs below it */
+.countdown-soft [data-highlight-card] > :first-child {
+	overflow: hidden;
+	border-radius: 32px 32px 0 0;
+	corner-shape: squircle;
+}
+
+/*
+ * A short pill under the card. Its room is a margin: hanging outside the layout would read as
+ * overflow and shrink the whole screen. The previous/next buttons move up with the card.
+ */
+.countdown-soft [data-highlight-card]:has(.bg-border),
+.countdown-soft .countdown-highlight-block div:has(> [data-highlight-nav]) {
+	margin-bottom: 1.25rem;
+}
+.countdown-soft [data-highlight-card] .bg-border {
+	position: absolute;
+	top: calc(100% + 0.75rem);
+	left: 30%;
+	right: 30%;
+	height: 0.5rem;
+	border-radius: 999px;
+}
+/* grown by width: scaling, as elsewhere, would squash the round end */
+.countdown-soft [data-highlight-card] .progress {
+	width: 100%;
+	border-radius: 999px;
+	animation-name: soft-progress;
+}
+@keyframes soft-progress {
+	from {
+		width: 0;
+	}
+}
+
+.countdown-soft .countdown-action,
+.countdown-soft .countdown-close {
+	border: 0;
+	border-radius: 14px;
+	background: var(--lav);
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+}
+.countdown-soft .countdown-action {
+	padding: 0.5rem 1.25rem;
+}
+.countdown-soft .countdown-action.text-accent {
+	background: var(--purple);
+	color: #fff;
+}
+
+.countdown-soft .countdown-finale {
+	border-radius: 0.25em;
+	corner-shape: squircle;
+	background: #fff;
+	box-shadow: var(--shadow);
+	padding: 0.08em 0.2em;
+	font-weight: 700;
+}
+.countdown-soft .countdown-finale.text-accent {
+	background: var(--purple);
+	color: #fff;
+}
+
+/* here, not in SoftBackground: the Svelte compiler does not know the property */
+.countdown-soft .blob {
+	corner-shape: squircle;
+}

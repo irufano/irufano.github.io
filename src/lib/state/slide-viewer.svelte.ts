@@ -136,134 +136,6 @@ export const SLIDE_THEMES: SlideTheme[] = [
 
 export const DEFAULT_SLIDE_THEME = SLIDE_THEMES[0].id;
 
-export const DEFAULT_COUNTDOWN_SECONDS = 3;
-export const MIN_COUNTDOWN_SECONDS = 1;
-// 23:59:59 - the duration inputs are hours/minutes/seconds, clock-style
-export const MAX_COUNTDOWN_SECONDS = 23 * 3600 + 59 * 60 + 59;
-
-/** "digital" ticks like a clock (05, 1:05, 1:05:30); "verbose" spells out units (1h 5m 30s). */
-export type CountdownStyle = 'digital' | 'verbose';
-
-export type CountdownPosition =
-	| 'top-left'
-	| 'top'
-	| 'top-right'
-	| 'left'
-	| 'center'
-	| 'right'
-	| 'bottom-left'
-	| 'bottom'
-	| 'bottom-right';
-
-export const COUNTDOWN_POSITIONS: CountdownPosition[] = [
-	'top-left',
-	'top',
-	'top-right',
-	'left',
-	'center',
-	'right',
-	'bottom-left',
-	'bottom',
-	'bottom-right'
-];
-
-export const DEFAULT_COUNTDOWN_POSITION: CountdownPosition = 'center';
-
-const OPPOSITE_COUNTDOWN_POSITION: Record<CountdownPosition, CountdownPosition> = {
-	'top-left': 'bottom-right',
-	top: 'bottom',
-	'top-right': 'bottom-left',
-	left: 'right',
-	// center has no true opposite corner - bottom is the least likely spot
-	// for the timer's own text to reach, so it stays clear of it
-	center: 'bottom',
-	right: 'left',
-	'bottom-left': 'top-right',
-	bottom: 'top',
-	'bottom-right': 'top-left'
-};
-
-/** The screen slot diagonally/edge-opposite a countdown position - where the music visualizer goes so it never overlaps the timer text. */
-export function oppositeCountdownPosition(pos: CountdownPosition): CountdownPosition {
-	return OPPOSITE_COUNTDOWN_POSITION[pos];
-}
-
-export type CountdownVisualizerStyle = 'bars' | 'wave' | 'pulse';
-
-export interface CountdownVisualizerOption {
-	id: CountdownVisualizerStyle;
-	label: string;
-}
-
-export const COUNTDOWN_VISUALIZER_STYLES: CountdownVisualizerOption[] = [
-	{ id: 'bars', label: 'Bars' },
-	{ id: 'wave', label: 'Wave' },
-	{ id: 'pulse', label: 'Pulse' }
-];
-
-export const DEFAULT_COUNTDOWN_VISUALIZER_STYLE: CountdownVisualizerStyle = 'bars';
-
-/** Falls back to the opposite side, so it never starts out overlapping the timer. */
-export const DEFAULT_COUNTDOWN_VISUALIZER_POSITION: CountdownPosition =
-	oppositeCountdownPosition(DEFAULT_COUNTDOWN_POSITION);
-
-export type CountdownBgAnimationStyle = 'gradient' | 'aurora' | 'ripple' | 'particles' | 'pixel';
-
-export interface CountdownBgAnimationOption {
-	id: CountdownBgAnimationStyle;
-	label: string;
-}
-
-export const COUNTDOWN_BG_ANIMATION_STYLES: CountdownBgAnimationOption[] = [
-	{ id: 'gradient', label: 'Gradient' },
-	{ id: 'aurora', label: 'Aurora' },
-	{ id: 'ripple', label: 'Ripple' },
-	{ id: 'particles', label: 'Particles' },
-	{ id: 'pixel', label: 'Pixel' }
-];
-
-export const DEFAULT_COUNTDOWN_BG_ANIMATION_STYLE: CountdownBgAnimationStyle = 'gradient';
-
-export interface CountdownFont {
-	id: string;
-	label: string;
-	value: string;
-}
-
-export const COUNTDOWN_FONTS: CountdownFont[] = [
-	{ id: 'sans', label: 'Sans', value: 'var(--font-sans)' },
-	{ id: 'mono', label: 'Mono', value: 'var(--font-mono)' },
-	{ id: 'serif', label: 'Serif', value: 'Georgia, "Times New Roman", serif' }
-];
-
-export const DEFAULT_COUNTDOWN_FONT = COUNTDOWN_FONTS[1].id;
-
-/**
- * Pulls the video ID out of the common YouTube URL shapes (watch, youtu.be,
- * embed, shorts), ignoring extra query params like playlist or timestamp.
- * Returns null if the string isn't a recognizable YouTube URL.
- */
-export function extractYouTubeId(url: string): string | null {
-	const trimmed = url.trim();
-	if (!trimmed) return null;
-	const match = trimmed.match(
-		/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
-	);
-	return match ? match[1] : null;
-}
-
-/** Reads a `t=`/`start=` timestamp (seconds, or `1h2m3s` style) off a YouTube URL, if present. */
-export function extractYouTubeStart(url: string): number {
-	const match = url.match(/[?&](?:t|start)=([\w]+)/);
-	if (!match) return 0;
-	const raw = match[1];
-	if (/^\d+$/.test(raw)) return parseInt(raw, 10);
-	const hms = raw.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
-	if (!hms) return 0;
-	const [, h, m, s] = hms;
-	return (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
-}
-
 export const SLIDE_EXAMPLE = `# Slide Viewer
 
 A quick tour of what this tool can do.
@@ -347,18 +219,6 @@ type PersistedState = {
 	viewMode: ViewMode;
 	currentSlide: number;
 	theme: string;
-	countdownEnabled: boolean;
-	countdownSeconds: number;
-	countdownStyle: CountdownStyle;
-	countdownPosition: CountdownPosition;
-	countdownFont: string;
-	countdownMusicEnabled: boolean;
-	countdownMusicUrl: string;
-	countdownVisualizerEnabled: boolean;
-	countdownVisualizerStyle: CountdownVisualizerStyle;
-	countdownVisualizerPosition: CountdownPosition;
-	countdownBgAnimationEnabled: boolean;
-	countdownBgAnimationStyle: CountdownBgAnimationStyle;
 };
 
 function loadPersisted(): PersistedState {
@@ -366,19 +226,7 @@ function loadPersisted(): PersistedState {
 		code: SLIDE_EXAMPLE,
 		viewMode: 'split',
 		currentSlide: 0,
-		theme: DEFAULT_SLIDE_THEME,
-		countdownEnabled: false,
-		countdownSeconds: DEFAULT_COUNTDOWN_SECONDS,
-		countdownStyle: 'digital',
-		countdownPosition: DEFAULT_COUNTDOWN_POSITION,
-		countdownFont: DEFAULT_COUNTDOWN_FONT,
-		countdownMusicEnabled: false,
-		countdownMusicUrl: '',
-		countdownVisualizerEnabled: false,
-		countdownVisualizerStyle: DEFAULT_COUNTDOWN_VISUALIZER_STYLE,
-		countdownVisualizerPosition: DEFAULT_COUNTDOWN_VISUALIZER_POSITION,
-		countdownBgAnimationEnabled: false,
-		countdownBgAnimationStyle: DEFAULT_COUNTDOWN_BG_ANIMATION_STYLE
+		theme: DEFAULT_SLIDE_THEME
 	};
 
 	if (typeof localStorage === 'undefined') return fallback;
@@ -400,59 +248,7 @@ function loadPersisted(): PersistedState {
 			theme:
 				typeof parsed.theme === 'string' && SLIDE_THEMES.some((t) => t.id === parsed.theme)
 					? parsed.theme
-					: fallback.theme,
-			countdownEnabled:
-				typeof parsed.countdownEnabled === 'boolean'
-					? parsed.countdownEnabled
-					: fallback.countdownEnabled,
-			countdownSeconds:
-				typeof parsed.countdownSeconds === 'number' && Number.isFinite(parsed.countdownSeconds)
-					? Math.min(
-							MAX_COUNTDOWN_SECONDS,
-							Math.max(MIN_COUNTDOWN_SECONDS, Math.round(parsed.countdownSeconds))
-						)
-					: fallback.countdownSeconds,
-			countdownStyle:
-				parsed.countdownStyle === 'digital' || parsed.countdownStyle === 'verbose'
-					? parsed.countdownStyle
-					: fallback.countdownStyle,
-			countdownPosition: COUNTDOWN_POSITIONS.includes(parsed.countdownPosition)
-				? parsed.countdownPosition
-				: fallback.countdownPosition,
-			countdownFont:
-				typeof parsed.countdownFont === 'string' &&
-				COUNTDOWN_FONTS.some((f) => f.id === parsed.countdownFont)
-					? parsed.countdownFont
-					: fallback.countdownFont,
-			countdownMusicEnabled:
-				typeof parsed.countdownMusicEnabled === 'boolean'
-					? parsed.countdownMusicEnabled
-					: fallback.countdownMusicEnabled,
-			countdownMusicUrl:
-				typeof parsed.countdownMusicUrl === 'string'
-					? parsed.countdownMusicUrl
-					: fallback.countdownMusicUrl,
-			countdownVisualizerEnabled:
-				typeof parsed.countdownVisualizerEnabled === 'boolean'
-					? parsed.countdownVisualizerEnabled
-					: fallback.countdownVisualizerEnabled,
-			countdownVisualizerStyle: COUNTDOWN_VISUALIZER_STYLES.some(
-				(s) => s.id === parsed.countdownVisualizerStyle
-			)
-				? parsed.countdownVisualizerStyle
-				: fallback.countdownVisualizerStyle,
-			countdownVisualizerPosition: COUNTDOWN_POSITIONS.includes(parsed.countdownVisualizerPosition)
-				? parsed.countdownVisualizerPosition
-				: fallback.countdownVisualizerPosition,
-			countdownBgAnimationEnabled:
-				typeof parsed.countdownBgAnimationEnabled === 'boolean'
-					? parsed.countdownBgAnimationEnabled
-					: fallback.countdownBgAnimationEnabled,
-			countdownBgAnimationStyle: COUNTDOWN_BG_ANIMATION_STYLES.some(
-				(s) => s.id === parsed.countdownBgAnimationStyle
-			)
-				? parsed.countdownBgAnimationStyle
-				: fallback.countdownBgAnimationStyle
+					: fallback.theme
 		};
 	} catch {
 		return fallback;
@@ -468,19 +264,7 @@ export function saveSlideViewerState() {
 		code: slideViewerState.code,
 		viewMode: slideViewerState.viewMode,
 		currentSlide: slideViewerState.currentSlide,
-		theme: slideViewerState.theme,
-		countdownEnabled: slideViewerState.countdownEnabled,
-		countdownSeconds: slideViewerState.countdownSeconds,
-		countdownStyle: slideViewerState.countdownStyle,
-		countdownPosition: slideViewerState.countdownPosition,
-		countdownFont: slideViewerState.countdownFont,
-		countdownMusicEnabled: slideViewerState.countdownMusicEnabled,
-		countdownMusicUrl: slideViewerState.countdownMusicUrl,
-		countdownVisualizerEnabled: slideViewerState.countdownVisualizerEnabled,
-		countdownVisualizerStyle: slideViewerState.countdownVisualizerStyle,
-		countdownVisualizerPosition: slideViewerState.countdownVisualizerPosition,
-		countdownBgAnimationEnabled: slideViewerState.countdownBgAnimationEnabled,
-		countdownBgAnimationStyle: slideViewerState.countdownBgAnimationStyle
+		theme: slideViewerState.theme
 	};
 
 	try {

@@ -336,6 +336,14 @@ export const TOOLS: Tool[] = [
 		tags: ['ratio', 'resolution', 'resize']
 	},
 	{
+		slug: 'countdown-timer',
+		label: 'Countdown Timer',
+		description: 'Full-screen countdown with YouTube music and animations.',
+		icon: Timer,
+		category: 'Random',
+		tags: ['timer', 'countdown', 'music', 'presentation']
+	},
+	{
 		slug: 'random-picker',
 		label: 'Random Picker',
 		description: 'Pick a random winner from a list, with a spinning reveal and pick history.',

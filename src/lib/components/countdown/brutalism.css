@@ -1,0 +1,203 @@
+/*
+ * The countdown's "brutalism" style, after the materials (System Design 101): paper, ink lines,
+ * hard shadows and flat colours. It re-points the theme variables inside the overlay, so the
+ * shared markup follows without knowing about it.
+ */
+.countdown-brutal {
+	--ink: #0b0b0b;
+	--paper: #f4f3ee;
+	--lime: #c6f052;
+	--pink: #ff7d9f;
+	--purple: #7b52f4;
+	--color-bg: var(--paper);
+	--color-bg-alt: #fff;
+	--color-fg: var(--ink);
+	--color-fg-muted: #2b2b2b;
+	--color-border: var(--ink);
+	--color-accent: var(--purple);
+	--font-mono: 'Space Mono', ui-monospace, monospace;
+	--font-sans: 'Space Mono', ui-monospace, monospace;
+	color-scheme: light;
+	font-family: var(--font-mono);
+}
+
+.countdown-brutal :is(.countdown-timer-block, .countdown-text-block, .countdown-visualizer-block) {
+	border: 2px solid var(--ink);
+	box-shadow: 6px 6px 0 var(--ink);
+	padding: 1.25rem 1.5rem;
+}
+.countdown-brutal .countdown-timer-block {
+	background: #fff;
+}
+.countdown-brutal .countdown-text-block {
+	background: var(--pink);
+	--color-fg-muted: var(--ink);
+}
+.countdown-brutal .countdown-visualizer-block {
+	background: var(--lime);
+}
+
+.countdown-brutal .countdown-text-block > p:first-child {
+	font-family: 'Archivo Black', system-ui, sans-serif;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+/* "Starting in" and the highlight's title as tags */
+.countdown-brutal .countdown-label,
+.countdown-brutal .countdown-highlight-block [aria-hidden] > p {
+	align-self: inherit;
+	width: fit-content;
+	border: 2px solid var(--ink);
+	background: var(--purple);
+	padding: 0.125rem 0.625rem;
+	font-weight: 700;
+	color: #fff;
+}
+.countdown-brutal .countdown-highlight-block [aria-hidden] > p {
+	background: var(--lime);
+	color: var(--ink);
+}
+
+.countdown-brutal [data-highlight-card] {
+	box-shadow: 6px 6px 0 var(--ink);
+	border-width: 2px;
+}
+.countdown-brutal [data-highlight-card] .bg-border {
+	height: 0.75rem;
+	border-top: 2px solid var(--ink);
+	background: var(--paper);
+}
+.countdown-brutal [data-highlight-card] .progress {
+	background: var(--pink);
+}
+
+.countdown-brutal .countdown-action,
+.countdown-brutal .countdown-close {
+	border: 2px solid var(--ink);
+	background: #fff;
+	box-shadow: 3px 3px 0 var(--ink);
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+}
+.countdown-brutal .countdown-action {
+	padding: 0.375rem 0.875rem;
+}
+.countdown-brutal .countdown-action.text-accent {
+	background: var(--lime);
+}
+.countdown-brutal .countdown-action:active,
+.countdown-brutal .countdown-close:active {
+	translate: 3px 3px;
+	box-shadow: none;
+}
+
+.countdown-brutal .countdown-finale {
+	border: 3px solid var(--ink);
+	background: #fff;
+	box-shadow: 12px 12px 0 var(--ink);
+	padding: 0.08em 0.2em;
+	font-weight: 400;
+}
+.countdown-brutal .countdown-finale.text-accent {
+	background: var(--lime);
+	color: var(--ink);
+}
+
+/* ---------- background animations ---------- */
+
+/* graph paper that drifts */
+.brutal-grid {
+	position: absolute;
+	inset: -48px 0 0 -48px;
+	background-image:
+		linear-gradient(#0002 2px, transparent 2px),
+		linear-gradient(90deg, #0002 2px, transparent 2px);
+	background-size: 48px 48px;
+	animation: brutal-grid 4s linear infinite;
+}
+@keyframes brutal-grid {
+	to {
+		translate: 48px 48px;
+	}
+}
+
+/* warning tape running along the top and the bottom */
+.brutal-stripes {
+	position: absolute;
+	left: -80px;
+	right: -80px;
+	height: 1.5rem;
+	border-block: 2px solid var(--ink);
+	background: repeating-linear-gradient(-45deg, var(--lime) 0 20px, var(--ink) 20px 40px);
+	animation: brutal-stripes 2.4s linear infinite;
+}
+.brutal-stripes.top {
+	top: 0;
+}
+.brutal-stripes.bottom {
+	bottom: 0;
+	animation-direction: reverse;
+}
+@keyframes brutal-stripes {
+	/* one period of the 45 degree pattern, measured along the x axis */
+	to {
+		translate: 56.57px 0;
+	}
+}
+
+/* flat blocks and discs tumbling upwards */
+.brutal-shapes span {
+	position: absolute;
+	top: 100%;
+	aspect-ratio: 1;
+	border: 2px solid var(--ink);
+	background: var(--lime);
+	box-shadow: 4px 4px 0 var(--ink);
+	animation: brutal-shapes linear infinite;
+}
+.brutal-shapes span:nth-child(3n + 2) {
+	background: var(--pink);
+}
+.brutal-shapes span:nth-child(3n) {
+	border-radius: 999px;
+	background: var(--purple);
+}
+@keyframes brutal-shapes {
+	to {
+		translate: 0 calc(-100vh - 6rem);
+		rotate: 1turn;
+	}
+}
+
+/* the flowing links of the materials' diagrams */
+.brutal-dashes {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+}
+.brutal-dashes path {
+	stroke: var(--purple);
+	stroke-width: 4;
+	stroke-dasharray: 14 10;
+	vector-effect: non-scaling-stroke;
+	animation: brutal-dashes 1s linear infinite;
+}
+.brutal-dashes path.back {
+	stroke: var(--pink);
+	animation-direction: reverse;
+}
+@keyframes brutal-dashes {
+	to {
+		stroke-dashoffset: -24;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.countdown-brutal :is(.brutal-grid, .brutal-stripes, .brutal-shapes span, .brutal-dashes path) {
+		animation: none;
+	}
+}
