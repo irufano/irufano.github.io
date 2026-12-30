@@ -28,6 +28,17 @@
 		tooltipText = text;
 	}
 
+	// a tool opened by its address may sit below the fold of the menu: bring it into view. One
+	// that is already visible stays where it is, so clicking around doesn't move the list.
+	function revealActive(nav: HTMLElement) {
+		page.url.pathname; // runs again on each navigation
+		const active = nav.querySelector('[aria-current="page"]');
+		if (!active) return;
+		const item = active.getBoundingClientRect();
+		const view = nav.getBoundingClientRect();
+		if (item.top < view.top || item.bottom > view.bottom) active.scrollIntoView({ block: 'center' });
+	}
+
 	function hideTooltip() {
 		tooltipText = null;
 	}
@@ -70,6 +81,7 @@
 	</div>
 	<div class="border-b border-border"></div>
 	<nav
+		{@attach revealActive}
 		class="sidebar-scroll flex flex-1 flex-col overflow-y-auto p-3 font-mono text-sm {isCollapsed
 			? 'gap-0'
 			: 'gap-1'}"
@@ -77,6 +89,7 @@
 	>
 		<a
 			href="/tools"
+			aria-current={page.url.pathname === '/tools' ? 'page' : undefined}
 			onclick={onnavigate}
 			onmouseenter={(e) => showTooltip(e, 'All Tools')}
 			onmouseleave={hideTooltip}
@@ -125,6 +138,7 @@
 				{@const Icon = tool.icon}
 				<a
 					{href}
+					aria-current={page.url.pathname === href ? 'page' : undefined}
 					onclick={onnavigate}
 					onmouseenter={(e) => showTooltip(e, tool.label)}
 					onmouseleave={hideTooltip}
