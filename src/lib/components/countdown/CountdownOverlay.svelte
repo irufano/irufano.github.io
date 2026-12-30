@@ -3,7 +3,7 @@
 	import './brutalism.css';
 	import './soft.css';
 	import SoftBackground from './SoftBackground.svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { fade, scale } from 'svelte/transition';
 	import Music from 'lucide-svelte/icons/music';
@@ -12,8 +12,7 @@
 	import {
 		countdown,
 		secondsToHMS,
-		extractYouTubeId,
-		extractYouTubeStart,
+		youTubeTracks,
 		oppositeCountdownPosition,
 		parseHighlights,
 		freePosition,
@@ -24,6 +23,7 @@
 		type CountdownPosition,
 		type CountdownStyle
 	} from '$lib/state/countdown-timer.svelte';
+	import { playYouTubeSequence } from '$lib/utils/youtube-sequence';
 
 	let {
 		ondone = () => {},
@@ -45,7 +45,7 @@
 		return `--row:${row}; --align:${align[row - 1]}; --justify:${align[column - 1]}; order:${row * 3 + column};`;
 	}
 
-	const FINALE_SECONDS = 5;
+	const FINALE_SECONDS = 9;
 
 	/** 1 left, 2 center, 3 right. */
 	function columnOf(position: CountdownPosition): number {
@@ -99,7 +99,8 @@
 	// from YouTube's oEmbed endpoint (see the $effect below), not persisted.
 	let countdownMusicTitle = $state('');
 	let countdownMusicAuthor = $state('');
-	let musicIframeEl: HTMLIFrameElement | undefined = $state();
+	let musicHostEl: HTMLDivElement | undefined = $state();
+	let musicTrackIndex = $state(0);
 	let marqueeWrapEl: HTMLDivElement | undefined = $state();
 	let marqueeTextEl: HTMLSpanElement | undefined = $state();
 	// Whether the title is actually wider than its box - a short title that
@@ -136,36 +137,8 @@
 				? 'items-end text-right'
 				: 'items-center text-center'
 	);
-	const countdownJustifyClass = $derived(
-		countdown.countdownPosition.includes('left')
-			? 'justify-items-start'
-			: countdown.countdownPosition.includes('right')
-				? 'justify-items-end'
-				: 'justify-items-center'
-	);
-	const countdownMusicVideoId = $derived(extractYouTubeId(countdown.countdownMusicUrl));
-	// Origin is required by the YouTube embed API for postMessage-based control;
-	// only available in the browser, so this stays empty during SSR/prerender.
-	const countdownMusicSrc = $derived.by(() => {
-		if (!countdownMusicVideoId) return '';
-		const start = extractYouTubeStart(countdown.countdownMusicUrl);
-		const origin = typeof window !== 'undefined' ? window.location.origin : '';
-		const params = new URLSearchParams({
-			autoplay: '1',
-			mute: '0',
-			controls: '0',
-			disablekb: '1',
-			modestbranding: '1',
-			rel: '0',
-			playsinline: '1',
-			loop: '1',
-			playlist: countdownMusicVideoId,
-			enablejsapi: '1',
-			origin
-		});
-		if (start > 0) params.set('start', String(start));
-		return `https://www.youtube.com/embed/${countdownMusicVideoId}?${params.toString()}`;
-	});
+	const musicTracks = $derived(youTubeTracks(countdown.countdownMusicUrls));
+	const countdownMusicVideoId = $derived(musicTracks[musicTrackIndex]?.id);
 	// the chosen visualizer position wins unless the timer just moved onto
 	// it, in which case it falls back to the opposite slot so the two never
 	// overlap - the settings UI also disables picking the timer's own slot
@@ -174,7 +147,7 @@
 			? oppositeCountdownPosition(countdown.countdownPosition)
 			: countdown.countdownVisualizerPosition
 	);
-	const countdownMusicActive = $derived(countdown.countdownMusicEnabled && !!countdownMusicSrc);
+	const countdownMusicActive = $derived(countdown.countdownMusicEnabled && musicTracks.length > 0);
 
 	// counts countdownValue down to 0 once per second; the effect's own cleanup clears the pending timer whenever
 	// countdownValue changes or the component unmounts.
@@ -253,39 +226,14 @@
 		return () => window.removeEventListener('resize', measure);
 	});
 
-	// Belt-and-suspenders loop: the `loop`+`playlist` params on the embed URL
-	// already ask YouTube to replay the track on its own, but that native loop
-	// is known to occasionally not kick in (autoplay-policy quirks, certain
-	// videos). While the countdown is still running, listen for the IFrame
-	// API's "ended" state and explicitly seek back to 0 and replay - so music
-	// keeps looping for as long as the timer does, and simply stops (with the
-	// iframe) once the overlay is removed.
+	// The player lives as long as the overlay: the tracks play in turn and start over until the
+	// countdown ends or is cancelled.
 	$effect(() => {
-		if (!countdownMusicActive || !musicIframeEl) return;
-
-		function handleMessage(e: MessageEvent) {
-			if (e.origin !== 'https://www.youtube.com') return;
-			let data: unknown;
-			try {
-				data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-			} catch {
-				return;
-			}
-			const info = data as { event?: string; info?: number };
-			if (info?.event !== 'onStateChange' || info.info !== 0) return;
-			const player = musicIframeEl?.contentWindow;
-			player?.postMessage(
-				JSON.stringify({ event: 'command', func: 'seekTo', args: [0, true] }),
-				'https://www.youtube.com'
-			);
-			player?.postMessage(
-				JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
-				'https://www.youtube.com'
-			);
-		}
-
-		window.addEventListener('message', handleMessage);
-		return () => window.removeEventListener('message', handleMessage);
+		const host = musicHostEl;
+		if (!host || !countdownMusicActive) return;
+		return untrack(() =>
+			playYouTubeSequence(host, musicTracks, (index) => (musicTrackIndex = index))
+		);
 	});
 
 	// Deterministic pseudo-random in [0, 1) from an integer seed. A plain
@@ -427,24 +375,13 @@
 	>
 		<p class="countdown-label font-mono text-lg uppercase tracking-wide text-fg-muted">Starting in</p>
 
-		<!-- an unseen copy of the full time holds the width, so the card doesn't narrow as digits drop off -->
 		<p
 			style={`font-family:${countdownFontValue}`}
-			class={`grid min-h-24 items-center font-extrabold tabular-nums sm:min-h-32 ${countdownJustifyClass}`}
+			class="countdown-digits flex min-h-24 items-center font-extrabold tabular-nums sm:min-h-32"
 		>
-			<span aria-hidden="true" class="invisible flex h-0 items-center gap-1 overflow-hidden text-6xl [grid-area:1/1] sm:text-8xl">
-				{#each countdownParts(countdown.countdownSeconds, countdown.countdownStyle) as part, i (i)}
-					{#if countdown.countdownStyle === 'digital' && i > 0}
-						<span>:</span>
-					{/if}
-					<span class="inline-flex items-baseline">
-						{@render digits(part.value)}{#if part.unit}<span class="ml-0.5 text-[0.4em] font-normal">{part.unit}</span>{/if}
-					</span>
-				{/each}
-			</span>
 			<span
 				bind:this={timerDigitsEl}
-				class={`flex items-center gap-1 [grid-area:1/1] ${
+				class={`flex items-center gap-1 ${
 					shownValue < 60 ? 'text-8xl sm:text-9xl' : 'text-6xl sm:text-8xl'
 				}`}
 			>
@@ -704,23 +641,15 @@
 		</div>
 	{/if}
 
-	<!-- Audio-only YouTube embed: kept off-screen (not display:none, which
-	     would pause it) rather than visually rendered, per the Countdown
-	     settings "Play music" option. Re-mounted fresh each time `counting`
-	     flips true so playback always restarts from the top of the track,
-	     and torn down (stopping audio) as soon as the countdown ends or is cancelled. -->
+	<!-- Audio-only YouTube player: kept unseen (display:none would pause it). -->
 	{#if countdownMusicActive && !preview}
-		<iframe
-			bind:this={musicIframeEl}
-			src={countdownMusicSrc}
-			title="Countdown music"
+		<div
+			bind:this={musicHostEl}
 			aria-hidden="true"
-			allow="autoplay; encrypted-media"
+			inert
 			class="pointer-events-none absolute h-px w-px overflow-hidden opacity-0"
-		></iframe>
+		></div>
 	{/if}
-
-
 </div>
 
 <style>

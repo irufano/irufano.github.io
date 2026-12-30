@@ -20,7 +20,7 @@
 	font-family: var(--font-sans);
 }
 
-.countdown-soft :is(.countdown-timer-block, .countdown-text-block, .countdown-visualizer-block) {
+.countdown-soft :is(.countdown-digits, .countdown-text-block, .countdown-visualizer-block) {
 	border-radius: 40px;
 	corner-shape: squircle;
 	background: #fff;
@@ -33,7 +33,6 @@
 
 .countdown-soft .countdown-label,
 .countdown-soft .countdown-highlight-block [aria-hidden] > p {
-	align-self: inherit;
 	width: fit-content;
 	border-radius: 14px;
 	background: var(--lav);

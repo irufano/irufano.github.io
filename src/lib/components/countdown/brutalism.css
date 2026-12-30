@@ -21,12 +21,12 @@
 	font-family: var(--font-mono);
 }
 
-.countdown-brutal :is(.countdown-timer-block, .countdown-text-block, .countdown-visualizer-block) {
+.countdown-brutal :is(.countdown-digits, .countdown-text-block, .countdown-visualizer-block) {
 	border: 2px solid var(--ink);
 	box-shadow: 6px 6px 0 var(--ink);
 	padding: 1.25rem 1.5rem;
 }
-.countdown-brutal .countdown-timer-block {
+.countdown-brutal .countdown-digits {
 	background: #fff;
 }
 .countdown-brutal .countdown-text-block {
@@ -46,7 +46,6 @@
 /* "Starting in" and the highlight's title as tags */
 .countdown-brutal .countdown-label,
 .countdown-brutal .countdown-highlight-block [aria-hidden] > p {
-	align-self: inherit;
 	width: fit-content;
 	border: 2px solid var(--ink);
 	background: var(--purple);

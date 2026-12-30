@@ -13,6 +13,7 @@
 		secondsToHMS,
 		formatDurationLabel,
 		extractYouTubeId,
+		youTubeTracks,
 		oppositeCountdownPosition,
 		parseHighlights,
 		parseRedirectUrl,
@@ -63,11 +64,8 @@
 	});
 	$effect(saveCountdown);
 
-	const countdownMusicVideoId = $derived(extractYouTubeId(countdown.countdownMusicUrl));
-	// null: field empty, so no error shown; false: non-empty but unparseable
-	const countdownMusicUrlValid = $derived(
-		countdown.countdownMusicUrl.trim() === '' ? null : countdownMusicVideoId !== null
-	);
+	const musicTracks = $derived(youTubeTracks(countdown.countdownMusicUrls));
+	const isBadMusicUrl = (url: string) => url.trim() !== '' && extractYouTubeId(url) === null;
 	const visualizerDisplayPosition = $derived(
 		countdown.countdownVisualizerPosition === countdown.countdownPosition
 			? oppositeCountdownPosition(countdown.countdownPosition)
@@ -77,7 +75,7 @@
 	const highlights = $derived(parseHighlights(countdown.countdownHighlightJson));
 	const visualizerShown = $derived(
 		countdown.countdownMusicEnabled &&
-			countdownMusicVideoId !== null &&
+			musicTracks.length > 0 &&
 			countdown.countdownVisualizerEnabled
 	);
 	const highlightTaken = $derived(
@@ -124,6 +122,9 @@
 	);
 
 	const animations = $derived(themeAnimations());
+
+	const musicButtonClass =
+		'cursor-pointer p-0.5 text-fg-muted hover:text-fg disabled:cursor-default disabled:opacity-30';
 
 	function swap<T>(items: T[], a: number, b: number): T[] {
 		const next = [...items];
@@ -411,23 +412,64 @@
 					{@render toggle(countdown.countdownMusicEnabled, 'Play music during countdown', () => (countdown.countdownMusicEnabled = !countdown.countdownMusicEnabled))}
 				</label>
 				<div class={countdown.countdownMusicEnabled ? 'mt-2' : 'mt-2 pointer-events-none opacity-40'}>
-					<input
-						type="url"
-						bind:value={countdown.countdownMusicUrl}
-						placeholder="https://www.youtube.com/watch?v=..."
-						class={`w-full border bg-bg px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-muted focus:outline-none ${
-							countdownMusicUrlValid === false
-								? 'border-red-400 focus:border-red-400'
-								: 'border-border focus:border-accent'
-						}`}
-					/>
-					{#if countdownMusicUrlValid === false}
+					{#each countdown.countdownMusicUrls as url, i (i)}
+						<div class="mt-2 flex items-center gap-1 first:mt-0">
+							<span class="w-4 shrink-0 font-mono text-[0.65rem] text-fg-muted">{i + 1}</span>
+							<input
+								type="url"
+								bind:value={countdown.countdownMusicUrls[i]}
+								placeholder="https://www.youtube.com/watch?v=..."
+								aria-label={`Music URL ${i + 1}`}
+								aria-invalid={isBadMusicUrl(url)}
+								class={`min-w-0 flex-1 border bg-bg px-2.5 py-1.5 text-sm text-fg placeholder:text-fg-muted focus:outline-none ${
+									isBadMusicUrl(url)
+										? 'border-red-400 focus:border-red-400'
+										: 'border-border focus:border-accent'
+								}`}
+							/>
+							<button
+								type="button"
+								onclick={() => (countdown.countdownMusicUrls = swap(countdown.countdownMusicUrls, i, i - 1))}
+								disabled={i === 0}
+								aria-label={`Move music ${i + 1} up`}
+								class={musicButtonClass}
+							>
+								<ChevronUp class="h-4 w-4" />
+							</button>
+							<button
+								type="button"
+								onclick={() => (countdown.countdownMusicUrls = swap(countdown.countdownMusicUrls, i, i + 1))}
+								disabled={i === countdown.countdownMusicUrls.length - 1}
+								aria-label={`Move music ${i + 1} down`}
+								class={musicButtonClass}
+							>
+								<ChevronDown class="h-4 w-4" />
+							</button>
+							<button
+								type="button"
+								onclick={() => countdown.countdownMusicUrls.splice(i, 1)}
+								disabled={countdown.countdownMusicUrls.length === 1}
+								aria-label={`Remove music ${i + 1}`}
+								class={musicButtonClass}
+							>
+								<X class="h-4 w-4" />
+							</button>
+						</div>
+					{/each}
+					<button
+						type="button"
+						onclick={() => countdown.countdownMusicUrls.push('')}
+						class="mt-2 w-full cursor-pointer border border-dashed border-border py-1.5 font-mono text-xs text-fg-muted hover:border-accent/50 hover:text-fg"
+					>
+						+ Add music
+					</button>
+					{#if countdown.countdownMusicUrls.some(isBadMusicUrl)}
 						<p class="mt-1 font-mono text-[0.65rem] text-red-400">
-							Doesn't look like a YouTube URL.
+							A marked field doesn't look like a YouTube URL, so it is skipped.
 						</p>
 					{:else}
 						<p class="mt-1 font-mono text-[0.65rem] text-fg-muted">
-							Video stays hidden - only the audio plays, looping while the countdown runs.
+							Only the audio plays, in this order, starting over until the countdown ends.
 						</p>
 					{/if}
 				</div>

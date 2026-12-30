@@ -130,6 +130,20 @@ export function extractYouTubeStart(url: string): number {
 	return (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
 }
 
+/** The playable videos among the music URLs, in their order. */
+export function youTubeTracks(urls: string[]): { id: string; start: number }[] {
+	return urls.flatMap((url) => {
+		const id = extractYouTubeId(url);
+		return id ? [{ id, start: extractYouTubeStart(url) }] : [];
+	});
+}
+
+/** Saved URLs, or the one saved before there could be several; always at least one field. */
+function parseMusicUrls(saved: unknown, single: unknown): string[] {
+	const urls = (Array.isArray(saved) ? saved : [single]).filter((url) => typeof url === 'string');
+	return urls.length ? urls : [''];
+}
+
 export const DEFAULT_HIGHLIGHT_SECONDS = 8;
 export const MIN_HIGHLIGHT_SECONDS = 1;
 export const MAX_HIGHLIGHT_SECONDS = 3600;
@@ -306,7 +320,8 @@ type CountdownSettings = {
 	countdownPosition: CountdownPosition;
 	countdownFont: string;
 	countdownMusicEnabled: boolean;
-	countdownMusicUrl: string;
+	// played in this order, over and over until the countdown ends
+	countdownMusicUrls: string[];
 	countdownVisualizerEnabled: boolean;
 	countdownVisualizerStyle: CountdownVisualizerStyle;
 	countdownVisualizerPosition: CountdownPosition;
@@ -349,7 +364,7 @@ function loadCountdown(): CountdownSettings {
 		countdownPosition: DEFAULT_COUNTDOWN_POSITION,
 		countdownFont: DEFAULT_COUNTDOWN_FONT,
 		countdownMusicEnabled: false,
-		countdownMusicUrl: '',
+		countdownMusicUrls: [''],
 		countdownVisualizerEnabled: false,
 		countdownVisualizerStyle: DEFAULT_COUNTDOWN_VISUALIZER_STYLE,
 		countdownVisualizerPosition: DEFAULT_COUNTDOWN_VISUALIZER_POSITION,
@@ -419,10 +434,7 @@ function loadCountdown(): CountdownSettings {
 				typeof parsed.countdownMusicEnabled === 'boolean'
 					? parsed.countdownMusicEnabled
 					: fallback.countdownMusicEnabled,
-			countdownMusicUrl:
-				typeof parsed.countdownMusicUrl === 'string'
-					? parsed.countdownMusicUrl
-					: fallback.countdownMusicUrl,
+			countdownMusicUrls: parseMusicUrls(parsed.countdownMusicUrls, parsed.countdownMusicUrl),
 			countdownVisualizerEnabled:
 				typeof parsed.countdownVisualizerEnabled === 'boolean'
 					? parsed.countdownVisualizerEnabled
