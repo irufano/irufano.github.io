@@ -39,7 +39,7 @@ input[type=range]{display:block;width:100%;accent-color:var(--purple);height:30p
 
 header{display:flex;align-items:center;gap:12px;padding:22px 48px 8px 40px;font-weight:600}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:1.1em;margin-right:8px}
-.brand svg{width:46px;height:46px;border-radius:50%;background:#f3dfbd}
+.brand img{width:46px;height:46px;border-radius:50%;background:var(--lav);object-fit:cover}
 /* current section, with the same icon as in the rail */
 #section{display:flex;align-items:center;gap:8px;margin-right:auto;padding:8px 16px 8px 12px;border-radius:14px;background:var(--lav);color:var(--purple);font-weight:700}
 #section .ico{width:20px;height:20px}
@@ -96,7 +96,7 @@ dialog::backdrop{background:#14103a80}
 .demo li[aria-current]{opacity:1}
 .demo li[aria-current]::before{background:var(--purple);color:#fff}
 .art{flex:1 1 0;width:100%;min-height:90px}
-.cat{width:100%;height:100%;min-height:0;border-radius:56px;corner-shape:squircle;background:#f3dfbd}
+.cat{width:100%;height:100%;min-height:0;border-radius:56px;corner-shape:squircle;background:var(--lav);object-fit:contain;object-position:bottom}
 .key{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.95em;color:var(--muted)}
 .key::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
 .seg{display:inline-flex;gap:4px;background:var(--lav);border-radius:18px;padding:5px;align-self:flex-start}
@@ -167,7 +167,7 @@ dialog::backdrop{background:#14103a80}
   body{font-size:16px;grid-template-columns:minmax(0,1fr)}
   .rail,.word,.brand span{display:none}
   .brand{margin-right:0}
-  .brand svg{width:38px;height:38px}
+  .brand img{width:38px;height:38px}
   #section{padding:6px 12px}
   #section .ico{display:none}
   #counter{margin-right:0;font-size:.95em}
@@ -210,27 +210,6 @@ dialog::backdrop{background:#14103a80}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs><style>.o{stroke:#14103a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.n{fill:none}.ns{stroke:none}.w{fill:#fff}.k{fill:#14103a}.p{fill:#6660ea}.v{fill:#dcdaf6}</style></defs>
-<symbol id="cat" viewBox="40 30 690 706"><g stroke="#241c17" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" fill="none">
-<g stroke="none">
-  <path fill="#fff2d8" d="M62 750C85 640 125 560 190 505H545L585 545 500 642C535 655 552 700 558 750Z"/>
-  <path fill="#eb9f43" d="M543 514c-24 6-32 34-22 58 10 22 40 26 52 14l10-46zM500 645c-18 34-16 74-4 105h62c-6-50-23-90-58-105z"/>
-  <path fill="#ead0a4" d="M182 513c50 18 110 26 151 38-60 22-122 14-151-38z"/>
-  <path fill="#fff2d8" d="M170 225C158 160 148 110 158 72c7-27 27-27 42-12l100 78c60-8 120 0 180 17l115-70c20-15 37-5 35 25-2 70-15 130-25 185 7 55 7 115-15 160-30 40-100 85-170 86-70 7-130 4-175-8-75-18-135-63-140-133 0-60 25-130 65-175z"/>
-  <path fill="#eb9f43" d="M186 58l114 80c60-8 120 0 180 17l74-42-36 97 44 32 34 28c-22 14-60 21-96 22l-125-8c-35-29-43-59-32-101-18 32-43 47-93 50-35 0-55-8-67-19l28-29 17-5q-8-60-42-122z"/>
-  <path fill="#f5a48c" d="M610 96c14-8 14 6 13 24-3 60-11 110-21 148l-48-24 26-24-23-4 25-30-62 22c14-40 48-80 90-112z"/>
-  <g fill="#cf752f"><path d="M347 143c-18 14-46 44-52 66 24-6 40-36 52-66zM397 144c-4 28-22 66-40 78-12-26 2-60 16-79zM441 152c-4 26-26 66-50 76 0-30 14-60 24-80z"/></g>
-  <path fill="#ead0a4" d="M274 352c8-18 38-18 46 0l8 22c-14-14-44-14-58 0zM548 372c-4 40-6 58-24 78 14 14 8 34 0 46 28-10 48-26 62-46-16-14-28-36-30-52z"/>
-</g>
-<path d="M62 750C85 640 125 560 182 513M178 588c-23 42-38 102-43 162M500 642c35 13 52 58 58 108M545 508l40 34"/>
-<path d="M245 533C170 515 108 470 105 400c0-60 25-130 65-175C158 160 148 110 158 72c7-27 27-27 42-12l100 78M266 155c70-26 150-20 214 0l115-70c20-15 37-5 35 25-2 70-15 130-25 185M590 455c-30 40-100 85-170 86" />
-<g stroke-width="9"><path d="M187 86c20 28 36 60 41 93-10-14-24-20-38-21 6 12 14 20 22 27-14 6-22 16-26 30M600 104c-40 31-70 71-82 106 22-15 42-22 64-24-10 14-17 22-27 30 10 0 17 0 23 4-8 12-16 18-26 24M228 254c10 4 22 10 29 18M373 280c10-9 22-17 37-21M68 428l44 2M86 472l39-15M282 428l-2 32-20 15M280 460c16 4 28 12 38 26"/><path fill="#f0774c" d="M262 398c10-8 40-8 50-2 6 6-18 32-27 32s-29-24-23-30z"/></g>
-<path stroke="#ead0a4" stroke-width="10" d="M248 612c-22 22-20 46 4 44 14-2 24-14 26-24-10 30-10 52 8 56 18 0 28-18 30-36-6 26 0 42 14 40 12-2 20-12 24-22M380 632l6-3"/>
-<path fill="#241c17" stroke-width="8" d="M80 270c4-8 12-10 22-8l196 30c18 4 34 2 52-1 60-10 130-4 180 0 14 2 20 8 18 18l-4 26c-2 10-8 12-16 14-4 66-34 92-88 94-66 2-112-30-124-96-4-12-30-12-38 2-14 50-46 72-88 72-62-2-94-46-100-128-8-4-14-12-10-23z"/>
-<g stroke="none" fill="#5c524a"><ellipse cx="244" cy="319" rx="11" ry="14" transform="rotate(-30 244 319)"/><ellipse cx="487" cy="334" rx="19" ry="12" transform="rotate(28 487 334)"/></g>
-<path stroke="#5c524a" stroke-width="4" d="M106 304c4 44 16 70 38 88M236 390c14-6 22-16 26-30M338 340c4 30 16 52 34 66M492 412c14-10 22-26 24-46"/>
-<path fill="#fff2d8" stroke="none" d="M545 335c5-30 45-45 80-30 55 40 83 145 79 235-6 90-64 160-129 152-35-4-65-27-77-50 40-4 62-20 74-50 20-32 28-76 28-118-28-6-46-34-44-74-8-16-2-36 4-46-10-2-17-10-15-19z"/>
-<path d="M498 642c12 23 42 46 77 50 65 8 123-62 129-152 4-90-24-195-79-235-35-15-75 0-80 30-2 15 15 21 30 17 14-4 24-4 34-1M575 352c-23 13-27 33-19 48 19-8 34-10 46-8M556 400c-4 40 19 62 49 70l23 8M600 474c0 46-8 86-28 118"/>
-</g></symbol>
 <symbol id="a-label" viewBox="0 0 160 130"><g class="o"><g transform="rotate(-9 48 64)"><rect class="k" x="23" y="25" width="56" height="80" rx="9"/><rect class="w" x="19" y="21" width="56" height="80" rx="9"/><path class="p" d="M48 45q9-8 15 1t-2 20q-6 9-13 4-7 5-13-4t-2-20q6-9 15-1z"/><path class="n" d="M48 45q-1-7 7-11"/><path class="w ns" d="M38 52q2-5 6-5l-2 9q-4 1-4-4z"/><rect class="k" x="28" y="83" width="38" height="9" rx="4.5"/></g>
    <g transform="rotate(8 112 66)"><rect class="p" x="88" y="29" width="56" height="80" rx="9"/><rect class="w" x="84" y="25" width="56" height="80" rx="9"/><circle class="v" cx="112" cy="58" r="17"/><path class="n" d="M112 41q3-8 11-8"/><rect class="p" x="93" y="87" width="38" height="9" rx="4.5"/></g>
    <path class="w" d="M72 92l24 9-10 5-4 11z"/><path class="n" d="M12 18l-6-6M20 12V4M150 14l5-6"/></g></symbol>
@@ -273,7 +252,7 @@ dialog::backdrop{background:#14103a80}
 
 <nav class="rail" aria-label="Bab"><ol id="rail"></ol></nav>
 <header>
-  <a class="brand" href="/materials" aria-label="irufano, semua materi"><svg viewBox="60 40 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#cat" x="40" y="30" width="690" height="706"/></svg><span>irufano</span></a>
+  <a class="brand" href="/materials" aria-label="irufano, semua materi"><img src="img/wink.webp" alt=""><span>irufano</span></a>
   <span id="section"></span>
   <span id="counter"></span>
   <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Daftar slide"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></button>
@@ -284,7 +263,7 @@ dialog::backdrop{background:#14103a80}
 
 <section class="slide hero" data-icon="home" data-title="Mulai">
 <div class="text"><h1>Machine Learning 101</h1><p class="lead">Miko si kucing mau mengajari komputer belajar dari contoh, bukan dari hafalan aturan.</p><div class="row"><button class="go" data-go="1">Mulai belajar</button></div></div>
-<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+<img class="cat" src="img/wave.webp" alt="Miko si kucing berkacamata">
 </section>
 
 <section class="slide hug" data-icon="bulb" data-title="Apa itu Machine Learning?">
@@ -363,12 +342,12 @@ dialog::backdrop{background:#14103a80}
 
 <section class="slide hero" data-icon="quiz" data-title="Kuis">
 <div class="text"><p class="bridge">Tadi model yang diuji, sekarang giliran kamu.</p><p class="lead" id="qCount"></p><h2 id="question"></h2><div class="options" id="options"></div><p class="out" id="quizOut" aria-live="polite" style="min-height:1.6em"></p><div class="row"><button class="go" id="quizNext">Lanjut →</button></div></div>
-<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+<img class="cat" id="quizCat" src="img/think.webp" alt="Miko si kucing berkacamata">
 </section>
 
 <section class="slide hero" data-icon="flag" data-title="Penutup">
 <div class="text"><p class="bridge">Dari email spam sampai overfitting, dasarnya sudah kamu lewati semua.</p><h2>Data bagus, soal jelas, ujian jujur.</h2><p class="lead">Itu bekal utamanya. Berikutnya coba <b>scikit-learn</b>: data iris untuk klasifikasi, lalu harga rumah untuk regresi.</p><div class="row"><a class="btn go" href="/materials">Materi lainnya</a><button data-go="0">Ulangi</button></div></div>
-<svg class="cat" viewBox="40 0 690 736" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Miko si kucing berkacamata hitam"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>
+<img class="cat" src="img/cheer.webp" alt="Miko si kucing berkacamata">
 </section>
 
 <nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
@@ -603,7 +582,7 @@ const demos = {
       const trails = piece(0, 0, '');
       const star = piece(...cell(goal), `<path fill="#f5bd3a" ${INK} d="M0-26l7.5 17 18.500 2-14 12.500 4 18.500-16-10-16 10 4-18.500-14-12.500 18.500-2z"/>`);
       const score = piece(240, 70, '<text id="points" text-anchor="middle" style="font-size:24px"></text>');
-      const miko = piece(...cell([0, 1]), '<circle r="33" fill="#f3dfbd" stroke="#14103a" stroke-width="4"/><svg x="-27" y="-28" width="54" height="55" viewBox="40 30 690 706"><use href="#cat" x="40" y="30" width="690" height="706"/></svg>');
+      const miko = piece(...cell([0, 1]), '<circle r="33" style="fill:var(--lav)"/><image href="img/happy.webp" x="-33" y="-33" width="66" height="66" style="clip-path:circle(50%)"/><circle r="33" fill="none" stroke="#14103a" stroke-width="4"/>');
       const tries = [
         [[0, 1], [1, 1], [2, 1]],
         [[0, 1], [1, 1], [1, 0], [2, 0], [3, 0]],
@@ -935,8 +914,10 @@ const quiz = [
   ['Takut email penting ikut terbuang. Perhatikan…', ['Precision', 'Jumlah data', 'Learning rate'], 0, 'Precision: dari yang dibuang, berapa memang spam.']
 ];
 let q = 0, score = 0;
+const quizCat = (pose) => { $('#quizCat').src = `img/${pose}.webp`; };
 function drawQuiz() {
   const over = q === quiz.length;
+  quizCat(!over ? 'think' : score === quiz.length ? 'cheer' : score >= 3 ? 'thumbs' : 'doubt');
   $('#options').replaceChildren();
   $('#quizOut').textContent = over ? 'Terima kasih sudah ikut ujian kecilnya.' : '';
   $('#quizNext').textContent = over ? '↺ Ulangi kuis' : 'Lanjut →';
@@ -955,6 +936,7 @@ function drawQuiz() {
     b.onclick = () => {
       [...$('#options').children].forEach((o, n) => { o.disabled = true; if (n === answer) o.classList.add('right'); });
       if (i === answer) score++; else b.classList.add('wrong');
+      quizCat(i === answer ? 'thumbs' : 'doubt');
       $('#quizOut').textContent = `${i === answer ? 'Benar!' : 'Belum tepat.'} ${why}`;
       $('#quizNext').disabled = false;
     };
