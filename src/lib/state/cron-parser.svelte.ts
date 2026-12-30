@@ -1,3 +1,5 @@
+import type { CronRepeat } from '$lib/utils/cron';
+
 export const CRON_PRESETS = [
 	{ label: 'Every 5 minutes', expression: '*/5 * * * *' },
 	{ label: 'Hourly', expression: '0 * * * *' },
@@ -8,7 +10,11 @@ export const CRON_PRESETS = [
 ];
 
 export const cronParserState = $state({
+	mode: 'explain' as 'explain' | 'build',
 	input: '',
+	/** `datetime-local` value the expression is built from. */
+	dateTime: '',
+	repeat: 'daily' as CronRepeat,
 	/** IANA name; empty means the browser's time zone. */
 	timeZone: ''
 });

@@ -14,6 +14,33 @@ export type ParsedCron =
 	  }
 	| { ok: false; error: string };
 
+export type CronRepeat =
+	| 'once'
+	| 'hourly'
+	| 'daily'
+	| 'weekdays'
+	| 'weekly'
+	| 'monthly'
+	| 'yearly';
+
+/** Builds the expression for a `datetime-local` value; empty until the value is complete. */
+export function toCron(dateTime: string, repeat: CronRepeat): string {
+	const match = dateTime.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+	if (!match) return '';
+	const [year, month, day, hour, minute] = match.slice(1).map(Number);
+	const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+	return {
+		// Only the seven-field form can name a year.
+		once: `0 ${minute} ${hour} ${day} ${month} * ${year}`,
+		hourly: `${minute} * * * *`,
+		daily: `${minute} ${hour} * * *`,
+		weekdays: `${minute} ${hour} * * 1-5`,
+		weekly: `${minute} ${hour} * * ${weekday}`,
+		monthly: `${minute} ${hour} ${day} * *`,
+		yearly: `${minute} ${hour} ${day} ${month} *`
+	}[repeat];
+}
+
 const RUN_COUNT = 10;
 
 const SECOND = { label: 'Second', range: '0-59' };

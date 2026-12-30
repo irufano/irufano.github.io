@@ -128,7 +128,7 @@ export const TOOLS: Tool[] = [
 		description: 'Turn CSV, TSV, delimited data, or DBeaver results into a clean Markdown table.',
 		icon: Table,
 		category: 'Text',
-		tags: ['markdown', 'csv', 'tsv']
+		tags: ['markdown', 'csv', 'tsv', 'dbeaver']
 	},
 	{
 		slug: 'json-formatter',
@@ -165,7 +165,7 @@ export const TOOLS: Tool[] = [
 	{
 		slug: 'cron-parser',
 		label: 'Cron Parser',
-		description: 'Explain a cron expression in plain English and list its next run times.',
+		description: 'Explain a cron expression in plain English, or build one from a date and time.',
 		icon: CalendarClock,
 		category: 'Code & Data',
 		tags: ['cron', 'schedule']
