@@ -354,7 +354,7 @@ $$
 
 ## Diagram (Mermaid)
 
-Diagrams are rendered using [Mermaid](https://mermaid.js.org/). Use a fenced code block with the language set to `mermaid`.
+Diagrams are written in [Mermaid](https://mermaid.js.org/) syntax and rendered using [Pele](https://pele.run/). Use a fenced code block with the language set to `mermaid`.
 
 ````md title="your-post.md"
 ```mermaid
