@@ -34,7 +34,6 @@
 	import CountdownSettings from '$lib/components/countdown/CountdownSettings.svelte';
 	import { renderMarkdown } from '$lib/markdown';
 	import { renderMermaidBlocks } from '$lib/client/mermaid';
-	import { getThemeMeta } from '$lib/theme.svelte';
 	import { formatDate } from '$lib/utils/date';
 	import '$lib/styles/post-content.css';
 
@@ -150,9 +149,6 @@
 
 	$effect(() => {
 		void renderedHtml;
-		// also re-render mermaid diagrams whenever the color theme group flips
-		const group = getThemeMeta().group;
-		void group;
 		if (!previewEl) return;
 		tick().then(() => {
 			if (previewEl) renderMermaidBlocks(previewEl);

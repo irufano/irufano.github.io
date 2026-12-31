@@ -36,7 +36,7 @@ Posts are Markdown files under `/posts/<Category>/<post-slug>/<file>.md` at the 
 
 Markdown rendering is a `unified` pipeline in `src/lib/markdown/index.ts`: remark (GFM, math, custom reference/sanitize/promote-display-math plugins, Shiki syntax highlighting) → rehype (KaTeX, slug, custom callouts/table-wrap/TOC plugins) → HTML string + a `TocItem[]`. Custom remark/rehype plugins live alongside it in `src/lib/markdown/`. This pipeline only runs server-side (`+page.server.ts` for post routes calls `getPostBySlug`).
 
-Mermaid diagrams inside post HTML are hydrated client-side via `src/lib/client/mermaid.ts` (Mermaid can't run during SSR/prerender).
+Mermaid-syntax diagrams inside post HTML are drawn client-side with [Pele](https://pele.run) via `src/lib/client/mermaid.ts`; their colors come from the `--pele-*` variables in `src/routes/layout.css`.
 
 ### Materials
 

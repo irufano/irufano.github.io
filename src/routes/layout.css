@@ -271,3 +271,17 @@ body {
   --color-accent: #907aa9;
   --color-accent-fg: #575279;
 }
+
+/* ---------- diagrams (Pele) ---------- */
+/* follows the active palette, so switching theme needs no re-render */
+.pele {
+  margin-inline: auto;
+  --pele-bg: var(--color-bg-alt);
+  --pele-fg: var(--color-fg);
+  --pele-muted: var(--color-fg-muted);
+  --pele-line: var(--color-fg-muted);
+  --pele-surface: var(--color-bg);
+  --pele-surface-alt: color-mix(in srgb, var(--color-fg) 8%, var(--color-bg));
+  --pele-border: color-mix(in srgb, var(--color-fg-muted) 70%, var(--color-bg));
+  --pele-accent: var(--color-accent);
+}

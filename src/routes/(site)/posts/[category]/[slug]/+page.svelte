@@ -1,6 +1,5 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { getThemeMeta } from "$lib/theme.svelte";
   import { formatDate } from "$lib/utils/date";
   import { slugify } from "$lib/utils/slug";
   import { renderMermaidBlocks } from "$lib/client/mermaid";
@@ -99,9 +98,8 @@
   }
 
   $effect(() => {
-    // re-render mermaid diagrams whenever the color theme group flips
-    const group = getThemeMeta().group;
-    void group;
+    // draw the diagrams of whichever post is shown
+    void data.post.html;
     if (articleEl) renderMermaidBlocks(articleEl);
   });
 

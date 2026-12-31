@@ -22,7 +22,7 @@
 	let dragging = $state(false);
 	let viewport = $state<HTMLDivElement>();
 	let dialog = $state<HTMLDialogElement>();
-	let fullscreenSvg = $state('');
+	let fullscreen = $state(false);
 
 	const pointers = new Map<number, { x: number; y: number }>();
 	let pinchDistance = 0;
@@ -105,9 +105,7 @@
 	}
 
 	function openFullscreen() {
-		// the copy needs its own ids so markers and Mermaid's scoped CSS don't collide with the inline one
-		const id = /<svg[^>]*?\sid="([^"]+)"/.exec(svg)?.[1];
-		fullscreenSvg = id ? svg.replaceAll(id, `${id}-fs`) : svg;
+		fullscreen = true;
 		dialog?.showModal();
 	}
 </script>
@@ -178,15 +176,15 @@
 		bind:this={dialog}
 		aria-label="Full-screen diagram"
 		class="m-auto h-[94dvh] w-[96vw] max-w-none border border-border bg-bg p-0 text-fg backdrop:bg-black/60"
-		onclose={() => (fullscreenSvg = '')}
+		onclose={() => (fullscreen = false)}
 		onclick={(e) => {
 			if (e.target === dialog) dialog?.close();
 		}}
 		onkeydown={(e) => e.stopPropagation()}
 	>
-		{#if fullscreenSvg}
+		{#if fullscreen}
 			<div class="flex h-full flex-col p-3">
-				<Self svg={fullscreenSvg} onclose={() => dialog?.close()} />
+				<Self {svg} onclose={() => dialog?.close()} />
 			</div>
 		{/if}
 	</dialog>

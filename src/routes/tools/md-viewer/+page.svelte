@@ -17,7 +17,6 @@
 	import { mdViewerState, MD_EXAMPLE, type ViewMode } from '$lib/state/md-viewer.svelte';
 	import { renderMarkdown } from '$lib/markdown';
 	import { renderMermaidBlocks } from '$lib/client/mermaid';
-	import { getThemeMeta } from '$lib/theme.svelte';
 	import MdViewerToc, { mdToc, type MdTocItem } from '$lib/components/MdViewerToc.svelte';
 	import '$lib/styles/post-content.css';
 
@@ -81,14 +80,11 @@
 
 	$effect(() => {
 		void renderedHtml;
-		// also re-render mermaid diagrams whenever the color theme group flips
-		const group = getThemeMeta().group;
-		void group;
 		if (!previewEl) return;
 		tick().then(async () => {
 			if (!previewEl) return;
 			await renderMermaidBlocks(previewEl);
-			// rebuild after mermaid swaps its blocks' innerHTML, so the toc
+			// rebuild after the diagrams replace its blocks' innerHTML, so the toc
 			// never points at stale/removed heading nodes
 			toc = extractToc(previewEl);
 		});
