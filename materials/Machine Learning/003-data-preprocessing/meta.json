@@ -1,0 +1,8 @@
+{
+  "title": "03 - Data Preprocessing",
+  "description": "Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.",
+  "date": "2026-12-31",
+  "author": "irufano",
+  "tags": ["Machine Learning", "Data Preprocessing", "Beginner"],
+  "type": "slides"
+}
