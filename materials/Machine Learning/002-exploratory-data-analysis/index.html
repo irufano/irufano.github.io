@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploratory Data Analysis - irufano</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#d5e1ed;--panel:#bdd0e3;--line:#a3bad2;--coral:#e2533c;--deep:#234f86;--ink:#1c2340;--muted:#5b6172;--yellow:#ffcf3a;--cream:#f1f5f9;--pink:#e3ebf3;--good:#0f7a5f;--goodbg:#a9dcc6;--head:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 clamp(16px,.5vw + 1.1vh,22px)/1.45 Urbanist,system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+h1,h2,h3{font-family:var(--head);font-weight:800;line-height:.95;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(3.6rem,1rem + 7.4vw,9.4rem);font-weight:900;line-height:.84;text-transform:uppercase}
+h2{font-size:clamp(2.6rem,1.4rem + 3.3vw,5rem)}
+h3{font-size:1.75em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* white button with a yellow strip and a play mark */
+.cta{position:relative;background:linear-gradient(90deg,var(--yellow) 32px,#fff 32px);color:var(--ink);font-weight:800;border-radius:9px;padding:13px 24px 13px 62px;transition:transform .15s,box-shadow .15s}
+.cta::before{content:"";position:absolute;left:18px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23fff' d='M11 8.5l8 5.5-8 5.5z'/%3E%3C/svg%3E")}
+.cta:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 0 var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:2px solid var(--line);border-radius:10px;align-self:flex-start}
+.seg button{padding:10px 18px;border-radius:8px;font-weight:700}
+.seg button:hover{background:var(--line)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:20px 40px 0;border:2px solid var(--line);border-radius:12px;background:#c9d8e7;height:66px}
+.brand{display:flex;align-items:center;gap:12px;align-self:stretch;margin:-2px 0 -2px -2px;padding:0 28px 0 12px;background:linear-gradient(90deg,var(--pink) 36px,#fff 36px);color:var(--ink);border-radius:12px 0 0 12px;text-decoration:none;font-weight:800;font-size:1.05em}
+.brand img{width:46px;height:46px;border-radius:9px;background:var(--bg);object-fit:cover}
+#nav{display:flex;justify-content:center;gap:4px;list-style:none}
+#nav button{padding:9px 18px;border-radius:9px;font-weight:700}
+#nav button:hover{background:var(--panel)}
+#nav button[aria-current]{background:var(--yellow);color:var(--ink)}
+.tools{display:flex;align-items:center;gap:8px;padding-right:12px}
+#counter{white-space:nowrap;margin-right:8px}
+.round{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.round:hover:not(:disabled){background:var(--line)}
+#next{box-shadow:inset 0 0 0 3px var(--coral)}
+
+main{position:relative;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;gap:clamp(24px,3vw,52px);padding:26px 40px 32px}
+.slide.on{display:grid;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.side{grid-template:minmax(0,1fr)/minmax(320px,5fr) minmax(0,8fr)}
+.quiz{grid-template-columns:minmax(0,8fr) minmax(280px,5fr)}
+.top{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:22px}
+.text{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2vh,22px);min-width:0;min-height:0}
+.lead{font-size:1.1em;max-width:56ch}
+.tag{align-self:flex-start;background:var(--yellow);color:var(--ink);border-radius:6px;padding:3px 11px;font-weight:800;font-size:.9em;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.panel{background:var(--panel);border-radius:14px;padding:22px;min-width:0;min-height:0}
+.white{background:#fff;color:var(--ink);border-radius:16px;padding:14px;min-width:0;min-height:0}
+.white small,.sub{color:var(--muted)}
+/* Miko says what to remember */
+.miko{display:flex;align-items:flex-end;gap:0;min-height:0}
+.miko img{width:clamp(110px,20vh,190px);aspect-ratio:1;object-fit:contain;object-position:bottom;flex:none;margin-left:-10px}
+.miko p{position:relative;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px;margin:0 0 22px 8px;font-weight:700;line-height:1.35;flex:1;max-width:44ch}
+.miko p::before{content:"";position:absolute;left:-13px;bottom:22px;border:8px solid transparent;border-right-color:#fff;border-left-width:0;border-right-width:14px}
+
+/* data table */
+.tbl{width:100%;height:100%;border-collapse:separate;border-spacing:0 2px;font-size:.92em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;padding:4px 12px;color:var(--muted);font-weight:700;height:1px}
+.tbl td{padding:0 3px;background:var(--cream)}
+.tbl td:first-child{border-radius:8px 0 0 8px}.tbl td:last-child{border-radius:0 8px 8px 0}
+.tbl td>*{display:block;width:100%;text-align:left;padding:5px 9px;border-radius:6px;font-weight:700}
+.tbl .fmt{background:var(--yellow)}.tbl .dup{background:#c9dcff}.tbl .nul{background:#e4d7f7}.tbl .bad{background:#c23a25;color:#fff}.tbl .rare{background:var(--goodbg)}
+
+/* cover */
+#cover{grid-template:minmax(0,1fr)/minmax(0,5fr) minmax(0,7fr);gap:0;overflow:hidden}
+.stage{position:relative;min-height:0}
+.stage>svg{position:absolute;inset:-20px -40px -32px -30px;width:calc(100% + 70px);height:calc(100% + 52px);overflow:visible}
+.stage>img{position:absolute;left:0;bottom:-32px;height:58%;aspect-ratio:1;object-fit:contain}
+.chip{position:absolute;white-space:nowrap;background:#fff;color:var(--ink);border-radius:9px;padding:10px 16px;font-weight:800;font-size:1.1em;box-shadow:0 6px 0 #86a2be;animation:bob 3.4s ease-in-out infinite alternate;transition:background .2s}
+.chip.ok{background:var(--yellow)}
+@keyframes bob{to{translate:0 -12px}}
+
+/* numbered cards */
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;min-height:0}
+.cards .panel{display:flex;flex-direction:column;gap:14px}
+.no{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-weight:700;line-height:1.2}
+.no b{font-family:var(--head);font-size:2em;line-height:.85;font-weight:800}
+.pic{flex:1;display:grid;place-items:center;min-height:70px}
+.pic svg{width:100%;height:100%;max-height:260px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{background:#fff;color:var(--ink);border-radius:9px;padding:11px 8px;font-weight:800;line-height:1.15}
+.pick button:hover{background:var(--cream)}
+.pick button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+
+svg text{font:700 17px Urbanist,system-ui,sans-serif;fill:var(--ink)}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+.sum{display:flex;align-items:center;gap:20px;line-height:1.3}
+.sum .n{font-family:var(--head);font-size:3.6em;line-height:.8;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.three .panel{padding:14px 18px;line-height:1.3}
+.three b{display:block;color:var(--deep);font-weight:800;font-size:1.1em}
+input[type=range]{display:block;width:100%;accent-color:var(--coral);height:32px}
+.grow{flex:1;min-height:0}
+.fig{position:relative;overflow:hidden}
+.fig svg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+.enc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;flex:1;min-height:0}
+.near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:10px}
+.near>div{background:var(--panel);border-radius:12px;padding:10px 14px;line-height:1.25}
+.near>div:last-child{background:#fff;color:var(--ink)}
+.near b{display:block;font-size:1.1em}
+
+pre,.term{background:#1c2340;color:#eef3f8;border-radius:14px;font:500 .92em/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;padding:16px 10px;overflow:auto;min-height:0}
+.term{padding:18px 22px;min-height:7em}
+.steps{display:grid;gap:6px}
+.steps button{display:flex;gap:14px;align-items:center;text-align:left;padding:10px 16px;border-top:2px solid var(--line);font-weight:700;line-height:1.2}
+.steps button b{font-family:var(--head);font-size:1.5em;color:var(--deep);width:1.1em}
+.steps button:hover{background:var(--panel)}
+.steps button[aria-pressed="true"]{background:linear-gradient(270deg,var(--yellow) 26px,#fff 26px);color:var(--ink);border-radius:9px;border-color:transparent}
+.steps button[aria-pressed="true"] b{color:#c23a25}
+
+.fruits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.fruit{background:var(--panel);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.25;min-height:0}
+.fruit svg{flex:0 1 120px;min-height:44px;width:100%}
+.fruit.y{background:#fff;color:var(--ink)}
+
+.fruit h3{font-size:1.7em}
+.mini{width:100%;max-width:20em;font-variant-numeric:tabular-nums}
+.mini td{text-align:left;padding:2px 0}.mini td+td{text-align:right;font-weight:800}
+.map{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:4px;font-size:.86em}
+.map span{display:grid;place-items:center start;font-weight:700;color:var(--muted);padding-right:4px}
+.map span:nth-child(-n+6){place-items:center}
+.map button,.map i{border-radius:8px;font-weight:800;min-height:40px}
+.map i{background:repeating-linear-gradient(45deg,var(--cream) 0 5px,var(--pink) 5px 10px)}
+.map button:hover{box-shadow:inset 0 0 0 3px var(--line)}
+.map button[aria-pressed="true"]{box-shadow:inset 0 0 0 4px var(--ink)}
+#tNear>div{background:var(--panel)}#tNear>.hit{background:var(--yellow)}
+.acts{display:grid;grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+.act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 20px;align-content:center;padding:10px 20px}
+.act .no{justify-content:flex-start;align-items:center;grid-row:1/3}
+.act .pick button{padding:9px 8px}
+.act p{min-height:2.7em;line-height:1.3;font-size:.94em}
+
+.options{display:grid;gap:10px}
+.options button{display:flex;align-items:center;gap:16px;text-align:left;background:#fff;color:var(--ink);border-radius:11px;padding:13px 18px;font-weight:700;line-height:1.25}
+.options button:hover:not(:disabled){background:var(--cream)}
+.options button::before{content:attr(data-letter);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--yellow);color:var(--ink)}
+.options button:disabled{opacity:.6}
+.options button.right{background:var(--goodbg);opacity:1}
+.options button.wrong{background:var(--ink);color:#fff;opacity:1}
+.bigcat{width:100%;height:100%;object-fit:contain;object-position:bottom;min-height:0}
+.catbox{background:var(--panel);border:12px solid #fff;border-radius:22px;overflow:hidden;min-height:0;padding:20px 20px 0}
+.recap{width:100%;height:100%;border-collapse:collapse;line-height:1.25}
+.recap td,.recap th{text-align:left;padding:5px 14px;border-top:2px solid var(--pink)}
+.recap tr:first-child th{border:0;color:var(--muted);height:1px}
+.recap td:first-child{font-weight:800}
+.recap .cut td{background:var(--yellow);border:0;font-weight:800;text-align:center}
+
+.menu{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:26px 40px}
+.menu ol{list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.menu button{width:100%;height:100%;background:var(--panel);border-radius:12px;padding:20px;text-align:left;display:flex;gap:16px;align-items:center;font-weight:700}
+.menu button:hover,.menu button[aria-current]{background:#fff;color:var(--ink)}
+.menu b{font-family:var(--head);font-size:1.9em;line-height:1;color:var(--deep)}
+.menu button:hover b,.menu button[aria-current] b{color:inherit}
+
+@media(min-width:901px) and (max-height:760px){
+  body{font-size:15.5px}
+  h2{font-size:2.9rem}
+  header{height:56px;margin-top:12px}.brand img{width:38px;height:38px}
+  .slide{padding-top:16px;padding-bottom:18px}
+  .cta{padding-top:10px;padding-bottom:10px}
+  .options button{padding:8px 14px}
+  .miko img{width:104px}.miko p{padding:10px 14px;margin-bottom:10px}
+  .tbl td>*{padding-top:3px;padding-bottom:3px}
+}
+@media(max-width:1180px){#nav button{padding:9px 10px}}
+@media(min-width:901px) and (max-width:1180px){.top .miko img{width:96px}.act{padding:6px 16px}.act p{font-size:.88em}}
+@media(max-width:900px){
+  body{font-size:16px}
+  header{margin:12px 14px 0;height:56px;grid-template-columns:auto 1fr}
+  #nav,.brand span{display:none}
+  .brand{padding:0 10px;background:#fff}.brand img{width:36px;height:36px}
+  .tools{justify-content:flex-end}
+  .slide,.menu{padding:20px 16px 90px}
+  .slide,#cover{grid-template:none;grid-auto-rows:max-content;gap:22px;align-content:start}
+  .stage{height:78vw}
+  .cards{grid-auto-flow:row}
+  .pic{height:170px}
+  .white{padding:8px}
+  .tbl{font-size:.75em}.tbl td{padding:0 1px}.tbl td>*{padding:9px 3px}.tbl th{padding:4px}
+  .recap{font-size:.8em}.recap td,.recap th{padding:9px 5px;overflow-wrap:anywhere}
+  .fruits{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fruit svg{flex:none;height:64px}
+  .three,.enc{grid-template-columns:minmax(0,1fr)}
+  .near{grid-template-columns:repeat(3,minmax(0,1fr))}.near>div:last-child{grid-column:1/-1}
+  .fig{height:340px;flex:none;overflow-x:auto}
+  .fig svg{position:static;width:auto;height:100%}
+  .miko img{width:100px}.miko p{padding:12px 14px}
+  .catbox{height:290px}
+  .acts{grid-auto-rows:auto}.act{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}.act p{min-height:0}
+  #tNear>div{grid-column:auto}.chip{font-size:.9em;padding:8px 11px}
+  .map{height:330px;flex:none;font-size:.75em}
+  .fruit svg{height:auto}
+  .sum{flex-wrap:wrap;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="Apel" viewBox="0 0 80 80"><g stroke="#1c2340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M40 24q14-12 26 2t-4 36q-10 16-22 8-12 8-22-8T14 26q12-14 26-2z" fill="#e0321f"/><path fill="none" d="M40 24q-2-10 4-16"/><path fill="#fff" stroke="none" d="M22 36q2-7 9-8l-3 12q-7 2-6-4z"/></g></symbol>
+<symbol id="Jeruk" viewBox="0 0 80 80"><g stroke="#1c2340" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="40" cy="45" r="28" fill="#ff9d1c"/><path fill="#0f7a5f" d="M40 17q9-15 24-6-9 15-24 6z"/><path fill="#fff" stroke="none" d="M23 39q2-7 9-8l-3 12q-7 3-6-4z"/></g></symbol>
+</svg>
+
+<header>
+  <a class="brand" href="/materials" aria-label="irufano, semua materi"><img src="img/wink.webp" alt=""><span>irufano</span></a>
+  <ol id="nav" aria-label="Bab"></ol>
+  <div class="tools"><span id="counter"></span>
+  <button class="round" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Daftar slide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="round" id="prev" aria-label="Sebelumnya"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="round" id="next" aria-label="Lanjut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</header>
+
+<main id="deck">
+<section class="slide" id="cover" data-title="Mulai">
+<div class="text"><span class="tag">Machine Learning, bagian 2</span><h1>Kenali datamu dulu</h1><p class="lead">Exploratory Data Analysis (EDA) adalah kebiasaan melihat dan bertanya pada data, sebelum mengubah atau melatih apa pun.</p><div class="row"><button class="cta" data-go="1">Mulai menyelidiki</button></div><p id="chipOut" aria-live="polite">Coba klik pertanyaan yang melayang.</p></div>
+<div class="stage"><svg id="iso" viewBox="0 0 900 700" aria-hidden="true"></svg><img src="img/think.webp" alt="Miko si kucing berpikir"><div id="chips"></div></div>
+</section>
+
+<section class="slide side" data-title="Angka saja bisa menipu">
+<div class="text"><h2>Angka saja bisa menipu</h2><p class="lead">Empat data ini punya rata-rata, sebaran, dan korelasi yang sama. Kelihatannya kembar, kan? Coba lihat gambarnya.</p><div class="seg" id="ansSeg"><button>Angkanya</button><button>Gambarnya</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="ansCat"><p id="ansOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="fruits" id="ans"></div><div class="panel">Contoh ini dikenal sebagai <b>Anscombe's quartet</b>, dibuat ahli statistik Francis Anscombe pada 1973.</div></div>
+</section>
+
+<section class="slide top" data-title="Empat pertanyaan EDA">
+<div class="row" style="justify-content:space-between;gap:24px"><div class="text"><h2>EDA itu bertanya</h2><p class="lead">Bukan daftar grafik yang harus dibuat, tapi empat pertanyaan yang harus terjawab.</p></div><div class="miko" style="flex:0 1 500px"><img src="img/point.webp" alt="Miko menunjuk"><p>EDA hanya melihat. Mengubah datanya itu tugas preprocessing.</p></div></div>
+<div class="cards" id="asks"></div>
+</section>
+
+<section class="slide side" data-title="Kenali tabelnya">
+<div class="text"><h2>Kenalan dengan tabelnya</h2><p class="lead">Miko mencatat 160 buah di kiosnya: apel dan jeruk. Tiga perintah pandas ini cukup untuk kesan pertama.</p><div class="steps" id="tabSteps"></div>
+<div class="miko"><img src="img/read.webp" alt="Miko membaca"><p id="tabOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="term" id="term" style="min-height:0"></div><div class="white grow"><table class="tbl" id="tab"></table></div></div>
+</section>
+
+<section class="slide side" data-title="Bentuk satu kolom">
+<div class="text"><h2>Satu kolom, satu bentuk</h2><p class="lead"><b>Histogram</b> membagi nilai ke beberapa rentang, lalu menghitung isi tiap rentang. Makin tinggi batangnya, makin banyak buahnya.</p><div class="seg" id="hSeg"><button>Berat</button><button>Hari simpan</button><button>Manis</button></div><label>Jumlah batang: <b id="hV"></b><input type="range" id="hR" min="4" max="32" value="14"></label>
+<div class="miko"><img src="img/point.webp" alt="Miko menunjuk"><p id="hOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="hist" viewBox="0 0 700 420"></svg></div>
+<div class="three" style="grid-template-columns:1fr 1fr"><div class="panel"><b>Rata-rata dekat dengan median</b>Sebarannya kira-kira seimbang.</div><div class="panel"><b>Rata-rata jauh di kanan median</b>Data condong: segelintir nilai besar menariknya.</div></div></div>
+</section>
+
+<section class="slide side" data-title="Membaca boxplot">
+<div class="text"><h2>Boxplot menunjuk yang jauh</h2><p class="lead">Bangun boxplot berat buah selangkah demi selangkah.</p><div class="steps" id="bSteps"></div>
+<div class="miko"><img src="img/think.webp" alt="Miko berpikir"><p id="bOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="box" viewBox="0 0 700 420"></svg></div>
+<div class="panel"><b>Pencilan bukan berarti salah.</b> Boxplot hanya bilang "ini jauh dari yang lain". Kamu yang memeriksa: salah catat, atau memang langka?</div></div>
+</section>
+
+<section class="slide side" data-title="Membaca korelasi">
+<div class="text"><h2>Seberapa kompak dua kolom?</h2><p class="lead"><b>Korelasi (r)</b> mengukur seberapa rapat titik-titik mengikuti garis lurus, dari -1 sampai 1. Geser dan lihat bentuknya.</p><label>r = <b id="rV"></b><input type="range" id="rR" min="-1" max="1" step="0.05" value="0.9"></label>
+<div class="miko"><img src="img/happy.webp" alt="Miko senang"><p id="rOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="rS" viewBox="0 0 700 420"></svg></div>
+<div class="three"><div class="panel"><b>Mendekati 1</b>Satu naik, yang lain ikut naik.</div><div class="panel"><b>Sekitar 0</b>Tidak ada pola garis lurus. Pola melengkung masih mungkin.</div><div class="panel"><b>Mendekati -1</b>Satu naik, yang lain turun.</div></div></div>
+</section>
+
+<section class="slide side" data-title="Peta korelasi">
+<div class="text"><h2>Semua pasangan sekaligus</h2><p class="lead"><b>Heatmap</b> menampilkan korelasi tiap pasang kolom. Klik satu kotak untuk melihat titik aslinya.</p>
+<div class="miko"><img src="img/point.webp" alt="Miko menunjuk"><p id="mOut" aria-live="polite"></p></div></div>
+<div class="enc"><div class="white col"><div id="map" class="map grow"></div><p class="sub">Makin merah, makin kompak naik bersama. Pucat: tidak ada pola garis lurus.</p></div><div class="white fig"><svg id="mS" viewBox="0 0 400 420"></svg></div></div>
+</section>
+
+<section class="slide side" data-title="Jebakan korelasi">
+<div class="text"><h2>Makin manis, makin mahal?</h2><p class="lead">Manis dan harga naik bersama. Jadi buah mahal karena manis? Pisahkan dulu per jenis buah.</p><div class="seg" id="tSeg"><button>Semua digabung</button><button>Pisah per jenis</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="tCat"><p id="tOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="trap" viewBox="0 0 700 420"></svg></div><div class="near" id="tNear" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+<div class="panel"><b>Korelasi bukan sebab-akibat.</b> Es krim dan kasus tenggelam sama-sama naik di musim panas. Penyebabnya cuaca, bukan es krimnya.</div></div>
+</section>
+
+<section class="slide side" data-title="Bandingkan kelompok">
+<div class="text"><h2>Kolom mana yang membedakan?</h2><p class="lead">Tujuan akhirnya menebak apel atau jeruk. Pilih kolom, lalu geser batasnya: kanan ditebak apel, kiri ditebak jeruk.</p><div class="seg" id="cSeg"><button>Berat</button><button>Diameter</button><button>Manis</button></div><label>Batas: <b id="cV"></b><input type="range" id="cR"></label>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="cCat"><p id="cOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="cmp" viewBox="0 0 700 420"></svg></div><div class="panel sum"><span class="n" id="cN"></span><span id="cT"></span></div>
+<div class="panel">Di proyek nyata, bandingkan kolom dengan label di <b>data latih saja</b>. Kalau data uji ikut dilihat, ujiannya bocor.</div></div>
+</section>
+
+<section class="slide side" data-title="Dari temuan ke tindakan">
+<div class="text"><h2>Temuan harus jadi tindakan</h2><p class="lead">Grafik yang tidak mengubah keputusan cuma hiasan. Pilih tindakan yang tepat untuk tiap temuan.</p>
+<div class="miko"><img src="img/think.webp" alt="Miko berpikir" id="aCat"><p id="aOut" aria-live="polite">Lima temuan dari kios Miko. Apa langkahmu?</p></div></div>
+<div class="acts" id="acts"></div>
+</section>
+
+<section class="slide side quiz" data-title="Cek pemahaman">
+<div class="text"><span class="tag" id="qCount"></span><h2 id="question"></h2><div class="options" id="options"></div><p id="quizOut" aria-live="polite" style="min-height:3em"></p><div class="row"><button class="cta" id="quizNext">Soal berikutnya</button></div></div>
+<div class="catbox"><img class="bigcat" id="quizCat" src="img/think.webp" alt="Miko si kucing"></div>
+</section>
+
+<section class="slide side" data-title="Ringkasan">
+<div class="text"><h2>Lihat dulu, baru ubah</h2><p class="lead">Mulai dari pertanyaan, pilih alat yang menjawabnya, lalu catat apa yang harus dilakukan.</p><div class="row"><button class="cta" data-go="0">Ulang dari awal</button></div>
+<div class="miko"><img src="img/love.webp" alt="Miko senang"><p>Selesai! Coba keempat pertanyaan ini pada datamu sendiri.</p></div></div>
+<div class="white"><table class="recap"><tr><th>Pertanyaan</th><th>Alat</th><th>Di pandas / seaborn</th></tr>
+<tr><td>Apa isinya?</td><td>Cuplikan dan ringkasan</td><td><code>head()</code>, <code>info()</code>, <code>describe()</code></td></tr>
+<tr><td>Ada yang kosong?</td><td>Hitung per kolom</td><td><code>isna().sum()</code></td></tr>
+<tr><td>Bagaimana sebarannya?</td><td>Histogram</td><td><code>histplot()</code></td></tr>
+<tr><td>Ada yang jauh sendiri?</td><td>Boxplot</td><td><code>boxplot()</code></td></tr>
+<tr><td>Ada hubungannya?</td><td>Scatter plot, korelasi</td><td><code>scatterplot()</code>, <code>corr()</code></td></tr>
+<tr><td>Apa bedanya antar kelompok?</td><td>Warnai per label</td><td><code>hue="buah"</code></td></tr>
+<tr class="cut"><td colspan="3">Tiap temuan berakhir dengan satu tindakan</td></tr></table></div>
+</section>
+
+<nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const press = (group, on) => group.forEach((b, i) => b.setAttribute('aria-pressed', i === on));
+const num = (v, d = 1) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
+const use = (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><use href="#${id}"/></svg>`;
+const cat = (el, name) => ($(el).src = `img/${name}.webp`);
+// segmented control: calls back with the index of the pressed button
+function seg(id, fn, start) {
+  const bs = $$(`${id} button`);
+  const go = (i) => { press(bs, i); fn(i); };
+  bs.forEach((b, i) => (b.onclick = () => go(i)));
+  if (start === undefined) press(bs, -1); else go(start);
+}
+
+/* ---------- data: every number on the slides comes from here ---------- */
+// same seed, same fruit on every visit
+let seed = 20;
+const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
+const gauss = () => { let g; do g = Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd()); while (Math.abs(g) > 2.1); return g; };
+const round = (v, d = 0) => Math.round(v * 10 ** d) / 10 ** d;
+const DATA = Array.from({ length: 160 }, (_, i) => {
+  const apel = rnd() < 0.55;
+  const w = i === 38 ? 320 : i === 101 ? 310 : 165 + gauss() * 18;
+  return {
+    berat: i === 70 ? 15 : round(w),
+    diameter: round(Math.cbrt((6 * w) / (Math.PI * 0.85)) + gauss() * 0.09, 1),
+    manis: round(Math.min(10, (apel ? 7.6 : 5.1) + gauss() * 0.75), 1),
+    harga: round(((apel ? 6200 : 3900) + gauss() * 700) / 100) * 100,
+    simpan: rnd() < 0.075 ? null : Math.max(1, round(Math.exp(1.35 + gauss() * 0.8))),
+    buah: apel ? 'Apel' : 'Jeruk',
+  };
+});
+const NUM = ['berat', 'diameter', 'manis', 'harga', 'simpan'];
+const col = (k, rows = DATA) => rows.map((r) => r[k]).filter((v) => v !== null);
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const std = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+// linear interpolation, like pandas
+const quant = (a, p) => { a = [...a].sort((x, y) => x - y); const i = (a.length - 1) * p, lo = Math.floor(i); return a[lo] + (i - lo) * ((a[lo + 1] ?? a[lo]) - a[lo]); };
+function corr(xs, ys) { const mx = mean(xs), my = mean(ys); let a = 0, b = 0, c = 0; xs.forEach((x, i) => { a += (x - mx) * (ys[i] - my); b += (x - mx) ** 2; c += (ys[i] - my) ** 2; }); return a / Math.sqrt(b * c); }
+const pair = (a, b, rows = DATA) => { const r = rows.filter((x) => x[a] !== null && x[b] !== null); return corr(r.map((x) => x[a]), r.map((x) => x[b])); };
+const INK = '#1c2340', RED = '#e0321f', ORANGE = '#ff9d1c', BLUE = '#7ba0c9', GREY = '#5b6172';
+const LABEL = { berat: 'Berat (g)', diameter: 'Diameter (cm)', manis: 'Manis (1-10)', harga: 'Harga (Rp)', simpan: 'Hari simpan', buah: 'Buah' };
+const colour = (r) => (r.buah === 'Apel' ? RED : ORANGE);
+const apel = DATA.filter((r) => r.buah === 'Apel'), jeruk = DATA.filter((r) => r.buah === 'Jeruk');
+const scale = (lo, hi, a, b) => (v) => a + ((v - lo) / (hi - lo)) * (b - a);
+const txt = (x, y, t, a = 'middle', css = '') => `<text x="${x}" y="${y}" text-anchor="${a}" style="${css}">${t}</text>`;
+const soft = `fill:${GREY}`;
+// two decimals, and never "-0"
+const r2 = (r) => num(Math.round(r * 100) / 100 + 0, 2);
+const pt = (x, y, fill, r = 7, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="1.8" ${extra}/>`;
+const flag = (x, y, y2, fill, t, fg, w = 180) => { const c = Math.min(Math.max(x, w / 2 + 4), 696 - w / 2); return `<path d="M${x} ${y + 34}V${y2}" stroke="${fill}" stroke-width="5"/><rect x="${c - w / 2}" y="${y}" width="${w}" height="36" rx="8" fill="${fill}"/>${txt(c, y + 24, t, 'middle', `fill:${fg}`)}`; };
+const ticks = (lo, hi, X, y, step) => { let s = ''; for (let v = lo; v <= hi + 1e-9; v += step) s += txt(X(v), y, num(v), 'middle', soft); return s; };
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+const chapters = [['Kenalan', 0], ['Satu kolom', 4], ['Dua kolom', 6], ['Kelompok', 9], ['Tindakan', 10]];
+let current = 0;
+function addItem(list, html, target) {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.innerHTML = html;
+  b.onclick = () => show(target);
+  li.append(b);
+  list.append(li);
+}
+chapters.forEach(([name, from]) => addItem($('#nav'), name, from));
+slides.forEach((s, i) => addItem($('#menuList'), `<b>${String(i + 1).padStart(2, '0')}</b>${s.dataset.title}`, i));
+const mark = (bs, on) => bs.forEach((b, i) => (i === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+function show(i) {
+  current = Math.min(Math.max(i, 0), slides.length - 1);
+  slides.forEach((s, k) => s.classList.toggle('on', k === current));
+  slides[current].scrollTop = 0;
+  mark($$('#nav button'), chapters.findLastIndex(([, from]) => current >= from));
+  mark($$('#menuList button'), current);
+  $('#counter').textContent = `${current + 1} / ${slides.length}`;
+  $('#prev').disabled = current === 0;
+  $('#next').disabled = current === slides.length - 1;
+  toggleMenu(false);
+  history.replaceState(null, '', `#${current + 1}`);
+}
+function toggleMenu(open) {
+  $('#menu').hidden = !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+}
+$('#prev').onclick = () => show(current - 1);
+$('#next').onclick = () => show(current + 1);
+$('#menuBtn').onclick = () => toggleMenu($('#menu').hidden);
+$$('[data-go]').forEach((b) => (b.onclick = () => show(+b.dataset.go)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    // claims the key, so the toolbar does not also leave the page
+    if (!$('#menu').hidden) e.preventDefault();
+    return toggleMenu(false);
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+});
+let touch;
+$('#deck').addEventListener('touchstart', (e) => (touch = e.target.closest('input, pre, .fig') ? null : e.touches[0]), { passive: true });
+$('#deck').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+/* ---------- cover: the word EDA as an isometric block ---------- */
+{
+  const word = (x, y, attr) => `<text transform="matrix(.866 .5 -.866 .5 ${x} ${y})" style="font:900 360px var(--head);letter-spacing:8px;${attr}">EDA</text>`;
+  const O = `stroke:${INK};stroke-width:11;stroke-linejoin:round;paint-order:stroke;`;
+  const X = 262, Y = 220, H = 150;
+  let s = '';
+  for (let i = 0; i <= 34; i++) s += word(X + i * 5, Y + H + i * 1.2, 'fill:#8ba8c4');
+  s += word(X, Y + H, `fill:#b9b3a8;${O}`);
+  for (let y = H; y > 0; y -= 2) s += word(X, Y + y, `fill:${y > 92 && y < 112 ? '#ffcf3a' : y > 87 && y < 117 ? INK : '#e4ded2'}`);
+  $('#iso').innerHTML = s + word(X, Y, `fill:#fff;${O}`);
+}
+const empty = DATA.length - col('simpan').length;
+const CHIPS = [['Ada berapa?', `${DATA.length} buah`, `${apel.length} apel dan ${jeruk.length} jeruk.`, 8, 5], ['Ada yang kosong?', `${empty} sel`, 'Semuanya di kolom hari simpan.', -8, 3], ['Ada yang aneh?', '15 gram?', 'Apel seberat 15 gram. Mencurigakan!', -2, 24], ['Apa bedanya?', 'Manisnya', 'Apel di kios ini umumnya lebih manis dari jeruknya.', 46, 86]];
+// negative x counts from the right edge, so long labels stay on small screens
+$('#chips').innerHTML = CHIPS.map(([a, , , x, y], i) => `<button class="chip" style="${x < 0 ? 'right' : 'left'}:${Math.abs(x)}%;top:${y}%;animation-delay:-${i}s">${a}</button>`).join('');
+$$('.chip').forEach((b, i) => (b.onclick = () => {
+  b.classList.add('ok');
+  b.textContent = CHIPS[i][1];
+  $('#chipOut').textContent = CHIPS[i][2] + ($$('.chip.ok').length === CHIPS.length ? ' Kamu baru saja melakukan EDA!' : '');
+}));
+
+/* ---------- 2: Anscombe's quartet ---------- */
+const X1 = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+const ANS = [
+  [X1, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68], 'Menyebar di sekitar garis'],
+  [X1, [9.14, 8.14, 8.74, 8.77, 9.26, 8.1, 6.13, 3.1, 9.13, 7.26, 4.74], 'Ternyata melengkung'],
+  [X1, [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73], 'Satu titik menarik garis'],
+  [[8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8], [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.5, 5.56, 7.91, 6.89], 'Garisnya ada karena satu titik'],
+];
+seg('#ansSeg', (i) => {
+  $('#ans').innerHTML = ANS.map(([xs, ys, note], k) => {
+    if (!i) return `<div class="fruit y"><h3>Data ${k + 1}</h3><table class="mini"><tr><td>Rata-rata x</td><td>${num(mean(xs), 2)}</td></tr><tr><td>Rata-rata y</td><td>${num(mean(ys), 2)}</td></tr><tr><td>Simpangan baku y</td><td>${num(std(ys), 2)}</td></tr><tr><td>Korelasi</td><td>${num(corr(xs, ys), 2)}</td></tr></table></div>`;
+    const X = scale(3, 20, 20, 340), Y = scale(2, 13.5, 190, 10);
+    return `<div class="fruit y"><svg viewBox="0 0 360 200" style="flex:1 1 0"><path d="M20 192H345M20 192V6" stroke="#cfd9e4" stroke-width="3"/><path d="M${X(3)} ${Y(4.5)}L${X(20)} ${Y(13)}" stroke="${BLUE}" stroke-width="4"/>${xs.map((x, j) => pt(X(x), Y(ys[j]), '#ffcf3a', 8)).join('')}</svg><b>${note}</b></div>`;
+  }).join('');
+  $('#ansOut').textContent = i ? 'Beda semua! Ringkasan angka menyembunyikan bentuk. Karena itu, selalu gambar datamu.' : 'Angkanya sama persis. Apa datanya juga sama?';
+  cat('#ansCat', i ? 'cheer' : 'doubt');
+}, 0);
+
+/* ---------- 3: the four questions ---------- */
+const hump = (cx, h, fill) => `<path d="M${cx - 90} 150C${cx - 40} 150 ${cx - 40} ${150 - h} ${cx} ${150 - h}S${cx + 40} 150 ${cx + 90} 150z" fill="${fill}" fill-opacity=".85" stroke="${INK}" stroke-width="4"/>`;
+const ASKS = [
+  ['Apa isinya?', 'Jumlah baris, tipe kolom, dan sel yang kosong.', 3, Array.from({ length: 12 }, (_, i) => `<rect x="${60 + (i % 3) * 62}" y="${20 + (i >> 2 >> 0) * 0 + Math.floor(i / 3) * 34}" width="56" height="28" rx="6" fill="${i < 3 ? '#ffcf3a' : i === 7 ? '#fff' : '#d3e0ec'}" stroke="${INK}" stroke-width="3" ${i === 7 ? 'stroke-dasharray="5 5"' : ''}/>`).join('')],
+  ['Bagaimana sebarannya?', 'Nilai yang umum, yang jarang, dan yang jauh sendiri.', 4, [30, 70, 120, 95, 50, 22].map((h, i) => `<rect x="${50 + i * 34}" y="${150 - h}" width="30" height="${h}" rx="4" fill="${BLUE}" stroke="${INK}" stroke-width="3"/>`).join('')],
+  ['Ada hubungannya?', 'Dua kolom yang naik turun bersama.', 6, [[60, 135], [85, 118], [105, 122], [128, 92], [150, 98], [172, 66], [195, 72], [218, 38], [240, 44]].map(([x, y]) => pt(x, y, '#ffcf3a', 10)).join('')],
+  ['Apa bedanya?', 'Kolom yang memisahkan satu kelompok dari yang lain.', 9, hump(115, 105, ORANGE) + hump(195, 120, RED)],
+];
+$('#asks').innerHTML = ASKS.map(([q, a, , art], i) => `<div class="panel"><div class="no"><b>${i + 1}. ${q}</b></div><div class="white pic"><svg viewBox="0 0 300 165" aria-hidden="true">${art}</svg></div><p style="flex:0 0 auto;min-height:2.9em">${a}</p><button class="cta">Lihat caranya</button></div>`).join('');
+$$('#asks .cta').forEach((b, i) => (b.onclick = () => show(ASKS[i][2])));
+
+/* ---------- 4: first look at the table ---------- */
+const f1 = (v, d = 1) => num(v, d);
+const stats = [['count', (a) => a.length], ['mean', mean], ['std', std], ['min', (a) => Math.min(...a)], ['25%', (a) => quant(a, 0.25)], ['50%', (a) => quant(a, 0.5)], ['75%', (a) => quant(a, 0.75)], ['max', (a) => Math.max(...a)]];
+const KEYS = [...NUM, 'buah'];
+const VIEWS = [
+  ['df.head()', '6 baris pertama', KEYS.map((k) => LABEL[k]), DATA.slice(0, 6).map((r) => KEYS.map((k) => (typeof r[k] === 'number' ? num(r[k]) : r[k] ?? 'NaN'))), () => '', 'Satu baris satu buah, enam kolom. Lima kolom angka, satu kolom label yang ingin ditebak.', 'head(6)'],
+  ['df.info()', 'Tipe dan isi tiap kolom', ['Kolom', 'Terisi', 'Kosong', 'Tipe'], KEYS.map((k) => { const c = col(k).length; return [LABEL[k], `${c} dari ${DATA.length}`, DATA.length - c, k === 'buah' ? 'teks' : ['berat', 'harga'].includes(k) ? 'bilangan bulat' : 'desimal']; }), (i, c) => (i === 4 && (c === 1 || c === 2) ? 'nul' : ''), `Hari simpan kosong di ${empty} buah. Kolom lain lengkap.`, 'info()'],
+  ['df.describe()', 'Ringkasan angka', ['', ...NUM.map((k) => LABEL[k])], stats.map(([n, f]) => [n, ...NUM.map((k) => num(f(col(k)), 1))]), (i, c) => (i === 3 && c === 1 ? 'bad' : i === 0 && c === 5 ? 'nul' : ''), 'Buah paling ringan cuma 15 g? Kita catat dulu, nanti diselidiki.', 'describe()'],
+];
+$('#tabSteps').innerHTML = VIEWS.map((v, i) => `<button><b>${i + 1}</b><span><code>${v[6]}</code><br>${v[1]}</span></button>`).join('');
+seg('#tabSteps', (i) => {
+  const [, , head, rows, hi, say, call] = VIEWS[i];
+  $('#term').textContent = `>>> df.${call}`;
+  $('#tab').innerHTML = `<thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, a) => `<tr>${r.map((v, c) => `<td><span class="${hi(a, c)}">${v}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('#tabOut').textContent = say;
+}, 0);
+
+/* ---------- 5: histogram ---------- */
+const RANGE = { berat: [0, 340, 50], simpan: [0, 21, 3], manis: [3, 10, 1], diameter: [6, 9.5, 0.5] };
+const bins = (vals, lo, hi, n) => { const b = Array(n).fill(0); vals.forEach((v) => b[Math.min(n - 1, Math.floor(((v - lo) / (hi - lo)) * n))]++); return b; };
+let hk = 'berat';
+function drawHist() {
+  const n = +$('#hR').value, a = col(hk), [lo, hi, step] = RANGE[hk], b = bins(a, lo, hi, n), top = Math.max(...b);
+  const X = scale(lo, hi, 40, 670), Y = scale(0, top, 375, 118), w = 630 / n, m = mean(a), md = quant(a, 0.5);
+  $('#hV').textContent = n;
+  $('#hist').innerHTML = b.map((c, i) => (c ? `<rect x="${40 + i * w + 1}" y="${Math.min(368, Y(c))}" width="${w - 2}" height="${Math.max(7, 375 - Y(c))}" rx="4" fill="${BLUE}"/>` : '')).join('') +
+    `<path d="M40 376H670" stroke="${INK}" stroke-width="3"/>` + ticks(lo, hi, X, 402, step) +
+    flag(X(m), 8, 375, '#ffcf3a', `Rata-rata ${num(m)}`, INK) + flag(X(md), 54, 375, '#0f7a5f', `Median ${num(md)}`, '#fff');
+  $('#hOut').textContent = { berat: 'Kebanyakan 150 sampai 180 g. Tapi lihat ujung kiri dan kanan: ada yang jauh sendirian.', simpan: 'Condong ke kanan: kebanyakan disimpan sebentar, beberapa sampai 20 hari. Median lebih mewakili.', manis: 'Coba 14 batang: ada dua puncak. Biasanya itu tanda dua kelompok tercampur.' }[hk];
+}
+$('#hR').oninput = drawHist;
+seg('#hSeg', (i) => { hk = ['berat', 'simpan', 'manis'][i]; drawHist(); }, 0);
+
+/* ---------- 6: boxplot ---------- */
+const bw = col('berat'), Q1 = quant(bw, 0.25), Q2 = quant(bw, 0.5), Q3 = quant(bw, 0.75), IQR = Q3 - Q1;
+const lowF = Q1 - 1.5 * IQR, highF = Q3 + 1.5 * IQR;
+const inside = bw.filter((v) => v >= lowF && v <= highF), outs = bw.filter((v) => v < lowF || v > highF).sort((a, b) => a - b);
+const lo = Math.min(...inside), hi = Math.max(...inside);
+$('#bSteps').innerHTML = ['Sebar semua titik', 'Kotak: separuh data di tengah', 'Kumis: batas yang masih wajar', 'Sisanya: pencilan'].map((t, i) => `<button><b>${i + 1}</b>${t}</button>`).join('');
+seg('#bSteps', (i) => {
+  const X = scale(0, 340, 30, 670), line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  let s = DATA.map((r, k) => { const out = r.berat < lowF || r.berat > highF; return pt(X(r.berat), 60 + ((k * 37) % 100), i === 3 && out ? '#ffcf3a' : BLUE, i === 3 && out ? 11 : 6, i === 3 && !out ? 'opacity=".35"' : ''); }).join('');
+  if (i > 1) s += line(X(lo), 260, X(Q1), 260) + line(X(Q3), 260, X(hi), 260) + line(X(lo), 240, X(lo), 280) + line(X(hi), 240, X(hi), 280) + txt(X(lo) - 10, 266, num(lo), 'end') + txt(X(hi) + 10, 266, num(hi), 'start');
+  if (i > 0) s += `<rect x="${X(Q1)}" y="222" width="${X(Q3) - X(Q1)}" height="76" rx="6" fill="#d3e0ec" stroke="${INK}" stroke-width="4"/>` + line(X(Q2), 222, X(Q2), 298) + txt(X(Q1) - 4, 326, `Q1 ${num(Q1)}`, 'end') + txt(X(Q2), 350, `median ${num(Q2)}`) + txt(X(Q3) + 4, 326, `Q3 ${num(Q3)}`, 'start');
+  if (i > 2) s += outs.map((v, k) => pt(X(v), 260, '#ffcf3a', 10) + txt(X(v), k === 1 ? 238 : k === 2 ? 294 : 238, v + ' g')).join('');
+  $('#box').innerHTML = s + `<path d="M30 372H670" stroke="#cfd9e4" stroke-width="4"/>` + ticks(0, 300, X, 402, 50);
+  $('#bOut').textContent = [`${bw.length} buah, digeser naik turun supaya tidak bertumpuk. Hanya posisi kiri kanannya yang berarti.`, `Separuh buah beratnya ${num(Q1)} sampai ${num(Q3)} g. Lebar kotak ini, ${num(IQR)} g, disebut IQR.`, `Kumis berhenti di data terjauh yang masih dalam 1,5 x IQR dari kotak: ${num(lo)} dan ${num(hi)} g.`, `Tiga buah di luar kumis: ${outs.join(', ').replace(/, (\d+)$/, ', dan $1')} g. Perlu dicek satu per satu.`][i];
+}, 3);
+
+/* ---------- 7: correlation by hand ---------- */
+{
+  const z = (a) => { const m = mean(a), s = std(a); return a.map((v) => (v - m) / s); };
+  const x = z(Array.from({ length: 110 }, gauss)), e0 = z(Array.from({ length: 110 }, gauss));
+  // remove what e shares with x, so the drawn cloud has exactly the chosen r
+  const k = corr(x, e0), e = z(e0.map((v, i) => v - k * x[i]));
+  const draw = () => {
+    const r = +$('#rR').value, X = scale(-3, 3, 30, 670), Y = scale(-3, 3, 400, 20), q = Math.abs(r);
+    $('#rV').textContent = num(r, 2);
+    $('#rS').innerHTML = `<path d="M30 210H670M350 14V406" stroke="#dfe7ef" stroke-width="3"/>` + (q >= 0.1 ? `<path d="M${X(-3)} ${Y(-3 * r)}L${X(3)} ${Y(3 * r)}" stroke="${BLUE}" stroke-width="5"/>` : '') + x.map((v, i) => pt(X(v), Y(r * v + Math.sqrt(1 - r * r) * e[i]), '#ffcf3a')).join('');
+    $('#rOut').textContent = q === 1 ? 'Sempurna: semua titik tepat di garis. Di data nyata ini justru mencurigakan.' : q >= 0.7 ? 'Kuat: tahu satu nilai, kamu bisa mengira-ngira yang lain.' : q >= 0.3 ? 'Sedang: arahnya terlihat, tapi banyak yang menyimpang.' : 'Lemah: awan titik tanpa arah yang jelas.';
+  };
+  $('#rR').oninput = draw;
+  draw();
+}
+
+/* ---------- 8: correlation map ---------- */
+const mix = (r) => { const t = Math.min(1, Math.abs(r)), c = r > 0 ? [240, 120, 98] : [104, 150, 214]; return `rgb(${c.map((v) => Math.round(245 + (v - 245) * t)).join()})`; };
+const SHORT = { berat: 'Berat', diameter: 'Diameter', manis: 'Manis', harga: 'Harga', simpan: 'Simpan' };
+$('#map').innerHTML = '<span></span>' + NUM.map((k) => `<span>${SHORT[k]}</span>`).join('') + NUM.map((a) => `<span>${SHORT[a]}</span>` + NUM.map((b) => (a === b ? '<i></i>' : `<button data-a="${a}" data-b="${b}" style="background:${mix(pair(a, b))}">${r2(pair(a, b))}</button>`)).join('')).join('');
+function drawPair(a, b) {
+  $$('#map button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.a === a && x.dataset.b === b));
+  const rows = DATA.filter((r) => r[a] !== null && r[b] !== null), ext = (k) => [Math.min(...col(k)), Math.max(...col(k))];
+  const X = scale(...ext(b), 40, 380), Y = scale(...ext(a), 365, 40), r = pair(a, b), odd = DATA[70];
+  const big = [a, b].includes('berat') && [a, b].includes('diameter');
+  $('#mS').innerHTML = `<path d="M22 385H390M22 385V26" stroke="#cfd9e4" stroke-width="3"/>` + rows.map((q) => pt(X(q[b]), Y(q[a]), big && q === odd ? '#ffcf3a' : BLUE, big && q === odd ? 11 : 6)).join('') + txt(390, 410, `${LABEL[b]} →`, 'end', soft) + txt(8, 16, `↑ ${LABEL[a]}`, 'start', soft) +
+    (big ? (b === 'berat' ? txt(X(15) + 16, Y(odd[a]) + 6, '15 g', 'start') : txt(X(odd[b]) + 16, Y(15) + 2, '15 g', 'start')) : '');
+  const q = Math.abs(r), names = `${SHORT[a]} dan ${SHORT[b].toLowerCase()}`;
+  $('#mOut').textContent = big ? `Kuat (${r2(r)}), dan ada satu titik keluar jalur: ${num(odd.diameter)} cm tapi cuma 15 g. Diameternya wajar, jadi beratnya pasti salah catat.`
+    : q > 0.7 ? `${names} naik bersama (${r2(r)}). Jangan buru-buru menyimpulkan, kita bongkar di slide berikutnya.`
+    : `${names} hampir tidak berhubungan (${r2(r)}). Awan titiknya tanpa arah.`;
+}
+$('#map').onclick = (e) => e.target.dataset.a && drawPair(e.target.dataset.a, e.target.dataset.b);
+drawPair('diameter', 'berat');
+
+/* ---------- 9: the trap ---------- */
+seg('#tSeg', (i) => {
+  const X = scale(3, 9.6, 50, 670), Y = scale(2200, 7900, 370, 30);
+  const trend = (rows, c) => { const xs = col('manis', rows), ys = col('harga', rows), k = (corr(xs, ys) * std(ys)) / std(xs), m = mean(ys) - k * mean(xs), a = Math.min(...xs), b = Math.max(...xs); return `<path d="M${X(a)} ${Y(k * a + m)}L${X(b)} ${Y(k * b + m)}" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${X(a)} ${Y(k * a + m)}L${X(b)} ${Y(k * b + m)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`; };
+  $('#trap').innerHTML = `<path d="M34 384H680M34 384V20" stroke="#cfd9e4" stroke-width="3"/>` + DATA.map((r) => pt(X(r.manis), Y(r.harga), i ? colour(r) : BLUE)).join('') + (i ? trend(jeruk, ORANGE) + trend(apel, RED) : trend(DATA, '#ffcf3a')) + txt(680, 408, 'makin manis →', 'end', soft) + txt(44, 26, '↑ makin mahal', 'start', soft) + (i ? txt(X(3.7), Y(5500), 'Jeruk', 'middle', 'font-size:22px;fill:#b35f00') + txt(X(8.9), Y(4000), 'Apel', 'middle', 'font-size:22px;fill:#b8230f') : '');
+  const r = [pair('manis', 'harga'), pair('manis', 'harga', apel), pair('manis', 'harga', jeruk)];
+  $('#tNear').innerHTML = ['Semua buah', 'Apel saja', 'Jeruk saja'].map((n, k) => `<div class="${(k > 0) === !!i ? 'hit' : ''}"><b>${n}</b>r = ${i || !k ? r2(r[k]) : '?'}</div>`).join('');
+  $('#tOut').textContent = i ? 'Hubungannya hilang! Yang menentukan adalah jenisnya: di kios ini apel lebih manis dan juga lebih mahal.' : `Korelasinya ${r2(r[0])}, cukup kuat. Kelihatannya manis bikin mahal...`;
+  cat('#tCat', i ? 'cheer' : 'doubt');
+}, 0);
+
+/* ---------- 10: compare groups ---------- */
+const CMP = [['berat', 100, 230, 1, 165, 'g', 26], ['diameter', 6, 8.5, 0.1, 7.2, 'cm', 25], ['manis', 3, 10, 0.1, 5, '', 28]];
+let ck;
+function drawCmp() {
+  const [k, a, b, , , unit, n] = CMP[ck], t = +$('#cR').value, X = scale(a, b, 30, 670);
+  const seen = (rows) => col(k, rows).filter((v) => v >= a && v <= b), A = bins(seen(apel), a, b, n), J = bins(seen(jeruk), a, b, n), top = Math.max(...A, ...J), Y = scale(0, top, 370, 70), w = 640 / n;
+  const bars = (B, c) => B.map((v, i) => (v ? `<rect x="${30 + i * w + 1}" y="${Y(v)}" width="${w - 2}" height="${370 - Y(v)}" rx="3" fill="${c}" fill-opacity=".65"/>` : '')).join('');
+  const all = DATA.filter((r) => r[k] !== null), right = all.filter((r) => (r[k] >= t) === (r.buah === 'Apel')).length;
+  $('#cV').textContent = `${num(t)} ${unit}`;
+  $('#cmp').innerHTML = `<rect x="30" y="50" width="${X(t) - 30}" height="320" fill="${ORANGE}" fill-opacity=".1"/><rect x="${X(t)}" y="50" width="${670 - X(t)}" height="320" fill="${RED}" fill-opacity=".08"/>` + bars(J, ORANGE) + bars(A, RED) +
+    `<path d="M30 371H670" stroke="${INK}" stroke-width="3"/><path d="M${X(t)} 44V384" stroke="${INK}" stroke-width="5" stroke-dasharray="10 7"/>` + txt(30, 32, '← ditebak jeruk', 'start') + txt(670, 32, 'ditebak apel →', 'end') + txt(350, 408, `${LABEL[k]}`, 'middle', soft) + txt(30, 408, num(a), 'start', soft) + txt(670, 408, num(b), 'end', soft);
+  $('#cN').textContent = `${num((right / all.length) * 100, 0)}%`;
+  $('#cT').textContent = `${right} dari ${all.length} buah tertebak benar dengan batas ini. Menebak asal kira-kira 50%.`;
+  const good = right / all.length;
+  $('#cOut').textContent = ck < 2 ? 'Merah dan oranye bertumpuk. Di mana pun batasnya, tebakannya tetap payah.' : good > 0.9 ? 'Nah, terpisah jelas! Manis adalah kolom paling berguna di antara ketiganya.' : 'Dua bukitnya terpisah. Geser batasnya ke lembah di antara keduanya.';
+  cat('#cCat', good > 0.9 ? 'cheer' : ck < 2 ? 'doubt' : 'point');
+}
+$('#cR').oninput = drawCmp;
+seg('#cSeg', (i) => { ck = i; const [, a, b, s, v] = CMP[i]; Object.assign($('#cR'), { min: a, max: b, step: s }); $('#cR').value = v; drawCmp(); }, 0);
+
+/* ---------- 11: findings to actions ---------- */
+const ACTS = [
+  [`Hari simpan kosong di ${empty} buah, sebarannya condong`, ['Isi dengan median', 'Isi dengan rata-rata'], 0, 'Data condong menarik rata-rata, median tidak.'],
+  ['Berat 15 g, padahal diameternya 6,7 cm', ['Biarkan saja', 'Kosongkan beratnya'], 1, 'Buah sebesar itu tidak mungkin 15 g. Pasti salah catat.'],
+  ['Berat 320 g dengan diameter 9,1 cm', ['Pertahankan', 'Hapus barisnya'], 0, 'Berat dan ukurannya cocok, jadi memang buah besar.'],
+  ['Harga ribuan, manis cuma 1 sampai 10', ['Hapus kolom harga', 'Samakan skalanya'], 1, 'Tanpa scaling, harga mendominasi model berbasis jarak.'],
+  [`Berat dan diameter berkorelasi ${num(pair('berat', 'diameter'), 2)}`, ['Coba pakai salah satu', 'Wajib pakai keduanya'], 0, 'Isinya hampir sama. Bandingkan hasil model dengan satu dan dua kolom.'],
+];
+$('#acts').innerHTML = ACTS.map(([f, o], i) => `<div class="panel act"><div class="no"><b>${i + 1}</b><span>${f}</span></div><div class="pick">${o.map((x) => `<button>${x}</button>`).join('')}</div><p aria-live="polite"></p></div>`).join('');
+const done = {};
+$$('.act').forEach((card, i) => {
+  const bs = [...card.querySelectorAll('.pick button')];
+  bs.forEach((b, k) => (b.onclick = () => {
+    press(bs, k);
+    done[i] = k === ACTS[i][2];
+    card.querySelector('p').textContent = (done[i] ? 'Tepat. ' : 'Kurang tepat. ') + ACTS[i][3];
+    const ok = Object.values(done).filter(Boolean).length;
+    cat('#aCat', ok === 5 ? 'thumbs' : done[i] ? 'happy' : 'doubt');
+    $('#aOut').textContent = ok === 5 ? 'Lengkap! Daftar ini langsung jadi rencana kerja preprocessing.' : `${ok} dari 5 sudah tepat.`;
+  }));
+});
+
+/* ---------- 12: quiz ---------- */
+const QUIZ = [
+  ['Rata-rata dan korelasi dua data sama. Artinya?', ['Datanya pasti sama', 'Bentuknya masih bisa beda jauh', 'Salah satunya salah hitung'], 1, 'Anscombe membuktikannya. Selalu gambar datanya.'],
+  ['Rata-rata gaji jauh di atas mediannya. Kenapa?', ['Segelintir gaji sangat besar', 'Banyak gaji yang kosong', 'Semua gajinya mirip'], 0, 'Data condong ke kanan: nilai besar menarik rata-rata.'],
+  ['Boxplot menandai satu titik sebagai pencilan. Lalu?', ['Langsung hapus', 'Periksa dulu', 'Ganti dengan median'], 1, 'Bisa salah catat, bisa juga memang langka.'],
+  ['Korelasi dua kolom 0. Kesimpulannya?', ['Pasti tidak ada hubungan', 'Tidak ada pola garis lurus'], 1, 'Pola melengkung bisa saja ada walau korelasinya 0.'],
+  ['Kota dengan banyak dokter juga banyak pasien. Dokter bikin sakit?', ['Ya, korelasinya kuat', 'Belum tentu, mungkin karena penduduknya banyak'], 1, 'Faktor ketiga, jumlah penduduk, menaikkan keduanya.'],
+];
+let qi = 0, points = 0;
+function ask() {
+  const [text, opts, answer, why] = QUIZ[qi];
+  $('#qCount').textContent = `Soal ${qi + 1} dari ${QUIZ.length}`;
+  $('#question').textContent = text;
+  $('#quizOut').textContent = '';
+  $('#quizNext').disabled = true;
+  $('#quizNext').textContent = qi === QUIZ.length - 1 ? 'Lihat hasil' : 'Soal berikutnya';
+  cat('#quizCat', 'think');
+  $('#options').innerHTML = opts.map((o, i) => `<button data-letter="${'ABC'[i]}">${o}</button>`).join('');
+  $$('#options button').forEach((b, i, all) => (b.onclick = () => {
+    all.forEach((x) => (x.disabled = true));
+    all[answer].classList.add('right');
+    if (i !== answer) b.classList.add('wrong'); else points++;
+    $('#quizOut').textContent = (i === answer ? 'Benar. ' : 'Belum tepat. ') + why;
+    cat('#quizCat', i === answer ? 'happy' : 'doubt');
+    $('#quizNext').disabled = false;
+  }));
+}
+$('#quizNext').onclick = () => {
+  if (qi < QUIZ.length - 1) { qi++; return ask(); }
+  if (qi === QUIZ.length) { qi = points = 0; return ask(); }
+  qi = QUIZ.length;
+  $('#qCount').textContent = 'Selesai';
+  $('#question').textContent = `${points} dari ${QUIZ.length} benar`;
+  $('#options').innerHTML = '';
+  $('#quizOut').textContent = points === QUIZ.length ? 'Sempurna! Miko bangga.' : 'Slide yang terkait bisa kamu buka lagi lewat daftar slide.';
+  $('#quizNext').textContent = 'Ulangi kuis';
+  cat('#quizCat', points > 3 ? 'adore' : 'wink');
+};
+ask();
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
