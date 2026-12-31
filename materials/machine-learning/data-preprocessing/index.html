@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Preprocessing - irufano</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfe3d6;--panel:#b5d1c0;--line:#9dbfab;--coral:#e2533c;--deep:#1d5a46;--ink:#3a0f1a;--muted:#5d5a55;--yellow:#ffcf3a;--cream:#f4f6ef;--pink:#dfeae0;--good:#0f7a5f;--goodbg:#a9dcc6;--head:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 clamp(16px,.5vw + 1.1vh,22px)/1.45 Urbanist,system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+h1,h2,h3{font-family:var(--head);font-weight:800;line-height:.95;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(3.6rem,1rem + 7.4vw,9.4rem);font-weight:900;line-height:.84;text-transform:uppercase}
+h2{font-size:clamp(2.6rem,1.4rem + 3.3vw,5rem)}
+h3{font-size:1.75em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* white button with a yellow strip and a play mark */
+.cta{position:relative;background:linear-gradient(90deg,var(--yellow) 32px,#fff 32px);color:var(--ink);font-weight:800;border-radius:9px;padding:13px 24px 13px 62px;transition:transform .15s,box-shadow .15s}
+.cta::before{content:"";position:absolute;left:18px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%23fff' d='M11 8.5l8 5.5-8 5.5z'/%3E%3C/svg%3E")}
+.cta:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 0 var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:2px solid var(--line);border-radius:10px;align-self:flex-start}
+.seg button{padding:10px 18px;border-radius:8px;font-weight:700}
+.seg button:hover{background:var(--line)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;margin:20px 40px 0;border:2px solid var(--line);border-radius:12px;background:#c3dacb;height:66px}
+.brand{display:flex;align-items:center;gap:12px;align-self:stretch;margin:-2px 0 -2px -2px;padding:0 28px 0 12px;background:linear-gradient(90deg,var(--pink) 36px,#fff 36px);color:var(--ink);border-radius:12px 0 0 12px;text-decoration:none;font-weight:800;font-size:1.05em}
+.brand img{width:46px;height:46px;border-radius:9px;background:var(--bg);object-fit:cover}
+#nav{display:flex;justify-content:center;gap:4px;list-style:none}
+#nav button{padding:9px 18px;border-radius:9px;font-weight:700}
+#nav button:hover{background:var(--panel)}
+#nav button[aria-current]{background:var(--yellow);color:var(--ink)}
+.tools{display:flex;align-items:center;gap:8px;padding-right:12px}
+#counter{white-space:nowrap;margin-right:8px}
+.round{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.round:hover:not(:disabled){background:var(--line)}
+#next{box-shadow:inset 0 0 0 3px var(--coral)}
+
+main{position:relative;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;gap:clamp(24px,3vw,52px);padding:26px 40px 32px}
+.slide.on{display:grid;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.side{grid-template:minmax(0,1fr)/minmax(320px,5fr) minmax(0,8fr)}
+.quiz{grid-template-columns:minmax(0,8fr) minmax(280px,5fr)}
+.top{grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:22px}
+.text{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2vh,22px);min-width:0;min-height:0}
+.lead{font-size:1.1em;max-width:56ch}
+.tag{align-self:flex-start;background:var(--yellow);color:var(--ink);border-radius:6px;padding:3px 11px;font-weight:800;font-size:.9em;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.panel{background:var(--panel);border-radius:14px;padding:22px;min-width:0;min-height:0}
+.white{background:#fff;color:var(--ink);border-radius:16px;padding:14px;min-width:0;min-height:0}
+.white small,.sub{color:var(--muted)}
+/* Miko says what to remember */
+.miko{display:flex;align-items:flex-end;gap:0;min-height:0}
+.miko img{width:clamp(110px,20vh,190px);aspect-ratio:1;object-fit:contain;object-position:bottom;flex:none;margin-left:-10px}
+.miko p{position:relative;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px;margin:0 0 22px 8px;font-weight:700;line-height:1.35;flex:1;max-width:44ch}
+.miko p::before{content:"";position:absolute;left:-13px;bottom:22px;border:8px solid transparent;border-right-color:#fff;border-left-width:0;border-right-width:14px}
+
+/* the messy table */
+.tbl{width:100%;height:100%;border-collapse:separate;border-spacing:0 2px;font-size:.92em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;padding:4px 12px;color:var(--muted);font-weight:700;height:1px}
+.tbl td{padding:0 3px;background:var(--cream)}
+.tbl td:first-child{border-radius:8px 0 0 8px}.tbl td:last-child{border-radius:0 8px 8px 0}
+.tbl td>*{display:block;width:100%;text-align:left;padding:5px 9px;border-radius:6px;font-weight:700}
+.tbl button:hover{background:var(--pink)}
+.tbl .fmt{background:var(--yellow)}.tbl .dup{background:#c9dcff}.tbl .nul{background:#e4d7f7}.tbl .bad{background:#c23a25;color:#fff}.tbl .rare{background:var(--goodbg)}
+/* one colour per repeated fruit, shared by the original row and its duplicate */
+.tbl .pair{--fill:#c9dcff;--deep:#2f5cb0}
+.tbl .pair.B02{--fill:#e6d3f7;--deep:#7a3fb0}
+.tbl tr.pair td{background:var(--fill)}
+.tbl tr.pair td:first-child span::after{content:"asli";margin-left:8px;padding:1px 7px;border-radius:5px;background:var(--deep);color:#fff;font-size:.8em}
+.tbl tr.pair.copy td:first-child span::after{content:"duplikat";background:#fff;color:var(--deep)}
+.tbl tr.gone{opacity:.25;text-decoration:line-through}
+.tbl tr{transition:opacity .4s}
+.find{list-style:none;display:grid;gap:8px}
+.find li{display:flex;align-items:center;gap:12px;line-height:1.25}
+.find i{width:18px;height:18px;border-radius:5px;background:var(--c);flex:none;box-shadow:0 0 0 2px #fff}
+.find b:last-child{margin-left:auto;font-family:var(--head);font-size:1.5em;white-space:nowrap}
+.find span{font-weight:600}
+
+/* cover */
+#cover{grid-template:minmax(0,1fr)/minmax(0,5fr) minmax(0,7fr);gap:0;overflow:hidden}
+.stage{position:relative;min-height:0}
+.stage>svg{position:absolute;inset:-20px -40px -32px -30px;width:calc(100% + 70px);height:calc(100% + 52px);overflow:visible}
+.stage>img{position:absolute;left:0;bottom:-32px;height:58%;aspect-ratio:1;object-fit:contain}
+.chip{position:absolute;white-space:nowrap;background:#fff;color:var(--ink);border-radius:9px;padding:10px 16px;font-weight:800;font-size:1.1em;box-shadow:0 6px 0 #7fa792;animation:bob 3.4s ease-in-out infinite alternate;transition:background .2s}
+.chip.ok{background:var(--yellow)}
+@keyframes bob{to{translate:0 -12px}}
+
+/* numbered cards */
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;min-height:0}
+.cards .panel{display:flex;flex-direction:column;gap:14px}
+.no{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-weight:700;line-height:1.2}
+.no b{font-family:var(--head);font-size:2em;line-height:.85;font-weight:800}
+.pic{flex:1;display:grid;place-items:center;min-height:70px}
+.pic svg{width:100%;height:100%;max-height:260px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{background:#fff;color:var(--ink);border-radius:9px;padding:11px 8px;font-weight:800;line-height:1.15}
+.pick button:hover{background:var(--cream)}
+.pick button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.say{min-height:4.4em}
+
+svg text{font:700 17px Urbanist,system-ui,sans-serif;fill:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-height:0;flex:1}
+.tile{border-radius:12px;background:var(--cream);display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;line-height:1.1;transition:opacity .3s,box-shadow .3s}
+.tile svg{width:clamp(40px,8vh,72px);height:auto;flex:none}
+.tile b{font-family:var(--head);font-size:1.7em;display:block}
+.tile.test{background:var(--yellow)}
+.tile.used{box-shadow:inset 0 0 0 4px var(--ink)}
+.tile:not(.used){opacity:.5}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+.sum{display:flex;align-items:center;gap:20px;line-height:1.3}
+.sum .n{font-family:var(--head);font-size:3.6em;line-height:.8;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.three .panel{padding:14px 18px;line-height:1.3}
+.three b{display:block;color:var(--deep);font-weight:800;font-size:1.1em}
+input[type=range]{display:block;width:100%;accent-color:var(--coral);height:32px}
+.grow{flex:1;min-height:0}
+.fig{position:relative;overflow:hidden}
+.fig svg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+.mv{transition:transform .7s cubic-bezier(.5,0,.2,1)}
+.enc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;flex:1;min-height:0}
+.enc table{width:100%;height:100%;border-collapse:separate;border-spacing:4px;text-align:center;font-weight:700;line-height:1.15}
+.enc th{color:var(--muted);font-weight:700}
+.enc td{font:800 2em/1 var(--head);background:var(--cream);border-radius:8px;padding:6px}
+.enc td.on{background:var(--yellow)}
+.near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:10px}
+.near>div{background:var(--panel);border-radius:12px;padding:10px 14px;line-height:1.25}
+.near>div:last-child{background:#fff;color:var(--ink)}
+.near b{display:block;font-size:1.1em}
+
+pre,.term{background:#3a0f1a;color:#eef5ef;border-radius:14px;font:500 .92em/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;padding:16px 10px;overflow:auto;min-height:0}
+pre span{display:block;padding:0 12px;border-radius:5px;white-space:pre;transition:background .2s}
+pre span.on{background:var(--yellow);color:var(--ink)}
+.term{padding:18px 22px;min-height:7em}
+.term em{color:#ff9c8b;font-style:normal}
+.term i{color:var(--yellow);font-style:normal}
+.steps{display:grid;gap:6px}
+.steps button{display:flex;gap:14px;align-items:center;text-align:left;padding:10px 16px;border-top:2px solid var(--line);font-weight:700;line-height:1.2}
+.steps button b{font-family:var(--head);font-size:1.5em;color:var(--deep);width:1.1em}
+.steps button:hover{background:var(--panel)}
+.steps button[aria-pressed="true"]{background:linear-gradient(270deg,var(--yellow) 26px,#fff 26px);color:var(--ink);border-radius:9px;border-color:transparent}
+.steps button[aria-pressed="true"] b{color:#c23a25}
+.vec{display:flex;gap:8px}
+.vec div{flex:1;text-align:center;border-radius:9px;background:var(--cream);padding:9px 4px;line-height:1.2;min-width:0}
+.vec small{display:block;font-size:.8em}
+.vec .chg{background:var(--yellow)}
+
+.fruits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.fruit{background:var(--panel);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.25;min-height:0}
+.fruit svg{flex:0 1 120px;min-height:44px;width:100%}
+.fruit h3{font-size:1.7em}
+.fruit.y{background:#fff;color:var(--ink)}
+.fruit.y .res{background:var(--goodbg);color:#0a5a46}
+.fruit.n{box-shadow:inset 0 0 0 4px var(--coral)}
+.res{border-radius:7px;padding:4px 12px;font-weight:800;background:var(--yellow);color:var(--ink)}
+.score{font-family:var(--head);font-weight:900;font-size:clamp(5rem,13vh,9rem);line-height:.8}
+.score small{font-size:.4em;font-weight:800}
+
+.options{display:grid;gap:10px}
+.options button{display:flex;align-items:center;gap:16px;text-align:left;background:#fff;color:var(--ink);border-radius:11px;padding:13px 18px;font-weight:700;line-height:1.25}
+.options button:hover:not(:disabled){background:var(--cream)}
+.options button::before{content:attr(data-letter);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--yellow);color:var(--ink)}
+.options button:disabled{opacity:.6}
+.options button.right{background:var(--goodbg);opacity:1}
+.options button.wrong{background:var(--ink);color:#fff;opacity:1}
+.bigcat{width:100%;height:100%;object-fit:contain;object-position:bottom;min-height:0}
+.catbox{background:var(--panel);border:12px solid #fff;border-radius:22px;overflow:hidden;min-height:0;padding:20px 20px 0}
+.recap{width:100%;height:100%;border-collapse:collapse;line-height:1.25}
+.recap td,.recap th{text-align:left;padding:5px 14px;border-top:2px solid var(--pink)}
+.recap tr:first-child th{border:0;color:var(--muted);height:1px}
+.recap td:first-child{font-weight:800}
+.recap .cut td{background:var(--yellow);border:0;font-weight:800;text-align:center}
+
+.menu{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;padding:26px 40px}
+.menu ol{list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.menu button{width:100%;height:100%;background:var(--panel);border-radius:12px;padding:20px;text-align:left;display:flex;gap:16px;align-items:center;font-weight:700}
+.menu button:hover,.menu button[aria-current]{background:#fff;color:var(--ink)}
+.menu b{font-family:var(--head);font-size:1.9em;line-height:1;color:var(--deep)}
+.menu button:hover b,.menu button[aria-current] b{color:inherit}
+
+@media(min-width:901px) and (max-height:760px){
+  body{font-size:15.5px}
+  h2{font-size:2.9rem}
+  header{height:56px;margin-top:12px}.brand img{width:38px;height:38px}
+  .slide{padding-top:16px;padding-bottom:18px}
+  .cta{padding-top:10px;padding-bottom:10px}
+  .options button{padding:8px 14px}
+  .miko img{width:104px}.miko p{padding:10px 14px;margin-bottom:10px}
+  .tbl td>*{padding-top:3px;padding-bottom:3px}
+}
+@media(max-width:1180px){#nav button{padding:9px 10px}}
+@media(min-width:901px) and (max-width:1180px){.top .miko img{width:96px}}
+@media(max-width:900px){
+  body{font-size:16px}
+  header{margin:12px 14px 0;height:56px;grid-template-columns:auto 1fr}
+  #nav,.brand span{display:none}
+  .brand{padding:0 10px;background:#fff}.brand img{width:36px;height:36px}
+  .tools{justify-content:flex-end}
+  .slide,.menu{padding:20px 16px 90px}
+  .slide,#cover{grid-template:none;grid-auto-rows:max-content;gap:22px;align-content:start}
+  .stage{height:78vw}
+  .cards{grid-auto-flow:row}
+  .pic{height:170px}
+  .say{min-height:0}
+  .white{padding:8px}
+  .tbl{font-size:.75em}.tbl tr td:first-child span::after{display:table!important;margin:3px 0 0!important;padding:1px 4px!important}.tbl td{padding:0 1px}.tbl td>*{padding:9px 3px}.tbl th{padding:4px}
+  .recap{font-size:.8em}.recap td,.recap th{padding:9px 5px;overflow-wrap:anywhere}
+  .tiles,.fruits{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fruit svg{flex:none;height:64px}
+  .three,.enc{grid-template-columns:minmax(0,1fr)}
+  .near{grid-template-columns:repeat(3,minmax(0,1fr))}.near>div:last-child{grid-column:1/-1}
+  .fig{height:340px;flex:none;overflow-x:auto}
+  .fig svg{position:static;width:auto;height:100%}
+  #encS{width:100%}
+  .miko img{width:100px}.miko p{padding:12px 14px}
+  .enc table{height:auto}
+  .catbox{height:290px}
+  .vec{flex-wrap:wrap}.vec div{flex:1 0 28%}
+  .sum{flex-wrap:wrap;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<meta name="description" content="Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.">
+<meta name="author" content="irufano">
+<meta property="og:site_name" content="irufano">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://irufano.is-a.dev/materials/machine-learning/data-preprocessing/">
+<meta property="og:title" content="03 - Data Preprocessing">
+<meta property="og:description" content="Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.">
+<meta property="og:image" content="https://irufano.is-a.dev/og-image.png">
+<meta property="og:image:alt" content="irufano - The Developer's Second Brain">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="irufano">
+<meta property="article:section" content="Machine Learning">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="03 - Data Preprocessing">
+<meta name="twitter:description" content="Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.">
+<meta name="twitter:image" content="https://irufano.is-a.dev/og-image.png">
+<meta name="twitter:image:alt" content="irufano - The Developer's Second Brain">
+<meta property="article:tag" content="Machine Learning">
+<meta property="article:tag" content="Data Preprocessing">
+<meta property="article:tag" content="Beginner">
+<link rel="alternate" type="text/markdown" href="https://irufano.is-a.dev/materials/machine-learning/data-preprocessing.md">
+<link rel="canonical" href="https://irufano.is-a.dev/materials/machine-learning/data-preprocessing/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"03 - Data Preprocessing","headline":"03 - Data Preprocessing","description":"Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.","datePublished":"2026-12-31","author":{"@type":"Person","name":"irufano"},"about":"Machine Learning","keywords":"Machine Learning, Data Preprocessing, Beginner","learningResourceType":"slides","image":"https://irufano.is-a.dev/og-image.png","url":"https://irufano.is-a.dev/materials/machine-learning/data-preprocessing/"}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="Apel" viewBox="0 0 80 80"><g stroke="#3a0f1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M40 24q14-12 26 2t-4 36q-10 16-22 8-12 8-22-8T14 26q12-14 26-2z" fill="#e0321f"/><path fill="none" d="M40 24q-2-10 4-16"/><path fill="#fff" stroke="none" d="M22 36q2-7 9-8l-3 12q-7 2-6-4z"/></g></symbol>
+<symbol id="Jeruk" viewBox="0 0 80 80"><g stroke="#3a0f1a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="40" cy="45" r="28" fill="#ff9d1c"/><path fill="#0f7a5f" d="M40 17q9-15 24-6-9 15-24 6z"/><path fill="#fff" stroke="none" d="M23 39q2-7 9-8l-3 12q-7 3-6-4z"/></g></symbol>
+</svg>
+
+<header>
+  <a class="brand" href="/materials" aria-label="irufano, semua materi"><img src="img/wink.webp" alt=""><span>irufano</span></a>
+  <ol id="nav" aria-label="Bab"></ol>
+  <div class="tools"><span id="counter"></span>
+  <button class="round" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Daftar slide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="round" id="prev" aria-label="Sebelumnya"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="round" id="next" aria-label="Lanjut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</header>
+
+<main id="deck">
+<section class="slide" id="cover" data-title="Mulai">
+<div class="text"><span class="tag">Machine Learning, bagian 3</span><h1>Data Pre&shy;processing</h1><p class="lead">Satu tabel buah yang berantakan, kita bereskan sampai siap dipelajari komputer. Miko sudah siap membantu.</p><div class="row"><button class="cta" data-go="1">Mulai beres-beres</button></div><p id="chipOut" aria-live="polite">Coba klik data kotor yang melayang.</p></div>
+<div class="stage"><svg id="iso" viewBox="0 0 900 700" aria-hidden="true"></svg><img src="img/wave.webp" alt="Miko si kucing melambai"><div id="chips"></div></div>
+</section>
+
+<section class="slide side" data-title="Kalau langsung dilatih?">
+<div class="text"><h2>Kalau langsung dilatih?</h2><p class="lead">Tugasnya sama seperti di 101: menebak <b>apel atau jeruk</b> dengan k-NN, yaitu meniru 3 contoh terdekat. Bedanya, kali ini datanya kotor.</p><div class="seg" id="rawSeg"><button>1. Latih langsung</button><button>2. Tambal seadanya</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko ragu" id="rawCat"><p id="rawOut" aria-live="polite">Tekan tombol nomor 1, lalu nomor 2.</p></div></div>
+<div class="col"><div class="term" id="term"></div><div class="fruits" id="rawFruits"></div></div>
+</section>
+
+<section class="slide side" data-title="Kenali datanya">
+<div class="text"><h2>Cari yang janggal</h2><p class="lead">Klik sel yang menurutmu aneh. Satu baris adalah satu buah, dan manis dinilai 1 sampai 10. Mengenali data seperti ini disebut <b>EDA</b>.</p><ul class="find" id="find"></ul><div class="row"><button class="cta" id="findAll">Tampilkan semua</button></div>
+<div class="miko"><img src="img/think.webp" alt="Miko berpikir"><p id="findOut" aria-live="polite">Lihat dulu, baru perbaiki.</p></div></div>
+<div class="white"><table class="tbl" id="tFind"></table></div>
+</section>
+
+<section class="slide side" data-title="Rapikan format">
+<div class="text"><h2>Satu arti, satu tulisan</h2><p class="lead">Bagi komputer, "Malang", "malang", dan "Mlg" adalah tiga kota berbeda. Nyalakan aturannya satu per satu.</p><div class="steps" id="fmtRules"></div>
+<div class="miko"><img src="img/read.webp" alt="Miko membaca"><p id="fmtOut" aria-live="polite"></p></div></div>
+<div class="white"><table class="tbl" id="tFmt"></table></div>
+</section>
+
+<section class="slide side" data-title="Buang duplikat">
+<div class="text"><h2>Buah yang sama tercatat dua kali</h2><p class="lead">Kode buah harusnya unik. Kalau tercatat ganda, buah itu dapat suara ganda. Lebih gawat lagi kalau kembarannya masuk ke data uji: model tinggal menyontek.</p><div class="seg" id="dupSeg"><button aria-pressed="true">Sebelum dirapikan</button><button>Sesudah dirapikan</button></div><div class="row"><button class="cta" id="dupBtn">Buang duplikat</button></div>
+<div class="miko"><img src="img/point.webp" alt="Miko menunjuk"><p id="dupOut" aria-live="polite"></p></div></div>
+<div class="white"><table class="tbl" id="tDup"></table></div>
+</section>
+
+<section class="slide top" data-title="Mustahil atau langka?">
+<div class="row" style="justify-content:space-between;gap:24px"><div class="text"><h2>Mustahil atau cuma langka?</h2><p class="lead">Nilai mustahil pasti salah catat, jadi kosongkan. Nilai langka bisa saja benar, jadi pertahankan.</p></div><div class="miko" style="flex:0 1 480px"><img src="img/think.webp" alt="Miko berpikir" id="oddCat"><p id="oddOut" aria-live="polite">Kamu hakimnya. Tentukan ketiganya.</p></div></div>
+<div class="cards" id="odd"></div>
+</section>
+
+<section class="slide side" data-title="Bagi data">
+<div class="text"><h2>Bagi dulu, baru hitung</h2><p class="lead">Data uji itu soal ujian. Kalau ikut dipakai menghitung, bocorannya masuk ke latihan. Ini disebut <b>data leakage</b>.</p><div class="seg" id="splitSeg"><button>Hitung dulu, baru bagi</button><button>Bagi dulu, baru hitung</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="splitCat"><p id="splitOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white col grow"><div class="tiles" id="tiles"></div><div class="row sub" style="gap:6px 22px"><span>Putih: data latih (8)</span><span>Kuning: data uji (4)</span><span>Bergaris tepi: ikut dihitung</span></div></div>
+<div class="panel sum"><span class="n" id="medN"></span><span id="medT"></span></div></div>
+</section>
+
+<section class="slide side" data-title="Isi yang kosong">
+<div class="text"><h2>Mengisi yang kosong</h2><p class="lead">Berat B05 kosong. Dari 7 berat lain di data latih, angka mana yang mewakili? Geser berat B04, si jeruk raksasa.</p><label>Berat B04: <b id="outV"></b><input type="range" id="outR" min="190" max="600" step="10" value="320"></label>
+<div class="miko"><img src="img/point.webp" alt="Miko menunjuk"><p id="outOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="strip" viewBox="0 0 760 330"></svg></div>
+<div class="three"><div class="panel"><b>Kolom angka</b>Isi dengan median, apalagi kalau ada nilai ekstrem.</div><div class="panel"><b>Kolom kategori</b>Isi dengan modus, yaitu nilai yang paling sering muncul.</div><div class="panel"><b>Hampir semua kosong</b>Pertimbangkan membuang kolomnya, bukan mengarang isinya.</div></div></div>
+</section>
+
+<section class="slide side" data-title="Kategori jadi angka">
+<div class="text"><h2>Kategori jadi angka</h2><p class="lead">Model menghitung jarak, jadi kata harus menjadi angka. Caranya tergantung: <b>apakah kategorinya punya urutan?</b></p><div class="seg" id="encCol"><button aria-pressed="true">Kolom Asal</button><button>Kolom Matang</button></div><div class="seg" id="encWay"><button aria-pressed="true">Nomor urut</button><button>One-hot</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="encCat"><p id="encOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="enc"><div class="white"><table id="encT"></table></div><div class="white fig"><svg id="encS" viewBox="0 0 400 360"></svg></div></div>
+<div class="three" style="grid-template-columns:1fr 1fr"><div class="panel"><b>Nomor urut (ordinal)</b>Untuk yang bertingkat: mentah, setengah, matang.</div><div class="panel"><b>One-hot</b>Untuk yang setara: nama kota, warna, merek.</div></div></div>
+</section>
+
+<section class="slide side" data-title="Samakan skala">
+<div class="text"><h2>Berat jangan menang sendiri</h2><p class="lead">Selisih berat bisa puluhan gram, selisih manis cuma beberapa poin. Tanpa scaling, jarak hampir seluruhnya ditentukan berat. Tebak buah <b>B07</b> (aslinya jeruk):</p><div class="seg" id="scSeg"><button aria-pressed="true">Angka asli</button><button>Min-max</button><button>Standardisasi</button></div>
+<div class="miko"><img src="img/doubt.webp" alt="Miko" id="scCat"><p id="scOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="white fig grow"><svg id="sc" viewBox="0 0 700 420"></svg></div><div class="near" id="scNear"></div>
+<div class="three" style="grid-template-columns:1fr 1fr"><div class="panel"><b>Butuh scaling</b>k-NN, k-means, dan model yang dilatih dengan gradient descent.</div><div class="panel"><b>Tidak butuh</b>Decision tree dan random forest.</div></div></div>
+</section>
+
+<section class="slide side" data-title="Rangkai dengan Pipeline">
+<div class="text"><h2>Satu pipa, urutan terjaga</h2><p class="lead">Ikuti B09, buah uji yang manisnya kosong. Klik tiap langkah.</p><div class="steps" id="pipeSteps"></div>
+<div class="miko"><img src="img/happy.webp" alt="Miko senang"><p><code>fit</code> belajar median dan skala dari data latih. Data uji hanya diubah memakai angka itu.</p></div></div>
+<div class="col"><pre id="code" class="grow" tabindex="0" aria-label="Kode Python"></pre><div class="white col" style="gap:8px"><div class="vec" id="vec"></div><p id="pipeOut" aria-live="polite"></p></div></div>
+</section>
+
+<section class="slide side" data-title="Bandingkan hasilnya">
+<div class="text"><h2>Model sama, data beda</h2><div class="seg" id="endSeg"><button>Tambal seadanya</button><button>Preprocessing lengkap</button></div><p class="score" id="score"></p><p class="lead">Keduanya memakai k-NN dengan k = 3 dan empat buah uji yang sama.</p>
+<div class="miko"><img src="img/cheer.webp" alt="Miko" id="endCat"><p id="endOut" aria-live="polite"></p></div></div>
+<div class="col"><div class="fruits" id="endFruits"></div><div class="panel">Empat buah cukup untuk melihat caranya, tapi terlalu sedikit untuk menilai model. Di proyek nyata, data ujinya harus jauh lebih banyak.</div></div>
+</section>
+
+<section class="slide side quiz" data-title="Cek pemahaman">
+<div class="text"><span class="tag" id="qCount"></span><h2 id="question"></h2><div class="options" id="options"></div><p id="quizOut" aria-live="polite" style="min-height:3em"></p><div class="row"><button class="cta" id="quizNext">Soal berikutnya</button></div></div>
+<div class="catbox"><img class="bigcat" id="quizCat" src="img/think.webp" alt="Miko si kucing"></div>
+</section>
+
+<section class="slide side" data-title="Ringkasan">
+<div class="text"><h2>Aturan dulu, bagi, baru hitung</h2><p class="lead">Perbaikan dengan aturan tetap boleh sebelum data dibagi. Yang <b>belajar angka dari data</b> harus sesudahnya, dari data latih saja.</p><div class="row"><button class="cta" data-go="0">Ulang dari awal</button></div>
+<div class="miko"><img src="img/love.webp" alt="Miko senang"><p>Selesai! Sekarang coba bereskan tabelmu sendiri dengan urutan yang sama.</p></div></div>
+<div class="white"><table class="recap"><tr><th>Masalah</th><th>Tindakan</th><th>Di scikit-learn / pandas</th></tr>
+<tr><td>Format beda-beda</td><td>Satu arti, satu tulisan</td><td><code>str.lower()</code>, <code>replace()</code></td></tr>
+<tr><td>Duplikat</td><td>Sisakan satu</td><td><code>drop_duplicates()</code></td></tr>
+<tr><td>Nilai mustahil</td><td>Kosongkan</td><td><code>mask()</code></td></tr>
+<tr class="cut"><td colspan="3">Bagi data latih dan uji: train_test_split()</td></tr>
+<tr><td>Data kosong</td><td>Median atau modus</td><td><code>SimpleImputer</code></td></tr>
+<tr><td>Kategori berurutan</td><td>Nomor urut</td><td><code>OrdinalEncoder</code></td></tr>
+<tr><td>Kategori setara</td><td>One-hot</td><td><code>OneHotEncoder</code></td></tr>
+<tr><td>Skala timpang</td><td>Standardisasi, min-max</td><td><code>StandardScaler</code>, <code>MinMaxScaler</code></td></tr></table></div>
+</section>
+
+<nav class="menu" id="menu" hidden aria-label="Daftar slide"><ol id="menuList"></ol></nav>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const press = (group, on) => group.forEach((b, i) => b.setAttribute('aria-pressed', i === on));
+const num = (v, d = 1) => v.toLocaleString('id-ID', { maximumFractionDigits: d });
+const use = (id) => `<svg viewBox="0 0 80 80" aria-hidden="true"><use href="#${id}"/></svg>`;
+const cat = (el, name) => ($(el).src = `img/${name}.webp`);
+// segmented control: calls back with the index of the pressed button
+function seg(id, fn, start) {
+  const bs = $$(`${id} button`);
+  const go = (i) => { press(bs, i); fn(i); };
+  bs.forEach((b, i) => (b.onclick = () => go(i)));
+  if (start === undefined) press(bs, -1); else go(start);
+}
+
+/* ---------- data: every number on the slides comes from here ---------- */
+const COLS = ['Kode', 'Berat (g)', 'Manis', 'Asal', 'Matang', 'Buah'];
+const RAW = [
+  ['B01', '150', '8', 'Malang', 'matang', 'Apel'],
+  ['B02', '0,17 kg', '5', 'Medan', 'setengah', 'Jeruk'],
+  ['B03', '140', '7,5', 'malang', 'matang', 'Apel'],
+  ['B04', '320', '4,5', 'Garut', 'matang', 'Jeruk'],
+  ['b01', '150', '8', 'MALANG', 'matang', 'apel'],
+  ['B05', '-5', '7', 'Malang', 'setengah', 'Apel'],
+  ['B06', '190', '', 'Garut', 'mentah', 'Jeruk'],
+  ['B07', '130', '5', 'mdn', 'setengah', 'jeruk'],
+  ['B08', '180', '8,5', 'Mlg', 'matang', 'Apel'],
+  ['B02', '170', '5', 'medan', 'setengah', 'Jeruk'],
+  ['B09', '160', '90', 'Medan', 'mentah', 'Jeruk'],
+  ['B10', '125', '7,5', 'Malang', 'setengah', 'Apel'],
+  ['B11', '135', '4', 'Medan', 'mentah', 'Jeruk'],
+  ['B12', '175', '9', 'Malang', 'matang', 'Apel'],
+];
+const TEST = ['B03', 'B07', 'B09', 'B12'];
+const cap = (s) => s && s[0].toUpperCase() + s.slice(1).toLowerCase();
+const CITY = { Mlg: 'Malang', Mdn: 'Medan' };
+const RULES = [
+  ['Samakan huruf besar dan kecil', (r) => r.map((v, c) => (c === 0 ? v.toUpperCase() : c === 3 || c === 5 ? cap(v) : v))],
+  ['Samakan singkatan: Mlg, Mdn', (r) => r.map((v, c) => (c === 3 ? CITY[cap(v)] ?? v : v))],
+  ['Samakan satuan: kg jadi g', (r) => r.map((v, c) => (c === 1 && v.endsWith(' kg') ? String(Math.round(parseFloat(v.replace(',', '.')) * 1000)) : v))],
+];
+const TIDY = RAW.map((r) => RULES.reduce((x, [, f]) => f(x), r));
+const same = (a, b) => a.every((v, i) => v === b[i]);
+const isDup = (rows, i) => rows.findIndex((r) => same(r, rows[i])) < i;
+const n = (s) => (s === '' ? null : parseFloat(s.replace(',', '.')));
+const RIPE = ['mentah', 'setengah', 'matang'];
+const CITIES = ['Garut', 'Malang', 'Medan'];
+const CLEAN = TIDY.filter((_, i) => !isDup(TIDY, i)).map(([id, w, s, city, ripe, fruit]) => ({
+  id, city, ripe, fruit, w: n(w) > 0 ? n(w) : null, s: n(s) >= 1 && n(s) <= 10 ? n(s) : null,
+}));
+const train = CLEAN.filter((r) => !TEST.includes(r.id));
+const test = CLEAN.filter((r) => TEST.includes(r.id));
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const median = (a) => { a = [...a].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+const have = (rows, k) => rows.map((r) => r[k]).filter((v) => v !== null);
+const MED = { w: median(have(train, 'w')), s: median(have(train, 's')) };
+const filled = (r) => [r.w ?? MED.w, r.s ?? MED.s, RIPE.indexOf(r.ripe)];
+const STAT = [0, 1, 2].map((c) => { const v = train.map((r) => filled(r)[c]), u = mean(v); return { u, sd: Math.sqrt(mean(v.map((x) => (x - u) ** 2))), lo: Math.min(...v), hi: Math.max(...v) }; });
+const SCALE = [(v) => v, (v, c) => (v - STAT[c].lo) / (STAT[c].hi - STAT[c].lo), (v, c) => (v - STAT[c].u) / STAT[c].sd];
+const hot = (city) => CITIES.map((c) => +(c === city));
+const full = (r) => [...filled(r).map(SCALE[2]), ...hot(r.city)];
+function knn(rows, q, vec) {
+  const near = rows.map((r) => ({ id: r.id, fruit: r.fruit, d: Math.hypot(...vec(r).map((v, i) => v - vec(q)[i])) })).sort((a, b) => a.d - b.d).slice(0, 3);
+  return { near, guess: near.filter((r) => r.fruit === 'Apel').length > 1 ? 'Apel' : 'Jeruk' };
+}
+// quick patch: only the two number columns, rows that do not read as numbers are dropped, duplicates stay
+const patch = RAW.map(([id, w, s, , , fruit]) => ({ id: id.toUpperCase(), w: /kg/.test(w) ? null : n(w), s: n(s), fruit: cap(fruit) })).filter((r) => r.w !== null && r.s !== null);
+const naive = (id) => knn(patch.filter((r) => !TEST.includes(r.id)), patch.find((r) => r.id === id), (r) => [r.w, r.s]);
+const proper = (r) => knn(train, r, full);
+
+/* ---------- navigation ---------- */
+const slides = $$('.slide');
+const chapters = [['Masalah', 0], ['Bersihkan', 3], ['Bagi', 6], ['Ubah', 7], ['Rangkai', 10]];
+let current = 0;
+function addItem(list, html, target) {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.innerHTML = html;
+  b.onclick = () => show(target);
+  li.append(b);
+  list.append(li);
+}
+chapters.forEach(([name, from]) => addItem($('#nav'), name, from));
+slides.forEach((s, i) => addItem($('#menuList'), `<b>${String(i + 1).padStart(2, '0')}</b>${s.dataset.title}`, i));
+const mark = (bs, on) => bs.forEach((b, i) => (i === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+function show(i) {
+  current = Math.min(Math.max(i, 0), slides.length - 1);
+  slides.forEach((s, k) => s.classList.toggle('on', k === current));
+  slides[current].scrollTop = 0;
+  mark($$('#nav button'), chapters.findLastIndex(([, from]) => current >= from));
+  mark($$('#menuList button'), current);
+  $('#counter').textContent = `${current + 1} / ${slides.length}`;
+  $('#prev').disabled = current === 0;
+  $('#next').disabled = current === slides.length - 1;
+  toggleMenu(false);
+  history.replaceState(null, '', `#${current + 1}`);
+}
+function toggleMenu(open) {
+  $('#menu').hidden = !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+}
+$('#prev').onclick = () => show(current - 1);
+$('#next').onclick = () => show(current + 1);
+$('#menuBtn').onclick = () => toggleMenu($('#menu').hidden);
+$$('[data-go]').forEach((b) => (b.onclick = () => show(+b.dataset.go)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    // claims the key, so the toolbar does not also leave the page
+    if (!$('#menu').hidden) e.preventDefault();
+    return toggleMenu(false);
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') show(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(current - 1);
+});
+let touch;
+$('#deck').addEventListener('touchstart', (e) => (touch = e.target.closest('input, pre, .fig') ? null : e.touches[0]), { passive: true });
+$('#deck').addEventListener('touchend', (e) => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+
+/* ---------- cover: the word DATA as an isometric block ---------- */
+{
+  const word = (x, y, attr) => `<text transform="matrix(.866 .5 -.866 .5 ${x} ${y})" style="font:900 290px var(--head);letter-spacing:6px;${attr}">DATA</text>`;
+  const O = 'stroke:#3a0f1a;stroke-width:11;stroke-linejoin:round;paint-order:stroke;';
+  const X = 215, Y = 215, H = 150;
+  let s = '';
+  for (let i = 0; i <= 34; i++) s += word(X + i * 5, Y + H + i * 1.2, 'fill:#8db39e');
+  s += word(X, Y + H, `fill:#b9b3a8;${O}`);
+  for (let y = H; y > 0; y -= 2) s += word(X, Y + y, `fill:${y > 92 && y < 112 ? '#ffcf3a' : y > 87 && y < 117 ? '#3a0f1a' : '#e4ded2'}`);
+  $('#iso').innerHTML = s + word(X, Y, `fill:#fff;${O}`);
+}
+const CHIPS = [['0,17 kg', '170 g', 'Satuannya disamakan dengan baris lain.', 10, 8], ['mdn', 'Medan', 'Singkatan ditulis lengkap.', 64, 3], ['-5 g', 'kosong', 'Berat tidak mungkin minus, jadi dikosongkan dulu.', 82, 27], ['B01, B01', 'B01', 'Catatan ganda disisakan satu.', 44, 84]];
+$('#chips').innerHTML = CHIPS.map(([a, , , x, y], i) => `<button class="chip" style="left:${x}%;top:${y}%;animation-delay:-${i}s">${a}</button>`).join('');
+$$('.chip').forEach((b, i) => (b.onclick = () => {
+  b.classList.add('ok');
+  b.textContent = CHIPS[i][1];
+  $('#chipOut').textContent = $$('.chip.ok').length === CHIPS.length ? 'Bersih semua! Sekarang kita pelajari caranya.' : CHIPS[i][2];
+}));
+
+/* ---------- table ---------- */
+function table(el, rows, { cell = () => '', row = () => '', button } = {}) {
+  $(el).innerHTML = `<thead><tr>${COLS.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) =>
+    `<tr class="${row(i)}">${r.map((v, c) => { const t = button ? 'button' : 'span'; return `<td><${t} class="${cell(i, c)}" data-c="${i},${c}">${v || '(kosong)'}</${t}></td>`; }).join('')}</tr>`).join('')}</tbody>`;
+}
+
+/* ---------- 2 and 12: guesses for the four test fruits ---------- */
+const fruitCard = (r, res) => !res
+  ? `<div class="fruit">${use(r.fruit)}<h3>${r.id}</h3><span>Aslinya ${r.fruit.toLowerCase()}</span><span class="res">Belum ditebak</span></div>`
+  : `<div class="fruit ${res.guess === r.fruit ? 'y' : 'n'}">${use(r.fruit)}<h3>${r.id}, aslinya ${r.fruit.toLowerCase()}</h3><span>3 terdekat: ${res.near.map((x) => x.fruit.toLowerCase()).join(', ')}</span><span class="res">Ditebak ${res.guess.toLowerCase()}, ${res.guess === r.fruit ? 'benar' : 'salah'}</span></div>`;
+const right = (f) => test.filter((r) => f(r).guess === r.fruit).length;
+const byPatch = (r) => naive(r.id);
+$('#term').innerHTML = '&gt;&gt;&gt; model.fit(X_latih, y_latih)<br><i>menunggu...</i>';
+$('#rawFruits').innerHTML = test.map((r) => fruitCard(r)).join('');
+seg('#rawSeg', (i) => {
+  $('#term').innerHTML = i
+    ? `&gt;&gt;&gt; # buang kolom teks dan baris yang angkanya tidak terbaca<br>&gt;&gt;&gt; model.score(X_uji, y_uji)<br><i>${right(byPatch) / 4}</i>  # ${right(byPatch)} dari 4 benar`
+    : "&gt;&gt;&gt; model.fit(X_latih, y_latih)<br><em>ValueError: could not convert string to float: 'Malang'</em>";
+  $('#rawFruits').innerHTML = test.map((r) => fruitCard(r, i ? byPatch(r) : null)).join('');
+  $('#rawOut').textContent = i ? `Jalan, tapi semua ditebak apel: cuma ${right(byPatch)} dari 4 yang benar. Tidak ada pesan error, dan itu yang berbahaya.` : 'Model menolak. Ia cuma bisa berhitung, dan "Malang" bukan angka.';
+  cat('#rawCat', 'doubt');
+});
+
+/* ---------- 3: spot the problems ---------- */
+const KINDS = { fmt: ['Format tidak seragam', '#ffcf3a'], dup: ['Baris ganda', '#c9dcff'], nul: ['Kosong', '#e4d7f7'], bad: ['Nilai mustahil', '#c23a25'], rare: ['Langka, belum tentu salah', '#a9dcc6'] };
+const ODD = {};
+RAW.forEach((r, i) => r.forEach((v, c) => {
+  if (v === '') ODD[`${i},${c}`] = 'nul';
+  else if (v !== TIDY[i][c]) ODD[`${i},${c}`] = 'fmt';
+}));
+Object.assign(ODD, { '5,1': 'bad', '10,2': 'bad', '3,1': 'rare', '4,0': 'dup', '9,0': 'dup' });
+const WHY = { fmt: 'Artinya sama dengan baris lain, tapi ditulis berbeda.', dup: 'Kode ini sudah ada di atas. Buah yang sama tercatat dua kali.', nul: 'Tidak ada isinya. Model tidak tahu harus menghitung apa.', bad: 'Ini tidak mungkin terjadi, pasti salah catat.', rare: '320 gram memang berat, tapi jeruk besar itu ada. Jangan buru-buru dihapus.' };
+const found = new Set();
+function drawFind(msg) {
+  table('#tFind', RAW, { button: true, cell: (i, c) => (found.has(`${i},${c}`) ? ODD[`${i},${c}`] : '') });
+  $('#find').innerHTML = Object.entries(KINDS).map(([k, [name, color]]) => {
+    const all = Object.keys(ODD).filter((x) => ODD[x] === k);
+    return `<li><i style="--c:${color}"></i><span>${name}</span><b>${all.filter((x) => found.has(x)).length} / ${all.length}</b></li>`;
+  }).join('');
+  if (msg) $('#findOut').textContent = msg;
+}
+$('#tFind').onclick = (e) => {
+  const key = e.target.dataset.c;
+  if (!key) return;
+  if (ODD[key]) found.add(key);
+  drawFind(ODD[key] ? (found.size === Object.keys(ODD).length ? 'Ketemu semua! Sekarang kita bereskan satu per satu.' : WHY[ODD[key]]) : 'Yang ini wajar. Coba sel lain.');
+  $(`#tFind [data-c="${key}"]`).focus();
+};
+$('#findAll').onclick = () => { Object.keys(ODD).forEach((k) => found.add(k)); drawFind('Lima jenis masalah, dan tiap jenis butuh penanganan berbeda.'); };
+drawFind();
+
+/* ---------- 4: format rules ---------- */
+const ruleOn = [false, false, false];
+$('#fmtRules').innerHTML = RULES.map(([name], i) => `<button><b>${i + 1}</b>${name}</button>`).join('');
+function drawFmt() {
+  const rows = RAW.map((r) => RULES.reduce((x, [, f], i) => (ruleOn[i] ? f(x) : x), r));
+  table('#tFmt', rows, { cell: (i, c) => (rows[i][c] !== TIDY[i][c] ? 'fmt' : rows[i][c] !== RAW[i][c] ? 'rare' : '') });
+  $$('#fmtRules button').forEach((b, i) => b.setAttribute('aria-pressed', ruleOn[i]));
+  const cities = new Set(rows.map((r) => r[3])).size;
+  const left = rows.flat().filter((v, i) => v !== TIDY.flat()[i]).length;
+  $('#fmtOut').textContent = left ? `Komputer melihat ${cities} kota, padahal aslinya 3. Masih ada ${left} sel kuning yang belum rapi.` : 'Rapi! Tinggal 3 kota: Garut, Malang, dan Medan. Semua berat dalam gram.';
+}
+$$('#fmtRules button').forEach((b, i) => (b.onclick = () => { ruleOn[i] = !ruleOn[i]; drawFmt(); }));
+drawFmt();
+
+/* ---------- 5: duplicates ---------- */
+let tidy = 0, dropped = false;
+function drawDup() {
+  const rows = tidy ? TIDY : RAW, count = rows.filter((_, i) => isDup(rows, i)).length;
+  table('#tDup', rows, { row: (i) => (rows.filter((r) => same(r, rows[i])).length < 2 ? '' : `pair ${rows[i][0]} ${isDup(rows, i) ? `copy ${dropped ? 'gone' : ''}` : ''}`) });
+  $('#dupBtn').disabled = dropped || !count;
+  $('#dupOut').textContent = dropped ? '14 baris menjadi 12. Baris asli dipertahankan, duplikatnya dibuang.' : count ? `Ketemu ${count} duplikat. Warna sama berarti buah yang sama: B01 biru, B02 ungu.` : 'Komputer menemukan 0 duplikat, karena "b01" dan "B01" dianggap beda. Makanya format dirapikan dulu.';
+}
+seg('#dupSeg', (i) => { tidy = i; dropped = false; drawDup(); }, 0);
+$('#dupBtn').onclick = () => { dropped = true; drawDup(); };
+
+/* ---------- 6: impossible or rare ---------- */
+const JUDGE = [
+  { t: 'B05, berat', v: '-5 g', lo: -50, hi: 350, ok: [1, 350], x: -5, unit: 'g', f: 'Apel', a: 0, why: 'Berat tidak bisa minus. Kosongkan, nanti diisi di langkah berikutnya.' },
+  { t: 'B09, manis', v: '90', lo: 0, hi: 100, ok: [1, 10], x: 90, unit: '', f: 'Jeruk', a: 0, why: 'Skalanya mentok di 10. Jangan ditebak 9, karena jeruk lain cuma 4 sampai 5. Kosongkan.' },
+  { t: 'B04, berat', v: '320 g', lo: -50, hi: 350, ok: [1, 350], x: 320, unit: 'g', f: 'Jeruk', a: 1, why: 'Jauh dari yang lain, tapi jeruk sebesar ini ada. Pertahankan.' },
+];
+$('#odd').innerHTML = JUDGE.map((j, i) => {
+  const X = (v) => 30 + ((v - j.lo) / (j.hi - j.lo)) * 340;
+  return `<div class="panel"><div class="no"><span><b>${j.v}</b><br>${j.t}</span></div>
+  <div class="white pic"><svg viewBox="0 26 400 170" aria-hidden="true"><use href="#${j.f}" x="${X(j.x) - 38}" y="34" width="76" height="76"/>
+  <path d="M${X(j.x)} 114v24" stroke="#3a0f1a" stroke-width="4"/><path d="M30 146H370" stroke="#dbe5dc" stroke-width="14" stroke-linecap="round"/><path d="M${X(j.ok[0])} 146H${X(j.ok[1])}" stroke="#0f7a5f" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="${X(j.x)}" cy="146" r="11" fill="#ffcf3a" stroke="#3a0f1a" stroke-width="4"/><text x="${(X(j.ok[0]) + X(j.ok[1])) / 2}" y="186" text-anchor="middle">${j.t.endsWith('manis') ? 'skala 1 - 10' : 'rentang yang mungkin'}</text></svg></div>
+  <div class="pick"><button>Mustahil</button><button>Langka</button></div><p class="say" aria-live="polite"></p></div>`;
+}).join('');
+const judged = {};
+$$('#odd .panel').forEach((card, i) => {
+  const bs = [...card.querySelectorAll('.pick button')];
+  bs.forEach((b, k) => (b.onclick = () => {
+    press(bs, k);
+    judged[i] = k === JUDGE[i].a;
+    card.querySelector('.say').textContent = (judged[i] ? 'Tepat. ' : 'Kurang tepat. ') + JUDGE[i].why;
+    const ok = Object.values(judged).filter(Boolean).length;
+    cat('#oddCat', ok === 3 ? 'thumbs' : judged[i] ? 'happy' : 'doubt');
+    $('#oddOut').textContent = ok === 3 ? 'Tiga-tiganya tepat! Kuncinya: mungkin terjadi atau tidak, bukan besar atau kecil.' : 'Tanya dirimu: di dunia nyata, bisa terjadi tidak?';
+  }));
+});
+
+/* ---------- 7: split before computing ---------- */
+seg('#splitSeg', (i) => {
+  const rows = i ? train : CLEAN, m = median(have(rows, 'w'));
+  $('#tiles').innerHTML = CLEAN.map((r) => `<div class="tile ${TEST.includes(r.id) ? 'test' : ''} ${rows.includes(r) && r.w !== null ? 'used' : ''}">${use(r.fruit)}<span>${r.id}<b>${r.w === null ? 'kosong' : r.w + ' g'}</b></span></div>`).join('');
+  $('#medN').textContent = `${num(m)} g`;
+  $('#medT').textContent = `Median berat dari ${have(rows, 'w').length} buah. ` + (i ? 'Buah uji tidak ikut, jadi ujiannya tetap jujur.' : 'Buah uji ikut menentukan angkanya.');
+  $('#splitOut').textContent = i ? 'Aman. Angka dari data latih inilah yang nanti dipakai juga untuk data uji.' : 'Bocor! Model jadi tahu sedikit tentang soal ujian, dan nilainya bisa tampak lebih bagus dari aslinya.';
+  cat('#splitCat', i ? 'thumbs' : 'doubt');
+}, 0);
+
+/* ---------- 8: mean against median ---------- */
+function drawStrip() {
+  const out = +$('#outR').value, vals = have(train, 'w').map((v) => (v === 320 ? out : v));
+  const X = (v) => 50 + ((v - 100) / 500) * 660, m = mean(vals), md = median(vals);
+  const flag = (x, y, y2, color, t, fg) => `<path d="M${x} ${y}V${y2}" stroke="${color}" stroke-width="5"/><rect x="${x - 88}" y="${y - (y < 165 ? 42 : 0)}" width="176" height="42" rx="9" fill="${color}"/><text x="${x}" y="${y - (y < 165 ? 15 : -27)}" text-anchor="middle" style="font-size:19px;fill:${fg}">${t}</text>`;
+  $('#outV').textContent = `${out} g`;
+  $('#strip').innerHTML = `<path d="M50 165H710" stroke="#dbe5dc" stroke-width="10" stroke-linecap="round"/>` +
+    [100, 200, 300, 400, 500, 600].map((v) => `<text x="${X(v)}" y="318" text-anchor="middle" style="fill:#5d5a55">${v}</text>`).join('') +
+    flag(Math.max(X(md), 98), 72, 165, '#0f7a5f', `Median ${num(md)} g`, '#fff') + flag(X(m), 240, 165, '#ffcf3a', `Rata-rata ${num(m)} g`, '#3a0f1a') +
+    train.filter((r) => r.w !== null).map((r) => { const v = r.id === 'B04' ? out : r.w; return `<circle cx="${X(v)}" cy="165" r="${r.id === 'B04' ? 16 : 10}" fill="${r.fruit === 'Apel' ? '#e0321f' : '#ff9d1c'}" stroke="#3a0f1a" stroke-width="3"/>` + (r.id === 'B04' ? `<text x="${X(v)}" y="138" text-anchor="middle">B04</text>` : ''); }).join('');
+  $('#outOut').textContent = `Rata-rata ikut tertarik ke ${num(m)} g, median tetap ${num(md)} g. Jadi B05 kita isi ${num(MED.w)} g.`;
+}
+$('#outR').oninput = drawStrip;
+drawStrip();
+
+/* ---------- 9: encoding ---------- */
+let eCol = 0, eWay = 0;
+function drawEnc() {
+  const names = eCol ? RIPE : CITIES, good = eCol !== eWay;
+  $('#encT').innerHTML = eWay
+    ? `<tr><th></th>${names.map((v) => `<th>${v}</th>`).join('')}</tr>` + names.map((v, i) => `<tr><th>${v}</th>${names.map((_, k) => `<td class="${i === k ? 'on' : ''}">${+(i === k)}</td>`).join('')}</tr>`).join('')
+    : `<tr><th></th><th>Angka</th></tr>` + names.map((v, i) => `<tr><th>${v}</th><td class="on">${i}</td></tr>`).join('');
+  const P = eWay ? [[200, 70], [70, 280], [330, 280]] : [[60, 190], [200, 190], [340, 190]];
+  const link = (a, b, d, bend = 0) => { const [x1, y1] = P[a], [x2, y2] = P[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - bend; return `<path d="M${x1} ${y1}Q${mx} ${my - bend} ${x2} ${y2}" fill="none" stroke="#e2533c" stroke-width="5"/><g transform="translate(${mx} ${my})"><rect x="-32" y="-17" width="64" height="34" rx="8" fill="#ffcf3a"/><text text-anchor="middle" y="6">${d}</text></g>`; };
+  const d = eWay ? num(Math.SQRT2, 2) : 1;
+  $('#encS').innerHTML = `<text x="200" y="24" text-anchor="middle" style="fill:#5d5a55">Jarak antar kategori</text>` + link(0, 1, d) + link(1, 2, d) + link(0, 2, eWay ? d : 2, eWay ? 0 : 65) +
+    P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="13" fill="#3a0f1a"/><text x="${x}" y="${y === 70 ? 50 : y + 40}" text-anchor="middle" style="font-size:19px">${names[i]}</text>`).join('');
+  $('#encOut').textContent = [['Salah kaprah: Garut jadi dua kali lebih jauh dari Medan dibanding dari Malang, padahal cuma urutan abjad.', 'Cocok. Semua kota berjarak sama, tidak ada yang lebih besar.'], ['Cocok. Mentah memang lebih dekat ke setengah daripada ke matang.', 'Bisa, tapi urutannya hilang: mentah jadi sama jauhnya ke setengah dan ke matang.']][eCol][eWay];
+  cat('#encCat', good ? 'thumbs' : 'doubt');
+}
+seg('#encCol', (i) => { eCol = i; drawEnc(); }, 0);
+seg('#encWay', (i) => { eWay = i; drawEnc(); }, 0);
+
+/* ---------- 10: scaling ---------- */
+const q = test.find((r) => r.id === 'B07');
+$('#sc').innerHTML = `<g id="scL"></g>` + [...train, q].map((r) => `<g class="mv" data-id="${r.id}">${r === q ? '<circle r="21" fill="none" stroke="#3a0f1a" stroke-width="4" stroke-dasharray="6 5"/>' : ''}<circle r="${r === q ? 13 : 11}" fill="${r === q ? '#ffcf3a' : r.fruit === 'Apel' ? '#e0321f' : '#ff9d1c'}" stroke="#3a0f1a" stroke-width="3"/>${r === q ? '<text x="-28" y="6" text-anchor="end">B07</text>' : ''}</g>`).join('') +
+  `<text x="690" y="412" text-anchor="end" style="fill:#5d5a55">makin berat →</text><text x="10" y="22" style="fill:#5d5a55">↑ makin manis</text><g transform="translate(470 18)"><circle r="8" cx="0" cy="-2" fill="#e0321f"/><text x="16" y="4">Apel</text><circle r="8" cx="84" cy="-2" fill="#ff9d1c"/><text x="100" y="4">Jeruk</text></g>`;
+seg('#scSeg', (i) => {
+  const vec = (r) => filled(r).slice(0, 2).map(SCALE[i]);
+  const pts = [...train, q].map(vec), mid = (c) => (Math.min(...pts.map((p) => p[c])) + Math.max(...pts.map((p) => p[c]))) / 2;
+  // same pixels per unit on both axes, so what looks near is near
+  const k = [3, 330, 112][i], at = (r) => { const p = vec(r); return [350 + (p[0] - mid(0)) * k, 210 - (p[1] - mid(1)) * k]; };
+  [...train, q].forEach((r) => ($(`#sc [data-id="${r.id}"]`).style.transform = `translate(${at(r).map((v) => v + 'px').join()})`));
+  const res = knn(train, q, vec), [x, y] = at(q);
+  $('#scL').innerHTML = res.near.map((r) => { const [a, b] = at(train.find((t) => t.id === r.id)); return `<path d="M${x} ${y}L${a} ${b}" stroke="#3a0f1a" stroke-width="4"/>`; }).join('');
+  const ok = res.guess === q.fruit;
+  $('#scNear').innerHTML = res.near.map((r) => `<div><b>${r.id}, ${r.fruit.toLowerCase()}</b>jarak ${num(r.d, 2)}</div>`).join('') + `<div><b>Ditebak ${res.guess.toLowerCase()}</b>${ok ? 'Benar' : 'Salah'}, 2 dari 3 terdekat</div>`;
+  $('#scOut').textContent = ['Semua titik nyaris segaris. Beda manis hampir tidak terlihat, jadi yang terpilih cuma yang beratnya mirip.', 'Tiap kolom ditarik ke rentang 0 sampai 1. Tapi si 320 g memakai ujung kanan, jadi buah lain berdesakan di kiri.', 'Tiap kolom digeser agar rata-ratanya 0 dan simpangan bakunya 1. Berat dan manis kini setara.'][i];
+  cat('#scCat', ok ? 'thumbs' : 'doubt');
+}, 0);
+
+/* ---------- 11: pipeline ---------- */
+const CODE = [
+  ['', 'ubah = ColumnTransformer(['], ['', '    ("angka", make_pipeline('], ['0', '        SimpleImputer(strategy="median"),'], ['2', '        StandardScaler()), ["berat", "manis"]),'],
+  ['', '    ("urut", make_pipeline('], ['1', '        OrdinalEncoder(categories=[["mentah", "setengah", "matang"]]),'], ['2', '        StandardScaler()), ["matang"]),'],
+  ['1', '    ("setara", OneHotEncoder(handle_unknown="ignore"), ["asal"]),'], ['', '])'], ['', 'model = Pipeline(['], ['', '    ("ubah", ubah),'], ['3', '    ("knn", KNeighborsClassifier(n_neighbors=3)),'], ['', '])'],
+  ['', 'model.fit(X_latih, y_latih)       # belajar dari data latih'], ['3', 'model.predict(X_uji)              # data uji hanya diubah, lalu ditebak'],
+];
+$('#code').innerHTML = CODE.map(([s, t]) => `<span data-s="${s}">${t.replace(/</g, '&lt;')}</span>`).join('');
+$('#pipeSteps').innerHTML = ['Isi yang kosong', 'Kategori jadi angka', 'Samakan skala', 'Tebak'].map((t, i) => `<button><b>${i + 1}</b>${t}</button>`).join('');
+seg('#pipeSteps', (i) => {
+  const b = test.find((r) => r.id === 'B09'), f = filled(b), z = f.map(SCALE[2]), res = proper(b), h = hot(b.city);
+  $$('#code span').forEach((s) => s.classList.toggle('on', s.dataset.s === String(i)));
+  const names = i ? ['Berat', 'Manis', 'Matang', ...CITIES] : ['Berat', 'Manis', 'Matang', 'Asal'];
+  const vals = [[f[0], num(f[1]), b.ripe, b.city], [f[0], num(f[1]), f[2], ...h], [...z.map((v) => num(v, 2)), ...h], [...z.map((v) => num(v, 2)), ...h]][i];
+  const chg = [[1], [2, 3, 4, 5], [0, 1, 2], []][i];
+  $('#vec').innerHTML = vals.map((v, k) => `<div class="${chg.includes(k) ? 'chg' : ''}"><small>${names[k]}</small>${v}</div>`).join('');
+  $('#pipeOut').textContent = [`Manis B09 kosong, diisi ${num(MED.s)}: median manis dari data latih.`, 'Mentah menjadi 0. Medan menjadi tiga kolom: 0, 0, 1.', 'Berat, manis, dan matang kini berskala setara. One-hot sudah 0 dan 1, jadi dibiarkan.', `Tiga terdekat: ${res.near.map((r) => `${r.id} ${r.fruit.toLowerCase()}`).join(', ')}. B09 ditebak ${res.guess.toLowerCase()}, benar.`][i];
+}, 0);
+
+/* ---------- 12: before and after ---------- */
+seg('#endSeg', (i) => {
+  const f = i ? proper : byPatch, k = right(f);
+  $('#endFruits').innerHTML = test.map((r) => fruitCard(r, f(r))).join('');
+  $('#score').innerHTML = `${k} <small>dari 4 benar</small>`;
+  $('#endOut').textContent = i ? 'Modelnya tidak diganti sama sekali. Yang berubah cuma datanya.' : 'Kota dan kematangan dibuang, berat menang sendiri, duplikat dapat suara ganda.';
+  cat('#endCat', i ? 'cheer' : 'doubt');
+}, 1);
+
+/* ---------- 13: quiz ---------- */
+const QUIZ = [
+  ['Kenapa format dirapikan sebelum mencari duplikat?', ['Supaya tabel enak dilihat', 'Supaya baris yang sama benar-benar terbaca sama', 'Supaya jumlah baris bertambah'], 1, '"b01" dan "B01" dianggap beda sampai tulisannya disamakan.'],
+  ['Umur pelanggan tercatat 212 tahun. Apa yang dilakukan?', ['Kosongkan, lalu isi nanti', 'Biarkan, mungkin cuma langka', 'Ganti jadi 21 karena pasti salah ketik'], 0, 'Itu mustahil. Tapi menebak 21 sama saja mengarang data.'],
+  ['Median untuk mengisi data kosong dihitung dari mana?', ['Semua data', 'Data uji', 'Data latih saja'], 2, 'Kalau data uji ikut dihitung, terjadi data leakage.'],
+  ['Kolom merek HP: A, B, C. Encoding yang cocok?', ['Nomor urut 0, 1, 2', 'One-hot'], 1, 'Merek tidak punya urutan, jadi jaraknya harus sama.'],
+  ['Model mana yang paling butuh scaling?', ['Decision tree', 'Random forest', 'k-NN'], 2, 'k-NN menghitung jarak, jadi kolom berangka besar bisa mendominasi.'],
+];
+let qi = 0, points = 0;
+function ask() {
+  const [text, opts, answer, why] = QUIZ[qi];
+  $('#qCount').textContent = `Soal ${qi + 1} dari ${QUIZ.length}`;
+  $('#question').textContent = text;
+  $('#quizOut').textContent = '';
+  $('#quizNext').disabled = true;
+  $('#quizNext').textContent = qi === QUIZ.length - 1 ? 'Lihat hasil' : 'Soal berikutnya';
+  cat('#quizCat', 'think');
+  $('#options').innerHTML = opts.map((o, i) => `<button data-letter="${'ABC'[i]}">${o}</button>`).join('');
+  $$('#options button').forEach((b, i, all) => (b.onclick = () => {
+    all.forEach((x) => (x.disabled = true));
+    all[answer].classList.add('right');
+    if (i !== answer) b.classList.add('wrong'); else points++;
+    $('#quizOut').textContent = (i === answer ? 'Benar. ' : 'Belum tepat. ') + why;
+    cat('#quizCat', i === answer ? 'happy' : 'doubt');
+    $('#quizNext').disabled = false;
+  }));
+}
+$('#quizNext').onclick = () => {
+  if (qi < QUIZ.length - 1) { qi++; return ask(); }
+  if (qi === QUIZ.length) { qi = points = 0; return ask(); }
+  qi = QUIZ.length;
+  $('#qCount').textContent = 'Selesai';
+  $('#question').textContent = `${points} dari ${QUIZ.length} benar`;
+  $('#options').innerHTML = '';
+  $('#quizOut').textContent = points === QUIZ.length ? 'Sempurna! Miko bangga.' : 'Slide yang terkait bisa kamu buka lagi lewat daftar slide.';
+  $('#quizNext').textContent = 'Ulangi kuis';
+  cat('#quizCat', points > 3 ? 'adore' : 'wink');
+};
+ask();
+
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+<script src="/material-toolbar.js" data-themes="{&quot;catppuccin&quot;:{&quot;bg&quot;:&quot;#1e1e2e&quot;,&quot;bg-alt&quot;:&quot;#181825&quot;,&quot;fg&quot;:&quot;#cdd6f4&quot;,&quot;fg-muted&quot;:&quot;#a6adc8&quot;,&quot;border&quot;:&quot;#313244&quot;,&quot;accent&quot;:&quot;#cba6f7&quot;,&quot;accent-fg&quot;:&quot;#1e1e2e&quot;},&quot;terminal&quot;:{&quot;bg&quot;:&quot;#0a0a0a&quot;,&quot;bg-alt&quot;:&quot;#111111&quot;,&quot;fg&quot;:&quot;#d4d4d4&quot;,&quot;fg-muted&quot;:&quot;#8a8a8a&quot;,&quot;border&quot;:&quot;#262626&quot;,&quot;accent&quot;:&quot;#4ade80&quot;,&quot;accent-fg&quot;:&quot;#052e12&quot;},&quot;tokyo-night&quot;:{&quot;bg&quot;:&quot;#1a1b26&quot;,&quot;bg-alt&quot;:&quot;#16161e&quot;,&quot;fg&quot;:&quot;#c0caf5&quot;,&quot;fg-muted&quot;:&quot;#565f89&quot;,&quot;border&quot;:&quot;#292e42&quot;,&quot;accent&quot;:&quot;#7aa2f7&quot;,&quot;accent-fg&quot;:&quot;#16161e&quot;},&quot;dracula&quot;:{&quot;bg&quot;:&quot;#282a36&quot;,&quot;bg-alt&quot;:&quot;#21222c&quot;,&quot;fg&quot;:&quot;#f8f8f2&quot;,&quot;fg-muted&quot;:&quot;#6272a4&quot;,&quot;border&quot;:&quot;#44475a&quot;,&quot;accent&quot;:&quot;#bd93f9&quot;,&quot;accent-fg&quot;:&quot;#1e1f29&quot;},&quot;nord&quot;:{&quot;bg&quot;:&quot;#2e3440&quot;,&quot;bg-alt&quot;:&quot;#272c36&quot;,&quot;fg&quot;:&quot;#e5e9f0&quot;,&quot;fg-muted&quot;:&quot;#9aa5ba&quot;,&quot;border&quot;:&quot;#3b4252&quot;,&quot;accent&quot;:&quot;#88c0d0&quot;,&quot;accent-fg&quot;:&quot;#1b1f27&quot;},&quot;gruvbox&quot;:{&quot;bg&quot;:&quot;#282828&quot;,&quot;bg-alt&quot;:&quot;#1d2021&quot;,&quot;fg&quot;:&quot;#ebdbb2&quot;,&quot;fg-muted&quot;:&quot;#a89984&quot;,&quot;border&quot;:&quot;#3c3836&quot;,&quot;accent&quot;:&quot;#fe8019&quot;,&quot;accent-fg&quot;:&quot;#1d2021&quot;},&quot;one-dark&quot;:{&quot;bg&quot;:&quot;#282c34&quot;,&quot;bg-alt&quot;:&quot;#21252b&quot;,&quot;fg&quot;:&quot;#abb2bf&quot;,&quot;fg-muted&quot;:&quot;#5c6370&quot;,&quot;border&quot;:&quot;#3a3f4b&quot;,&quot;accent&quot;:&quot;#61afef&quot;,&quot;accent-fg&quot;:&quot;#1b1d23&quot;},&quot;solarized&quot;:{&quot;bg&quot;:&quot;#002b36&quot;,&quot;bg-alt&quot;:&quot;#073642&quot;,&quot;fg&quot;:&quot;#839496&quot;,&quot;fg-muted&quot;:&quot;#586e75&quot;,&quot;border&quot;:&quot;#0a3b47&quot;,&quot;accent&quot;:&quot;#268bd2&quot;,&quot;accent-fg&quot;:&quot;#002b36&quot;},&quot;kanagawa&quot;:{&quot;bg&quot;:&quot;#1f1f28&quot;,&quot;bg-alt&quot;:&quot;#16161d&quot;,&quot;fg&quot;:&quot;#dcd7ba&quot;,&quot;fg-muted&quot;:&quot;#727169&quot;,&quot;border&quot;:&quot;#2a2a37&quot;,&quot;accent&quot;:&quot;#7e9cd8&quot;,&quot;accent-fg&quot;:&quot;#1f1f28&quot;},&quot;rose-pine&quot;:{&quot;bg&quot;:&quot;#191724&quot;,&quot;bg-alt&quot;:&quot;#1f1d2e&quot;,&quot;fg&quot;:&quot;#e0def4&quot;,&quot;fg-muted&quot;:&quot;#6e6a86&quot;,&quot;border&quot;:&quot;#26233a&quot;,&quot;accent&quot;:&quot;#c4a7e7&quot;,&quot;accent-fg&quot;:&quot;#191724&quot;},&quot;vesper&quot;:{&quot;bg&quot;:&quot;#101010&quot;,&quot;bg-alt&quot;:&quot;#171717&quot;,&quot;fg&quot;:&quot;#ffffff&quot;,&quot;fg-muted&quot;:&quot;#8a8a8a&quot;,&quot;border&quot;:&quot;#262626&quot;,&quot;accent&quot;:&quot;#ffc799&quot;,&quot;accent-fg&quot;:&quot;#101010&quot;},&quot;catppuccin-latte&quot;:{&quot;bg&quot;:&quot;#eff1f5&quot;,&quot;bg-alt&quot;:&quot;#e6e9ef&quot;,&quot;fg&quot;:&quot;#4c4f69&quot;,&quot;fg-muted&quot;:&quot;#6c6f85&quot;,&quot;border&quot;:&quot;#ccd0da&quot;,&quot;accent&quot;:&quot;#8839ef&quot;,&quot;accent-fg&quot;:&quot;#eff1f5&quot;},&quot;terminal-light&quot;:{&quot;bg&quot;:&quot;#fafafa&quot;,&quot;bg-alt&quot;:&quot;#f6f6f6&quot;,&quot;fg&quot;:&quot;#171717&quot;,&quot;fg-muted&quot;:&quot;#737373&quot;,&quot;border&quot;:&quot;#e5e5e5&quot;,&quot;accent&quot;:&quot;#16a34a&quot;,&quot;accent-fg&quot;:&quot;#fafafa&quot;},&quot;tokyo-day&quot;:{&quot;bg&quot;:&quot;#e1e2e7&quot;,&quot;bg-alt&quot;:&quot;#d5d6db&quot;,&quot;fg&quot;:&quot;#343b58&quot;,&quot;fg-muted&quot;:&quot;#6172b0&quot;,&quot;border&quot;:&quot;#c4c8da&quot;,&quot;accent&quot;:&quot;#34548a&quot;,&quot;accent-fg&quot;:&quot;#e1e2e7&quot;},&quot;gruvbox-light&quot;:{&quot;bg&quot;:&quot;#fbf1c7&quot;,&quot;bg-alt&quot;:&quot;#f2e5bc&quot;,&quot;fg&quot;:&quot;#3c3836&quot;,&quot;fg-muted&quot;:&quot;#7c6f64&quot;,&quot;border&quot;:&quot;#ebdbb2&quot;,&quot;accent&quot;:&quot;#af3a03&quot;,&quot;accent-fg&quot;:&quot;#fbf1c7&quot;},&quot;one-light&quot;:{&quot;bg&quot;:&quot;#fafafa&quot;,&quot;bg-alt&quot;:&quot;#f0f0f0&quot;,&quot;fg&quot;:&quot;#383a42&quot;,&quot;fg-muted&quot;:&quot;#a0a1a7&quot;,&quot;border&quot;:&quot;#e5e5e6&quot;,&quot;accent&quot;:&quot;#4078f2&quot;,&quot;accent-fg&quot;:&quot;#fafafa&quot;},&quot;solarized-light&quot;:{&quot;bg&quot;:&quot;#fdf6e3&quot;,&quot;bg-alt&quot;:&quot;#eee8d5&quot;,&quot;fg&quot;:&quot;#657b83&quot;,&quot;fg-muted&quot;:&quot;#93a1a1&quot;,&quot;border&quot;:&quot;#e4ddc8&quot;,&quot;accent&quot;:&quot;#268bd2&quot;,&quot;accent-fg&quot;:&quot;#fdf6e3&quot;},&quot;kanagawa-lotus&quot;:{&quot;bg&quot;:&quot;#f4ecd8&quot;,&quot;bg-alt&quot;:&quot;#eaddb7&quot;,&quot;fg&quot;:&quot;#43436c&quot;,&quot;fg-muted&quot;:&quot;#8a8980&quot;,&quot;border&quot;:&quot;#ddd0aa&quot;,&quot;accent&quot;:&quot;#4d699b&quot;,&quot;accent-fg&quot;:&quot;#f4ecd8&quot;},&quot;rose-pine-dawn&quot;:{&quot;bg&quot;:&quot;#faf4ed&quot;,&quot;bg-alt&quot;:&quot;#fffaf3&quot;,&quot;fg&quot;:&quot;#575279&quot;,&quot;fg-muted&quot;:&quot;#797593&quot;,&quot;border&quot;:&quot;#f2e9e1&quot;,&quot;accent&quot;:&quot;#907aa9&quot;,&quot;accent-fg&quot;:&quot;#575279&quot;}}" data-md="/materials/machine-learning/data-preprocessing.md" defer></script>
+</body>
+</html>

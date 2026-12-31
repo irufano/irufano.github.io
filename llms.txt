@@ -43,6 +43,8 @@
 
 ## Materials
 
+- [02 - Exploratory Data Analysis](https://irufano.is-a.dev/materials/machine-learning/exploratory-data-analysis.md): Menyelidiki 160 buah bareng Miko si kucing: ringkasan tabel, histogram, boxplot, korelasi dan jebakannya, sampai mengubah temuan EDA jadi tindakan.
+- [03 - Data Preprocessing](https://irufano.is-a.dev/materials/machine-learning/data-preprocessing.md): Bereskan satu tabel kotor bareng Miko si kucing sampai siap dilatih: format, duplikat, nilai mustahil, bagi data, isi kosong, encoding, scaling, dan Pipeline.
 - [03 - Database Scaling: Saat Satu Database Tidak Cukup](https://irufano.is-a.dev/materials/system-design/database-scaling.md): Pendalaman scaling database lewat simulasi interaktif: index, N+1, connection pool, read replica, failover, partisi, sharding, shard key, dan consistent hashing.
 - [02 - Caching: Ngebut Tanpa Bikin Data Basi](https://irufano.is-a.dev/materials/system-design/caching.md): Pendalaman caching lewat simulasi interaktif: lapisan cache, strategi baca dan tulis, eviction, TTL, invalidasi, stampede, penetration, avalanche, dan hot key.
 - [01 - System Design 101](https://irufano.is-a.dev/materials/system-design/system-design-101.md): Belajar dasar system design lewat analogi warung kopi dan simulasi interaktif: scaling, load balancer, cache, database, queue, sampai CAP theorem.
