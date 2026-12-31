@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
-import { getAllCategories, getAllPosts } from '$lib/server/posts';
-import { getAllMaterials } from '$lib/server/materials';
-import { absoluteUrl, SITE_NAME } from '$lib/seo';
+import { getAllCategories, getAllPosts } from '#lib/server/posts.ts';
+import { getAllMaterials } from '#lib/server/materials.ts';
+import { absoluteUrl, SITE_NAME } from '#lib/seo.ts';
 
 export const prerender = true;
 

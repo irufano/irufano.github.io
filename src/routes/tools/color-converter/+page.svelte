@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Color Converter - Tools - irufano';
 	const description =
@@ -19,8 +19,8 @@
 		contrastRatio,
 		type Rgb,
 		type Hsl
-	} from '$lib/utils/color';
-	import { colorConverterState } from '$lib/state/color-converter.svelte';
+	} from '#lib/utils/color.ts';
+	import { colorConverterState } from '#lib/state/color-converter.svelte.ts';
 
 	let r = $state(colorConverterState.r);
 	let g = $state(colorConverterState.g);

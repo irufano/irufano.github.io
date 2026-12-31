@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Invisible Character Detector - Tools - irufano';
 	const description =
@@ -8,20 +8,20 @@
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import Wand2 from 'lucide-svelte/icons/wand-2';
 	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
 	import {
 		invisibleCharactersState as detector,
 		INVISIBLE_EXAMPLE
-	} from '$lib/state/invisible-characters.svelte';
+	} from '#lib/state/invisible-characters.svelte.ts';
 	import {
 		CHARACTER_CATEGORIES,
 		cleanText,
 		countCharacters,
 		inspectText,
 		type CharacterCategory
-	} from '$lib/utils/invisible-characters';
+	} from '#lib/utils/invisible-characters.ts';
 
 	const CATEGORIES = Object.entries(CHARACTER_CATEGORIES) as [CharacterCategory, string][];
 

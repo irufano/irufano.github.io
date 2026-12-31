@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Base64 Image Converter - Tools - irufano';
 	const description =
@@ -22,7 +22,7 @@
 		IMAGE_MIME_OPTIONS,
 		type ImageMode,
 		type ImageOutputFormat
-	} from '$lib/state/base64-image.svelte';
+	} from '#lib/state/base64-image.svelte.ts';
 
 	let mode = $state<ImageMode>(base64ImageState.mode);
 	let outputFormat = $state<ImageOutputFormat>(base64ImageState.outputFormat);

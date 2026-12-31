@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Markdown Viewer - Tools - irufano';
 	const description =
@@ -14,11 +14,11 @@
 	import Download from 'lucide-svelte/icons/download';
 	import Maximize2 from 'lucide-svelte/icons/maximize-2';
 	import X from 'lucide-svelte/icons/x';
-	import { mdViewerState, MD_EXAMPLE, type ViewMode } from '$lib/state/md-viewer.svelte';
-	import { renderMarkdown } from '$lib/markdown';
-	import { renderMermaidBlocks } from '$lib/client/mermaid';
-	import MdViewerToc, { mdToc, type MdTocItem } from '$lib/components/MdViewerToc.svelte';
-	import '$lib/styles/post-content.css';
+	import { mdViewerState, MD_EXAMPLE, type ViewMode } from '#lib/state/md-viewer.svelte.ts';
+	import { renderMarkdown } from '#lib/markdown/index.ts';
+	import { renderMermaidBlocks } from '#lib/client/mermaid.ts';
+	import MdViewerToc, { mdToc, type MdTocItem } from '#lib/components/MdViewerToc.svelte';
+	import '#lib/styles/post-content.css';
 
 	const INDENT = '  ';
 

@@ -1,6 +1,6 @@
 <!-- Page title plus category filter, beside the posts and materials lists. -->
 <script lang="ts">
-	import type { CategorySummary } from '$lib/server/posts';
+	import type { CategorySummary } from '#lib/server/posts.ts';
 
 	interface Props {
 		title: string;

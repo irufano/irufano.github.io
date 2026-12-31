@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Certificate Decoder - Tools - irufano';
 	const description = 'Read the validity, domains, issuer, and fingerprints of an X.509 certificate.';
@@ -9,16 +9,16 @@
 	import FolderOpen from 'lucide-svelte/icons/folder-open';
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import Info from 'lucide-svelte/icons/info';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
 	import {
 		CERTIFICATE_EXAMPLE,
 		certificateDecoderState as tool
-	} from '$lib/state/certificate-decoder.svelte';
-	import { bytesToHex } from '$lib/utils/bytes';
-	import { readCertificates, toPem, type Certificate } from '$lib/utils/certificate';
-	import { formatInZone, formatRelative } from '$lib/utils/date';
+	} from '#lib/state/certificate-decoder.svelte.ts';
+	import { bytesToHex } from '#lib/utils/bytes.ts';
+	import { readCertificates, toPem, type Certificate } from '#lib/utils/certificate.ts';
+	import { formatInZone, formatRelative } from '#lib/utils/date.ts';
 
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 

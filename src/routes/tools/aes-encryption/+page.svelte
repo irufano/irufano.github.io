@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'AES Encryption - Tools - irufano';
 	const description =
@@ -20,7 +20,7 @@
 		aesEncryptionState,
 		type AesMode,
 		type AesKeySize
-	} from '$lib/state/aes-encryption.svelte';
+	} from '#lib/state/aes-encryption.svelte.ts';
 
 	type Mode = AesMode;
 	type KeySize = AesKeySize;

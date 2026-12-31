@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Base64 Encode/Decode - Tools - irufano';
 	const description = 'Encode text to Base64 or decode Base64 back to text.';
@@ -10,7 +10,7 @@
 	import Clipboard from 'lucide-svelte/icons/clipboard';
 	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import { base64State, type Base64Mode } from '$lib/state/base64.svelte';
+	import { base64State, type Base64Mode } from '#lib/state/base64.svelte.ts';
 
 	let input = $state(base64State.input);
 	let mode = $state<Base64Mode>(base64State.mode);

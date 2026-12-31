@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { EntryGenerator, PageServerLoad } from './$types';
-import { getPostBySlug, getPostParams } from '$lib/server/posts';
+import { getPostBySlug, getPostParams } from '#lib/server/posts.ts';
 
 export const prerender = true;
 

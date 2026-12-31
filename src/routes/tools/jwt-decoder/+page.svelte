@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'JWT Decoder - Tools - irufano';
 	const description = "Decode a JWT, inspect its claims, and verify its signature.";
@@ -12,20 +12,20 @@
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import CircleCheck from 'lucide-svelte/icons/circle-check';
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
 	import {
 		jwtDecoderState,
 		JWT_EXAMPLE,
 		JWT_EXAMPLE_SECRET
-	} from '$lib/state/jwt-decoder.svelte';
+	} from '#lib/state/jwt-decoder.svelte.ts';
 	import {
 		decodeJwt,
 		usesSharedSecret,
 		verifyJwt,
 		type JwtResult,
 		type JwtVerification
-	} from '$lib/utils/jwt';
+	} from '#lib/utils/jwt.ts';
 
 	let token = $state(jwtDecoderState.token);
 	let copiedHeader = $state(false);

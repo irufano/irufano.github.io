@@ -1,4 +1,4 @@
-import type { TableAlignment } from '$lib/state/table-md-generator.svelte';
+import type { TableAlignment } from '#lib/state/table-md-generator.svelte.ts';
 
 const DELIMITER_CANDIDATES = ['\t', ',', ';', '|'];
 

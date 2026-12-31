@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { extname } from 'node:path';
 import type { EntryGenerator, RequestHandler } from './$types';
-import { getMaterialFiles, readMaterialFile } from '$lib/server/materials';
+import { getMaterialFiles, readMaterialFile } from '#lib/server/materials.ts';
 
 export const prerender = true;
 

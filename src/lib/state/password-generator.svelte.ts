@@ -1,4 +1,4 @@
-import type { PassphraseOptions, PasswordOptions, SecretOptions } from '$lib/utils/password';
+import type { PassphraseOptions, PasswordOptions, SecretOptions } from '#lib/utils/password.ts';
 
 export type PasswordKind = 'password' | 'passphrase' | 'secret';
 

@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types';
-import { getAllPosts, getAllTags } from '$lib/server/posts';
-import { canonicalUrl, getAllMaterials } from '$lib/server/materials';
-import { TOOLS } from '$lib/tools';
-import { SITE_URL } from '$lib/seo';
+import { getAllPosts, getAllTags } from '#lib/server/posts.ts';
+import { canonicalUrl, getAllMaterials } from '#lib/server/materials.ts';
+import { TOOLS } from '#lib/tools.ts';
+import { SITE_URL } from '#lib/seo.ts';
 
 export const prerender = true;
 

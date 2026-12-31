@@ -1,17 +1,17 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Dice & Coin - Tools - irufano';
 	const description = 'Roll dice from d4 to d100 or flip coins, with totals and history.';
 
 	import Dice5 from 'lucide-svelte/icons/dice-5';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import Coin from '$lib/components/Coin.svelte';
-	import Die from '$lib/components/Die.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import { diceCoinState as dice, type DiceCoinMode, type DiceCoinThrow } from '$lib/state/dice-coin.svelte';
-	import { randomInt } from '$lib/utils/random';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import Coin from '#lib/components/Coin.svelte';
+	import Die from '#lib/components/Die.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import { diceCoinState as dice, type DiceCoinMode, type DiceCoinThrow } from '#lib/state/dice-coin.svelte.ts';
+	import { randomInt } from '#lib/utils/random.ts';
 
 	const SIDES = [4, 6, 8, 10, 12, 20, 100].map((value) => ({ value, label: `d${value}` }));
 	const MODES: { value: DiceCoinMode; label: string }[] = [

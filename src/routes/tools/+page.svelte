@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { TOOLS, groupToolsByCategory } from "$lib/tools";
-  import Seo from '$lib/components/Seo.svelte';
+  import { TOOLS, groupToolsByCategory } from "#lib/tools.ts";
+  import Seo from '#lib/components/Seo.svelte';
   import Search from "lucide-svelte/icons/search";
   import SearchX from "lucide-svelte/icons/search-x";
 

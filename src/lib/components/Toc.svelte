@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { TocItem } from '$lib/markdown';
-	import { TOC_ACTIVE_OFFSET } from '$lib/utils/scroll';
+	import type { TocItem } from '#lib/markdown/index.ts';
+	import { TOC_ACTIVE_OFFSET } from '#lib/utils/scroll.ts';
 
 	let { items, actions }: { items: TocItem[]; actions?: Snippet } = $props();
 	let activeId = $state<string | null>(null);

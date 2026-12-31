@@ -1,14 +1,14 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Aspect Ratio Calculator - Tools - irufano';
 	const description = 'Find the aspect ratio of a size and scale it to a new width or height.';
 
 	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import { aspectRatioState as ratioState } from '$lib/state/aspect-ratio.svelte';
-	import { round2, simplifyRatio } from '$lib/utils/aspect-ratio';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import { aspectRatioState as ratioState } from '#lib/state/aspect-ratio.svelte.ts';
+	import { round2, simplifyRatio } from '#lib/utils/aspect-ratio.ts';
 
 	const PRESETS = [
 		[16, 9, 1920, 1080],

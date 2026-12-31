@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Table MD Generator - Tools - irufano';
 	const description =
@@ -15,8 +15,8 @@
 		TABLE_EXAMPLE,
 		type TableDelimiter,
 		type TableAlignment
-	} from '$lib/state/table-md-generator.svelte';
-	import { detectDelimiter, parseDbeaver, parseDelimited, buildMarkdownTable } from '$lib/utils/markdown-table';
+	} from '#lib/state/table-md-generator.svelte.ts';
+	import { detectDelimiter, parseDbeaver, parseDelimited, buildMarkdownTable } from '#lib/utils/markdown-table.ts';
 
 	let input = $state(tableMdGeneratorState.input);
 	let delimiter = $state<TableDelimiter>(tableMdGeneratorState.delimiter);

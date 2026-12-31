@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getMarkdownParams, getMaterialMarkdown } from '$lib/server/materials';
+import { getMarkdownParams, getMaterialMarkdown } from '#lib/server/materials.ts';
 import type { EntryGenerator, RequestHandler } from './$types';
 
 export const prerender = true;

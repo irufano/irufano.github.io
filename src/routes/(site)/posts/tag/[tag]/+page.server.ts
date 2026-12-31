@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { EntryGenerator, PageServerLoad } from './$types';
-import { getPostsByTag, getTagBySlug, getTagParams } from '$lib/server/posts';
+import { getPostsByTag, getTagBySlug, getTagParams } from '#lib/server/posts.ts';
 
 export const prerender = true;
 

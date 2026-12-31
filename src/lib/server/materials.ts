@@ -13,8 +13,8 @@ import {
 	DEFAULT_OG_IMAGE_SIZE,
 	SITE_NAME,
 	SITE_URL
-} from '$lib/seo';
-import { slugify } from '$lib/utils/slug';
+} from '#lib/seo.ts';
+import { slugify } from '#lib/utils/slug.ts';
 import layoutCss from '../../routes/layout.css?raw';
 import type { CategorySummary } from './posts';
 

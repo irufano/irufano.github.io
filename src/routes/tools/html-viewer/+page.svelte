@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'HTML Viewer - Tools - irufano';
 	const description =
@@ -18,7 +18,7 @@
 	import Smartphone from 'lucide-svelte/icons/smartphone';
 	import Maximize2 from 'lucide-svelte/icons/maximize-2';
 	import X from 'lucide-svelte/icons/x';
-	import { htmlViewerState, HTML_STARTER, type ViewMode, type DeviceMode } from '$lib/state/html-viewer.svelte';
+	import { htmlViewerState, HTML_STARTER, type ViewMode, type DeviceMode } from '#lib/state/html-viewer.svelte.ts';
 
 	const INDENT = '  ';
 

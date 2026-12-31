@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte';
-	import Seo from '$lib/components/Seo.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Image Compressor - Tools - irufano';
 	const description =
@@ -10,12 +10,12 @@
 	import Download from 'lucide-svelte/icons/download';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
 	import {
 		imageCompressorState as settings,
 		IMAGE_COMPRESSOR_FORMATS
-	} from '$lib/state/image-compressor.svelte';
-	import { canvasToBlob, downloadBlob, loadImage } from '$lib/utils/image';
+	} from '#lib/state/image-compressor.svelte.ts';
+	import { canvasToBlob, downloadBlob, loadImage } from '#lib/utils/image.ts';
 
 	type Result = { blob: Blob; url: string; width: number; height: number; ext: string };
 

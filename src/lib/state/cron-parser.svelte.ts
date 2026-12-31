@@ -1,4 +1,4 @@
-import type { CronRepeat } from '$lib/utils/cron';
+import type { CronRepeat } from '#lib/utils/cron.ts';
 
 export const CRON_PRESETS = [
 	{ label: 'Every 5 minutes', expression: '*/5 * * * *' },

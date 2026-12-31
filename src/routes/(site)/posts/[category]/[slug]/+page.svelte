@@ -1,18 +1,18 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { formatDate } from "$lib/utils/date";
-  import { slugify } from "$lib/utils/slug";
-  import { renderMermaidBlocks } from "$lib/client/mermaid";
-  import { scrollToHeading } from "$lib/utils/scroll";
-  import Toc from "$lib/components/Toc.svelte";
+  import { formatDate } from "#lib/utils/date.ts";
+  import { slugify } from "#lib/utils/slug.ts";
+  import { renderMermaidBlocks } from "#lib/client/mermaid.ts";
+  import { scrollToHeading } from "#lib/utils/scroll.ts";
+  import Toc from "#lib/components/Toc.svelte";
   import Copy from "lucide-svelte/icons/copy";
   import Check from "lucide-svelte/icons/check";
   import X from "lucide-svelte/icons/x";
   import FileText from "lucide-svelte/icons/file-text";
-  import Footer from "$lib/components/Footer.svelte";
-  import "$lib/styles/post-content.css";
-  import Seo from "$lib/components/Seo.svelte";
-  import { SITE_URL, DEFAULT_OG_IMAGE } from "$lib/seo";
+  import Footer from "#lib/components/Footer.svelte";
+  import "#lib/styles/post-content.css";
+  import Seo from "#lib/components/Seo.svelte";
+  import { SITE_URL, DEFAULT_OG_IMAGE } from "#lib/seo.ts";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();

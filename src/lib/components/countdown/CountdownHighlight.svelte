@@ -2,7 +2,7 @@
 <script lang="ts">
 	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
 	import ChevronRight from 'lucide-svelte/icons/chevron-right';
-	import type { Highlight } from '$lib/state/countdown-timer.svelte';
+	import type { Highlight } from '#lib/state/countdown-timer.svelte.ts';
 
 	let {
 		title,

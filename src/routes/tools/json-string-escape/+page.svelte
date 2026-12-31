@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'JSON String Escaper - Tools - irufano';
 	const description =
@@ -18,7 +18,7 @@
 		JSON_STRING_ESCAPE_EXAMPLE,
 		type JsonStringMode,
 		type JsonIndent
-	} from '$lib/state/json-string-escape.svelte';
+	} from '#lib/state/json-string-escape.svelte.ts';
 
 	let input = $state(jsonStringEscapeState.input);
 	let mode = $state<JsonStringMode>(jsonStringEscapeState.mode);

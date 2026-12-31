@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Rich Text Editor - Tools - irufano';
 	const description = 'Format text visually with a WYSIWYG editor and copy the generated HTML.';
@@ -19,8 +19,8 @@
 	import Link2 from 'lucide-svelte/icons/link-2';
 	import Quote from 'lucide-svelte/icons/quote';
 	import RemoveFormatting from 'lucide-svelte/icons/remove-formatting';
-	import '$lib/styles/post-content.css';
-	import { richTextEditorState } from '$lib/state/rich-text-editor.svelte';
+	import '#lib/styles/post-content.css';
+	import { richTextEditorState } from '#lib/state/rich-text-editor.svelte.ts';
 
 	let html = $state(richTextEditorState.html);
 	let editorEl = $state<HTMLDivElement>();

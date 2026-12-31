@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'JSON YAML Converter - Tools - irufano';
 	const description = 'Convert JSON to YAML and YAML to JSON, with anchors and multiple documents.';
@@ -9,12 +9,12 @@
 	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import Info from 'lucide-svelte/icons/info';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import { jsonYamlState, JSON_YAML_EXAMPLES, type JsonYamlMode } from '$lib/state/json-yaml.svelte';
-	import { jsonToYaml, yamlToJson, type ConvertResult } from '$lib/utils/json-yaml';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import { jsonYamlState, JSON_YAML_EXAMPLES, type JsonYamlMode } from '#lib/state/json-yaml.svelte.ts';
+	import { jsonToYaml, yamlToJson, type ConvertResult } from '#lib/utils/json-yaml.ts';
 
 	const MODES: { value: JsonYamlMode; label: string }[] = [
 		{ value: 'json-to-yaml', label: 'JSON to YAML' },

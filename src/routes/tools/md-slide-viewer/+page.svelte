@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'MD Slide Viewer - Tools - irufano';
 	const description =
@@ -28,14 +28,14 @@
 		saveSlideViewerState,
 		type SlideTheme,
 		type ViewMode
-	} from '$lib/state/slide-viewer.svelte';
-	import { countdown, formatDurationLabel } from '$lib/state/countdown-timer.svelte';
-	import CountdownOverlay from '$lib/components/countdown/CountdownOverlay.svelte';
-	import CountdownSettings from '$lib/components/countdown/CountdownSettings.svelte';
-	import { renderMarkdown } from '$lib/markdown';
-	import { renderMermaidBlocks } from '$lib/client/mermaid';
-	import { formatDate } from '$lib/utils/date';
-	import '$lib/styles/post-content.css';
+	} from '#lib/state/slide-viewer.svelte.ts';
+	import { countdown, formatDurationLabel } from '#lib/state/countdown-timer.svelte.ts';
+	import CountdownOverlay from '#lib/components/countdown/CountdownOverlay.svelte';
+	import CountdownSettings from '#lib/components/countdown/CountdownSettings.svelte';
+	import { renderMarkdown } from '#lib/markdown/index.ts';
+	import { renderMermaidBlocks } from '#lib/client/mermaid.ts';
+	import { formatDate } from '#lib/utils/date.ts';
+	import '#lib/styles/post-content.css';
 
 	let { data }: { data: PageData } = $props();
 

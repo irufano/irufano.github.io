@@ -22,8 +22,8 @@
 		themeAnimations,
 		type CountdownPosition,
 		type CountdownStyle
-	} from '$lib/state/countdown-timer.svelte';
-	import { playYouTubeSequence } from '$lib/utils/youtube-sequence';
+	} from '#lib/state/countdown-timer.svelte.ts';
+	import { playYouTubeSequence } from '#lib/utils/youtube-sequence.ts';
 
 	let {
 		ondone = () => {},

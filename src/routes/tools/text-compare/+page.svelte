@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Text Compare - Tools - irufano';
 	const description = 'Compare two texts and see added, removed, and changed words highlighted.';
@@ -9,14 +9,14 @@
 	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
 	import CircleCheck from 'lucide-svelte/icons/circle-check';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
 	import {
 		textCompareState as compare,
 		TEXT_COMPARE_EXAMPLE,
 		type DiffView
-	} from '$lib/state/text-compare.svelte';
-	import { diffText, type DiffLine } from '$lib/utils/text-diff';
+	} from '#lib/state/text-compare.svelte.ts';
+	import { diffText, type DiffLine } from '#lib/utils/text-diff.ts';
 
 	type Side = 'left' | 'right';
 	type UnifiedRow = { kind: 'equal' | 'removed' | 'added'; left?: number; right?: number; line: DiffLine };

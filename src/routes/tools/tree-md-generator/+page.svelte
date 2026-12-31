@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Tree MD Generator - Tools - irufano';
 	const description =
@@ -16,7 +16,7 @@
 		TREE_EXAMPLE,
 		type TreeFormat,
 		type TreeSortMode
-	} from '$lib/state/tree-md-generator.svelte';
+	} from '#lib/state/tree-md-generator.svelte.ts';
 
 	const INDENT = '    ';
 

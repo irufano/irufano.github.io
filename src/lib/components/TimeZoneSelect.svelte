@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import { onMount } from 'svelte';
 
 	let { id, value = $bindable() }: { id: string; value: string } = $props();

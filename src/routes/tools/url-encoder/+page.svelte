@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'URL Encoder & Parser - Tools - irufano';
 	const description = 'Encode or decode URL text, or split a URL into parts and edit its query.';
@@ -10,11 +10,11 @@
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import Plus from 'lucide-svelte/icons/plus';
 	import X from 'lucide-svelte/icons/x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import { urlEncoderState as tool, URL_EXAMPLES, type UrlMode } from '$lib/state/url-encoder.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import { urlEncoderState as tool, URL_EXAMPLES, type UrlMode } from '#lib/state/url-encoder.svelte.ts';
 	import {
 		decodeUrl,
 		encodeUrl,
@@ -24,7 +24,7 @@
 		type QueryParam,
 		type UrlCodecOptions,
 		type UrlCodecResult
-	} from '$lib/utils/url';
+	} from '#lib/utils/url.ts';
 
 	const MODES: { value: UrlMode; label: string }[] = [
 		{ value: 'encode', label: 'Encode' },

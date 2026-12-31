@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import { countdown, parseRedirectUrl } from '$lib/state/countdown-timer.svelte';
-	import CountdownOverlay from '$lib/components/countdown/CountdownOverlay.svelte';
-	import CountdownSettings from '$lib/components/countdown/CountdownSettings.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { countdown, parseRedirectUrl } from '#lib/state/countdown-timer.svelte.ts';
+	import CountdownOverlay from '#lib/components/countdown/CountdownOverlay.svelte';
+	import CountdownSettings from '#lib/components/countdown/CountdownSettings.svelte';
 
 	const title = 'Countdown Timer - Tools - irufano';
 	const description =

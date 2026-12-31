@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import BorderGrid from '$lib/components/BorderGrid.svelte';
-	import Navbar from '$lib/components/Navbar.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+	import BorderGrid from '#lib/components/BorderGrid.svelte';
+	import Navbar from '#lib/components/Navbar.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 
 	let isNotFound = $derived(page.status === 404);
 	let title = $derived(isNotFound ? 'Page Not Found' : 'Something Went Wrong');

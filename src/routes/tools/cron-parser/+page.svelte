@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Cron Parser - Tools - irufano';
 	const description = 'Explain a cron expression in plain English, or build one from a date and time.';
@@ -7,15 +7,15 @@
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import Info from 'lucide-svelte/icons/info';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import TimeZoneSelect from '$lib/components/TimeZoneSelect.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import Select from '$lib/components/Select.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import { cronParserState, CRON_PRESETS } from '$lib/state/cron-parser.svelte';
-	import { formatInZone, formatRelative } from '$lib/utils/date';
-	import { parseCron, toCron, type CronRepeat } from '$lib/utils/cron';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import TimeZoneSelect from '#lib/components/TimeZoneSelect.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import { cronParserState, CRON_PRESETS } from '#lib/state/cron-parser.svelte.ts';
+	import { formatInZone, formatRelative } from '#lib/utils/date.ts';
+	import { parseCron, toCron, type CronRepeat } from '#lib/utils/cron.ts';
 
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 	const inputClass =

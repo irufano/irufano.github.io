@@ -35,7 +35,7 @@
 		COUNTDOWN_THEMES,
 		themeAnimations,
 		type CountdownPosition
-	} from '$lib/state/countdown-timer.svelte';
+	} from '#lib/state/countdown-timer.svelte.ts';
 
 	let {
 		onclose,

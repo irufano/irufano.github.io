@@ -11,7 +11,7 @@
 		MAX_HIGHLIGHT_DESCRIPTION_LENGTH,
 		MIN_HIGHLIGHT_SECONDS,
 		MAX_HIGHLIGHT_SECONDS
-	} from '$lib/state/countdown-timer.svelte';
+	} from '#lib/state/countdown-timer.svelte.ts';
 
 	type Item = Record<string, unknown>;
 

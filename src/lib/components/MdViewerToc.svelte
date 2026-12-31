@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-	import { scrollToHeading } from '$lib/utils/scroll';
+	import { scrollToHeading } from '#lib/utils/scroll.ts';
 
 	let { items, containerEl }: { items: MdTocItem[]; containerEl: HTMLElement | undefined } =
 		$props();

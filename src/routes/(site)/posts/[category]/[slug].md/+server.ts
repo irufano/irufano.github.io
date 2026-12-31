@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getPostMarkdown, getPostParams } from '$lib/server/posts';
+import { getPostMarkdown, getPostParams } from '#lib/server/posts.ts';
 import type { EntryGenerator, RequestHandler } from './$types';
 
 export const prerender = true;

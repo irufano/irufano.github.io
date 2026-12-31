@@ -1,4 +1,4 @@
-import type { LineOptions } from '$lib/utils/text-lines';
+import type { LineOptions } from '#lib/utils/text-lines.ts';
 
 export const DEFAULT_LINE_OPTIONS: LineOptions = {
 	split: 'newline',

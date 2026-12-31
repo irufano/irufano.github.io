@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
-  import CategorySidebar from "$lib/components/CategorySidebar.svelte";
-  import Pagination from "$lib/components/Pagination.svelte";
-  import PostCard from "$lib/components/PostCard.svelte";
-  import Seo from '$lib/components/Seo.svelte';
+  import CategorySidebar from "#lib/components/CategorySidebar.svelte";
+  import Pagination from "#lib/components/Pagination.svelte";
+  import PostCard from "#lib/components/PostCard.svelte";
+  import Seo from '#lib/components/Seo.svelte';
   import type { PageData } from "./$types";
 
   const PAGE_SIZE = 8;

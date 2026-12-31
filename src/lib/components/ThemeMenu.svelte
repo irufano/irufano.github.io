@@ -6,7 +6,7 @@
     getThemeMeta,
     previewTheme,
     setTheme,
-  } from "$lib/theme.svelte";
+  } from "#lib/theme.svelte.ts";
 
   let open = $state(false);
   let focusIndex = $state(0);

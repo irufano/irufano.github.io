@@ -1,5 +1,5 @@
 import { mount, unmount } from 'svelte';
-import DiagramViewer from '$lib/components/DiagramViewer.svelte';
+import DiagramViewer from '#lib/components/DiagramViewer.svelte';
 
 let renderCount = 0;
 const viewers = new Map<HTMLElement, ReturnType<typeof mount>>();

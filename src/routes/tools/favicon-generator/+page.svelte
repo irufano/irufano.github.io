@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Favicon Generator - Tools - irufano';
 	const description =
@@ -8,16 +8,16 @@
 	import Upload from 'lucide-svelte/icons/upload';
 	import Download from 'lucide-svelte/icons/download';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
 	import {
 		faviconGeneratorState as settings,
 		type FaviconShape,
 		type FaviconSource
-	} from '$lib/state/favicon-generator.svelte';
-	import { canvasToBlob, downloadBlob, loadImage } from '$lib/utils/image';
-	import { pngsToIco } from '$lib/utils/ico';
+	} from '#lib/state/favicon-generator.svelte.ts';
+	import { canvasToBlob, downloadBlob, loadImage } from '#lib/utils/image.ts';
+	import { pngsToIco } from '#lib/utils/ico.ts';
 
 	const PNG_FILES = [
 		{ name: 'favicon-16x16.png', size: 16 },

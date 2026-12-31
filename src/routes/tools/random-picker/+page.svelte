@@ -1,18 +1,18 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Random Picker - Tools - irufano';
 	const description =
 		'Paste a list of names or options and pick a random winner, with an animated reveal and pick history.';
 
 	import { onDestroy, untrack } from 'svelte';
-	import PickerStage from '$lib/components/picker/PickerStage.svelte';
-	import { makeCast, type Cast } from '$lib/components/picker/scene';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
+	import PickerStage from '#lib/components/picker/PickerStage.svelte';
+	import { makeCast, type Cast } from '#lib/components/picker/scene.ts';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
 	import Dices from 'lucide-svelte/icons/dices';
 	import Maximize from 'lucide-svelte/icons/maximize';
 	import Minimize from 'lucide-svelte/icons/minimize';
-	import ToolButton from '$lib/components/ToolButton.svelte';
+	import ToolButton from '#lib/components/ToolButton.svelte';
 	import Shuffle from 'lucide-svelte/icons/shuffle';
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
@@ -27,7 +27,7 @@
 		PICKER_MODES,
 		RANDOM_PICKER_EXAMPLE,
 		type RandomPickerHistoryEntry
-	} from '$lib/state/random-picker.svelte';
+	} from '#lib/state/random-picker.svelte.ts';
 
 	let mode = $state(randomPickerState.mode);
 	let input = $state(randomPickerState.input);

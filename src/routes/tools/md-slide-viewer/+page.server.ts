@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getAllPosts } from '$lib/server/posts';
+import { getAllPosts } from '#lib/server/posts.ts';
 
 export const prerender = true;
 

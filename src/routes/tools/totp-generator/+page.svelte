@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte';
-	import Seo from '$lib/components/Seo.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'TOTP Generator - Tools - irufano';
 	const description = 'Generate time-based 2FA codes from a secret or otpauth link to test a login.';
@@ -8,15 +8,15 @@
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
-	import SecretInput from '$lib/components/SecretInput.svelte';
-	import { totpGeneratorState as options } from '$lib/state/totp-generator.svelte';
-	import { bytesToBase32 } from '$lib/utils/bytes';
-	import { randomBytes } from '$lib/utils/random';
-	import { importTotpSecret, parseTotpUri, TOTP_ALGORITHMS, totpCode } from '$lib/utils/totp';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
+	import SecretInput from '#lib/components/SecretInput.svelte';
+	import { totpGeneratorState as options } from '#lib/state/totp-generator.svelte.ts';
+	import { bytesToBase32 } from '#lib/utils/bytes.ts';
+	import { randomBytes } from '#lib/utils/random.ts';
+	import { importTotpSecret, parseTotpUri, TOTP_ALGORITHMS, totpCode } from '#lib/utils/totp.ts';
 
 	const labelClass = 'font-mono text-xs tracking-wide text-fg-muted uppercase';
 	const fieldClass =

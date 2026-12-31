@@ -5,7 +5,7 @@
 	import RotateCcw from 'lucide-svelte/icons/rotate-ccw';
 	import Maximize2 from 'lucide-svelte/icons/maximize-2';
 	import X from 'lucide-svelte/icons/x';
-	import { INITIAL, panBy, ZOOM_STEP, zoomAt, type Transform } from '$lib/client/pan-zoom';
+	import { INITIAL, panBy, ZOOM_STEP, zoomAt, type Transform } from '#lib/client/pan-zoom.ts';
 	import Self from './DiagramViewer.svelte';
 
 	let {

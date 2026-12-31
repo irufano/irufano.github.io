@@ -5,7 +5,7 @@
 		DEFAULT_OG_IMAGE_ALT,
 		DEFAULT_OG_IMAGE_SIZE,
 		SITE_NAME
-	} from '$lib/seo';
+	} from '#lib/seo.ts';
 
 	interface Props {
 		title: string;

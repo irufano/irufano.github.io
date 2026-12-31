@@ -1,4 +1,4 @@
-import type { UrlCodecOptions } from '$lib/utils/url';
+import type { UrlCodecOptions } from '#lib/utils/url.ts';
 
 export type UrlMode = 'encode' | 'decode' | 'parse';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'UUID Generator - Tools - irufano';
 	const description = 'Generate UUID v4, UUID v7, ULID, and Nano ID, and read the time inside an id.';
@@ -7,13 +7,13 @@
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
 	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
-	import { uuidGeneratorState as tool } from '$lib/state/uuid-generator.svelte';
-	import { formatInZone, formatRelative } from '$lib/utils/date';
-	import { generateIds, ID_KINDS, inspectId, type IdKind } from '$lib/utils/uuid';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import { uuidGeneratorState as tool } from '#lib/state/uuid-generator.svelte.ts';
+	import { formatInZone, formatRelative } from '#lib/utils/date.ts';
+	import { generateIds, ID_KINDS, inspectId, type IdKind } from '#lib/utils/uuid.ts';
 
 	const MAX_COUNT = 1000;
 	const KINDS = (Object.keys(ID_KINDS) as IdKind[]).map((value) => ({

@@ -1,4 +1,4 @@
-import type { IdKind } from '$lib/utils/uuid';
+import type { IdKind } from '#lib/utils/uuid.ts';
 
 export const uuidGeneratorState = $state({
 	kind: 'v4' as IdKind,

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PostSummary } from '$lib/server/posts';
-	import { formatDate } from '$lib/utils/date';
-	import { slugify } from '$lib/utils/slug';
+	import type { PostSummary } from '#lib/server/posts.ts';
+	import { formatDate } from '#lib/utils/date.ts';
+	import { slugify } from '#lib/utils/slug.ts';
 
 	let { post }: { post: PostSummary } = $props();
 </script>

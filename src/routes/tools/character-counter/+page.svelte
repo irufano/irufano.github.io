@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Character Counter - Tools - irufano';
 	const description = 'Count characters, words, sentences, lines, and paragraphs in your text.';
@@ -8,7 +8,7 @@
 	import Check from 'lucide-svelte/icons/check';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import { characterCounterState } from '$lib/state/character-counter.svelte';
+	import { characterCounterState } from '#lib/state/character-counter.svelte.ts';
 
 	let text = $state(characterCounterState.text);
 	let copied = $state(false);

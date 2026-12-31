@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'JSON Formatter - Tools - irufano';
 	const description = 'Format, validate, and minify JSON with instant error feedback.';
@@ -15,7 +15,7 @@
 		jsonFormatterState,
 		JSON_EXAMPLE,
 		type JsonIndent
-	} from '$lib/state/json-formatter.svelte';
+	} from '#lib/state/json-formatter.svelte.ts';
 
 	let input = $state(jsonFormatterState.input);
 	let indent = $state<JsonIndent>(jsonFormatterState.indent);

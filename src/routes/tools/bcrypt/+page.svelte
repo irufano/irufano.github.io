@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Select from '$lib/components/Select.svelte';
-	import Seo from '$lib/components/Seo.svelte';
+	import Select from '#lib/components/Select.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Bcrypt Hash & Verify - Tools - irufano';
 	const description = 'Hash a password with bcrypt, or check whether a password matches a hash.';
@@ -10,17 +10,17 @@
 	import CircleX from 'lucide-svelte/icons/circle-x';
 	import ShieldCheck from 'lucide-svelte/icons/shield-check';
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import PasteButton from '$lib/components/PasteButton.svelte';
-	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
-	import SecretInput from '$lib/components/SecretInput.svelte';
-	import { bcryptState } from '$lib/state/bcrypt.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import PasteButton from '#lib/components/PasteButton.svelte';
+	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
+	import SecretInput from '#lib/components/SecretInput.svelte';
+	import { bcryptState } from '#lib/state/bcrypt.svelte.ts';
 	import {
 		BCRYPT_MAX_BYTES,
 		hashPassword,
 		readBcryptCost,
 		verifyPassword
-	} from '$lib/utils/bcrypt';
+	} from '#lib/utils/bcrypt.ts';
 
 	/** Every step doubles the time; past this, the browser would be busy for many seconds. */
 	const MAX_COST = 16;

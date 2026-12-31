@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ToolsNavbar from '$lib/components/ToolsNavbar.svelte';
-	import ToolsSidebar from '$lib/components/ToolsSidebar.svelte';
-	import Footer from '$lib/components/Footer.svelte';
+	import ToolsNavbar from '#lib/components/ToolsNavbar.svelte';
+	import ToolsSidebar from '#lib/components/ToolsSidebar.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 
 	let { children } = $props();
 

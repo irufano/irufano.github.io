@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Seo from '$lib/components/Seo.svelte';
+  import Seo from '#lib/components/Seo.svelte';
 
   const title = "Regex Tester - Tools - irufano";
   const description =
@@ -11,7 +11,7 @@
   import {
     regexTesterState,
     REGEX_EXAMPLE,
-  } from "$lib/state/regex-tester.svelte";
+  } from "#lib/state/regex-tester.svelte.ts";
 
   const FLAG_OPTIONS = [
     { key: "g", label: "Global" },

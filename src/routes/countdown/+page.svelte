@@ -1,8 +1,8 @@
 <!-- Opened in a frame by the materials toolbar (static/material-toolbar.js). -->
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import CountdownOverlay from '$lib/components/countdown/CountdownOverlay.svelte';
-	import CountdownSettings from '$lib/components/countdown/CountdownSettings.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import CountdownOverlay from '#lib/components/countdown/CountdownOverlay.svelte';
+	import CountdownSettings from '#lib/components/countdown/CountdownSettings.svelte';
 
 	let counting = $state(false);
 

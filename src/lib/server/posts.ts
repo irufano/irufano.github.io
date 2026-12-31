@@ -1,7 +1,7 @@
 import matter from 'gray-matter';
-import { slugify } from '$lib/utils/slug';
-import { renderMarkdown, type TocItem } from '$lib/markdown';
-import { absoluteUrl, SITE_URL } from '$lib/seo';
+import { slugify } from '#lib/utils/slug.ts';
+import { renderMarkdown, type TocItem } from '#lib/markdown/index.ts';
+import { absoluteUrl, SITE_URL } from '#lib/seo.ts';
 
 export interface PostFrontmatter {
 	title: string;

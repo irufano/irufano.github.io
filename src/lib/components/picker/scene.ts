@@ -1,4 +1,4 @@
-import { randomInt } from '$lib/utils/random';
+import { randomInt } from '#lib/utils/random.ts';
 
 export type SceneMode = 'rocket' | 'bomb' | 'fishing';
 

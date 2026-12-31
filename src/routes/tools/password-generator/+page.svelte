@@ -1,17 +1,17 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Password & Secret Generator - Tools - irufano';
 	const description = 'Generate random passwords, passphrases, and secrets for API keys and tokens.';
 
 	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import LocalOnlyNote from '$lib/components/LocalOnlyNote.svelte';
-	import SegmentedControl from '$lib/components/SegmentedControl.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
 	import {
 		passwordGeneratorState as tool,
 		type PasswordKind
-	} from '$lib/state/password-generator.svelte';
+	} from '#lib/state/password-generator.svelte.ts';
 	import {
 		CHARACTER_SETS,
 		describeStrength,
@@ -23,7 +23,7 @@
 		SECRET_ENCODINGS,
 		type CharacterSet,
 		type SecretOptions
-	} from '$lib/utils/password';
+	} from '#lib/utils/password.ts';
 
 	const KINDS: { value: PasswordKind; label: string }[] = [
 		{ value: 'password', label: 'Password' },

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import PostCard from '$lib/components/PostCard.svelte';
-	import Seo from '$lib/components/Seo.svelte';
+	import PostCard from '#lib/components/PostCard.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
 	const PAGE_SIZE = 8;

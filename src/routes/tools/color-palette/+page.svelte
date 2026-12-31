@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	const title = 'Color Palette Generator - Tools - irufano';
 	const description =
@@ -7,12 +7,12 @@
 
 	import Check from 'lucide-svelte/icons/check';
 	import Shuffle from 'lucide-svelte/icons/shuffle';
-	import ToolButton from '$lib/components/ToolButton.svelte';
-	import CopyButton from '$lib/components/CopyButton.svelte';
-	import { colorPaletteState } from '$lib/state/color-palette.svelte';
-	import { colorHarmonies, hexToRgb, rgbToHex, shadeScale } from '$lib/utils/color';
-	import { randomBytes } from '$lib/utils/random';
-	import { bytesToHex } from '$lib/utils/bytes';
+	import ToolButton from '#lib/components/ToolButton.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import { colorPaletteState } from '#lib/state/color-palette.svelte.ts';
+	import { colorHarmonies, hexToRgb, rgbToHex, shadeScale } from '#lib/utils/color.ts';
+	import { randomBytes } from '#lib/utils/random.ts';
+	import { bytesToHex } from '#lib/utils/bytes.ts';
 
 	// The palette keeps showing the last valid colour while the field is being edited.
 	let base = $state(hexToRgb(colorPaletteState.hex) ?? { r: 59, g: 130, b: 246 });

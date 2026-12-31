@@ -3,7 +3,7 @@
 	import ThemeMenu from './ThemeMenu.svelte';
 	import Menu from 'lucide-svelte/icons/menu';
 	import Wrench from 'lucide-svelte/icons/wrench';
-	import { TOOLS } from '$lib/tools';
+	import { TOOLS } from '#lib/tools.ts';
 
 	let { onmenu }: { onmenu?: () => void } = $props();
 

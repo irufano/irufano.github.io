@@ -1,4 +1,4 @@
-import type { CharacterCategory } from '$lib/utils/invisible-characters';
+import type { CharacterCategory } from '#lib/utils/invisible-characters.ts';
 
 // Escaped so the hidden characters stay visible in the source.
 export const INVISIBLE_EXAMPLE =
