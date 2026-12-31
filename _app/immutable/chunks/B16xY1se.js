@@ -1,0 +1,1 @@
+import{n,r}from"./Db-OjGrZ.js";import{t}from"./5a3PmWff.js";var e={name:`rotate-ccw`,size:24,node:[[`path`,{d:`M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8`}],[`path`,{d:`M3 3v5h5`}]]};e.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=n(o,i);t(a,r(()=>s,{get icon(){return e}}))}export{a as t};

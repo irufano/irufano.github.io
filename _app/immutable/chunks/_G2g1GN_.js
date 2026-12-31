@@ -1,0 +1,1 @@
+import{n,r}from"./Db-OjGrZ.js";import{t}from"./5a3PmWff.js";var e={name:`arrow-left-right`,size:24,node:[[`path`,{d:`M8 3 4 7l4 4`}],[`path`,{d:`M4 7h16`}],[`path`,{d:`m16 21 4-4-4-4`}],[`path`,{d:`M20 17H4`}]]};e.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=n(o,i);t(a,r(()=>s,{get icon(){return e}}))}export{a as t};

@@ -1,0 +1,1 @@
+import{n,r}from"./Db-OjGrZ.js";import{t}from"./5a3PmWff.js";var e={name:`lock`,size:24,node:[[`rect`,{width:`18`,height:`11`,x:`3`,y:`11`,rx:`2`,ry:`2`}],[`path`,{d:`M7 11V7a5 5 0 0 1 10 0v4`}]]};e.node;var i=new Set([`$$slots`,`$$events`,`$$legacy`]);function a(a,o){let s=n(o,i);t(a,r(()=>s,{get icon(){return e}}))}export{a as t};

@@ -1,1 +1,0 @@
-import{D as e,U as a,W as n,et as r,i,t}from"./nPw9r90_.js";import{t as o}from"./Biep2Tum.js";function s(s,c){let l=t(c,[`children`,`$$slots`,`$$events`,`$$legacy`]),u=[[`path`,{d:`m6 9 6 6 6-6`}]];o(s,i({name:`chevron-down`},()=>l,{get iconNode(){return u},children:(i,t)=>{var o=n(),s=r(o);e(s,c,`default`,{},null),a(i,o)},$$slots:{default:!0}}))}export{s as t};

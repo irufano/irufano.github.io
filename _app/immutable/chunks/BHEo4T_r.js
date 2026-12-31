@@ -1,0 +1,1 @@
+import{B as e,Ct as a,H as n,St as r,X as i}from"./Db-OjGrZ.js";import{t}from"./PjVR90ox.js";var o=n(`<p class="mt-6 flex items-start gap-1.5 text-xs text-fg-muted"><!> Everything runs in your browser. Nothing you enter here is sent to a server or saved.</p>`);function s(n){var s=o(),c=i(s);t(c,{class:`mt-0.5 h-3.5 w-3.5 shrink-0`}),r(),a(s),e(n,s)}export{s as t};
