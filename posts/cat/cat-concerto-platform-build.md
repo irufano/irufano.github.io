@@ -1211,7 +1211,7 @@ Note: `pmax`/`pmin` (lowercase p) operate **element-wise on vectors**, unlike `m
 
 ##### Breaking down the IIF formula
 
-$$I_i(\theta) = \underbrace{a_i^2}_{\text{discrimination²}} \cdot \underbrace{\frac{(P_i - c_i)^2}{(1-c_i)^2}}_{\text{guessing correction}} \cdot \underbrace{\frac{1-P_i}{P_i}}_{\text{uncertainty term}}$$
+$$I_i(\theta) = \underbrace{a_i^2}_{\text{discrimination}^2} \cdot \underbrace{\frac{(P_i - c_i)^2}{(1-c_i)^2}}_{\text{guessing correction}} \cdot \underbrace{\frac{1-P_i}{P_i}}_{\text{uncertainty term}}$$
 
 ###### Component 1: $a_i^2$ - Discrimination squared
 
