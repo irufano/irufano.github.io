@@ -85,12 +85,10 @@
 		for (const column of stage.children) columns.observe(column, { childList: true });
 		window.addEventListener('resize', refit);
 		watch();
-		return {
-			destroy() {
-				observer.disconnect();
-				columns.disconnect();
-				window.removeEventListener('resize', refit);
-			}
+		return () => {
+			observer.disconnect();
+			columns.disconnect();
+			window.removeEventListener('resize', refit);
 		};
 	}
 
@@ -582,7 +580,7 @@
 	</button>
 
 	<div class="countdown-frame">
-		<div class="countdown-stage" use:fitToScreen>
+		<div class="countdown-stage" {@attach fitToScreen}>
 			<!-- columns lay their rows out on their own: what is in one never moves another's -->
 			{#each [1, 2, 3] as column (column)}
 				<div class="countdown-column" style={`--column:${column}; --justify:${['start', 'center', 'end'][column - 1]};`}>

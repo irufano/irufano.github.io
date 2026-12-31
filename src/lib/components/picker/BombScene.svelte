@@ -49,9 +49,9 @@
 <ellipse cx="320" cy="190" rx="170" ry="80" fill="#3730a3" />
 
 {#each order as i (i)}
-	{@const seat = seats[i]}
-	{@const holding = i === holder && t > 0}
-	{@const burnt = i === cast.winner && boom > 0}
+	{const seat = $derived(seats[i])}
+	{const holding = $derived(i === holder && t > 0)}
+	{const burnt = $derived(i === cast.winner && boom > 0)}
 	<g transform="translate({seat.x} {seat.y + (holding && boom === 0 ? -5 : 0)})">
 		<ellipse cy="24" rx="24" ry="6" fill="#000" opacity="0.3" />
 		<circle r="22" fill={burnt ? '#374151' : seat.color} />
@@ -82,7 +82,7 @@
 		<polygon points={star(8 + 3 * Math.sin(t * 300), 3)} transform="translate(24 -23)" fill="#fde047" />
 	</g>
 {:else}
-	{@const seat = seats[cast.winner]}
+	{const seat = $derived(seats[cast.winner])}
 	<g transform="translate({seat.x} {seat.y - 30}) scale({0.3 + smooth(boom) * 0.9})" opacity={1 - boom * 0.25}>
 		<polygon points={star(56, 28)} fill="#fb923c" />
 		<polygon points={star(36, 18)} fill="#fde047" />

@@ -307,13 +307,14 @@
 {/snippet}
 
 {#snippet markdownActions()}
-  {@const copyLabel =
+  {const copyLabel = $derived(
     copyState === "copied"
       ? "Copied"
       : copyState === "failed"
         ? "Copy failed"
-        : "Copy as Markdown"}
-  {@const style =
+        : "Copy as Markdown",
+  )}
+  {const style =
     "group relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center border border-border text-fg-muted transition hover:border-accent/50 hover:text-fg"}
   <button type="button" onclick={copyMarkdown} aria-label={copyLabel} class={style}>
     {#if copyState === "copied"}

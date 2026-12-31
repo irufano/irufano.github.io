@@ -163,7 +163,7 @@
 )}
 	<div class="mt-2 flex flex-wrap gap-1">
 		{#each options as option (option.id)}
-			{@const on = layers.includes(option.id)}
+			{const on = $derived(layers.includes(option.id))}
 			<button
 				onclick={() => onchange(on ? layers.filter((id) => id !== option.id) : [...layers, option.id])}
 				aria-pressed={on}
@@ -180,8 +180,8 @@
 		<!-- front layer first, as in a drawing program -->
 		<ul class="mt-2 border border-border font-mono text-xs">
 			{#each [...layers].reverse() as id (id)}
-				{@const index = layers.indexOf(id)}
-				{@const label = options.find((o) => o.id === id)?.label}
+				{const index = $derived(layers.indexOf(id))}
+				{const label = $derived(options.find((o) => o.id === id)?.label)}
 				<li class="flex items-center gap-2 border-b border-border px-2 py-1 last:border-b-0">
 					<span class="w-8 text-fg-muted">z {index + 1}</span>
 					<span class="flex-1 text-fg">{label}</span>

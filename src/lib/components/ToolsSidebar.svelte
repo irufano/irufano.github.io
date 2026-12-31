@@ -82,10 +82,10 @@
 	<div class="border-b border-border"></div>
 	<nav
 		{@attach revealActive}
-		class="sidebar-scroll flex flex-1 flex-col overflow-y-auto p-3 font-mono text-sm {isCollapsed
-			? 'gap-0'
-			: 'gap-1'}"
-		class:collapsed={isCollapsed}
+		class={[
+			'sidebar-scroll flex flex-1 flex-col overflow-y-auto p-3 font-mono text-sm',
+			isCollapsed ? 'collapsed gap-0' : 'gap-1'
+		]}
 	>
 		<a
 			href="/tools"
@@ -111,7 +111,7 @@
 		</a>
 
 		{#each groupToolsByCategory(TOOLS) as group (group.category)}
-			{@const CategoryIcon = CATEGORY_ICONS[group.category]}
+			{const CategoryIcon = $derived(CATEGORY_ICONS[group.category])}
 			<div class="relative flex items-center px-3 pb-1 pt-5">
 				<p
 					class="overflow-hidden whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-fg transition-all duration-200 {isCollapsed
@@ -134,8 +134,8 @@
 				</div>
 			</div>
 			{#each group.tools as tool (tool.slug)}
-				{@const href = `/tools/${tool.slug}`}
-				{@const Icon = tool.icon}
+				{const href = $derived(`/tools/${tool.slug}`)}
+				{const Icon = $derived(tool.icon)}
 				<a
 					{href}
 					aria-current={page.url.pathname === href ? 'page' : undefined}

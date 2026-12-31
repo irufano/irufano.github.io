@@ -64,7 +64,7 @@
             class="mt-3 grid grid-cols-1 pl-px pt-px sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             {#each group.tools as tool (tool.slug)}
-              {@const Icon = tool.icon}
+              {const Icon = $derived(tool.icon)}
               <a
                 href={`/tools/${tool.slug}`}
                 class="group relative -ml-px -mt-px flex flex-col gap-2 rounded-none border border-border bg-bg-alt p-5 transition hover:z-10 hover:border-accent/50 focus-visible:z-10"

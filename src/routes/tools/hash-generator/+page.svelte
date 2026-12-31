@@ -117,7 +117,7 @@
 
 	<div class="space-y-3">
 		{#each ALGORITHMS as label (label)}
-			{@const result = results.find((r) => r.label === label)}
+			{const result = $derived(results.find((r) => r.label === label))}
 			<div>
 				<p class="font-mono text-xs uppercase tracking-wide text-fg-muted">{label}</p>
 				<div class="mt-2 flex items-stretch gap-1">

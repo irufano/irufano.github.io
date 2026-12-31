@@ -122,11 +122,7 @@
 	// can cover the full viewport regardless of where it's mounted
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
-		return {
-			destroy() {
-				node.remove();
-			}
-		};
+		return () => node.remove();
 	}
 
 	async function handleInputKeydown(e: KeyboardEvent) {
@@ -345,7 +341,7 @@
 
 {#if showModal}
 	<div
-		use:portal
+		{@attach portal}
 		class="fixed inset-0 z-100 flex flex-col bg-black/70 backdrop-blur-[2px]"
 		role="dialog"
 		aria-modal="true"

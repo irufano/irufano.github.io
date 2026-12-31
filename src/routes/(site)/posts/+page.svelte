@@ -132,9 +132,11 @@
         </div>
 
         {#if activeCategory}
-          {@const activeCategoryName = data.categories.find(
-            (category) => category.slug === activeCategory,
-          )?.name}
+          {const activeCategoryName = $derived(
+            data.categories.find(
+              (category) => category.slug === activeCategory,
+            )?.name,
+          )}
           <label
             class="mb-6 ml-2 flex w-fit items-center gap-2 text-xs text-fg-muted"
           >

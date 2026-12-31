@@ -261,7 +261,7 @@
 	{/each}
 
 	{#each splashes as splash (splash.at)}
-		{@const u = (t - splash.at) / 0.08}
+		{const u = $derived((t - splash.at) / 0.08)}
 		{#if u > 0 && u < 1}
 			<ellipse cx={splash.x} cy={WATER} rx={10 + u * 60 * splash.power} ry={2 + u * 8 * splash.power} fill="none" stroke="#fff" stroke-width={3 * (1 - u)} />
 			{#each [-3, -2, -1, 1, 2, 3] as k (k)}
@@ -280,7 +280,7 @@
 {/if}
 
 {#if landed > 0}
-	{@const winner = cast.entrants[cast.winner]}
+	{const winner = $derived(cast.entrants[cast.winner])}
 	<g transform="translate(320 318) scale({smooth(clamp(landed * 2))})">
 		<rect x="-150" y="-24" width="300" height="42" rx="8" fill="#0f172a" stroke={winner.color} stroke-width="3" />
 		<text class="big" y="4" fill="#fff">🎣 {short(winner.name, 18)} is caught!</text>

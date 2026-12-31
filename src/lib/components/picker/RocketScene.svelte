@@ -170,7 +170,7 @@
 	{/each}
 
 	{#each [0.28, 0.42, 0.56, 0.72] as start, i (start)}
-		{@const m = clamp((t - start) / 0.085)}
+		{const m = $derived(clamp((t - start) / 0.085))}
 		{#if m > 0 && m < 1}
 			<!-- Tilted to match the flight path: the tail trails behind the glowing head. -->
 			<g transform="translate({i % 2 ? lerp(-40, 820, m) : lerp(680, -180, m)} {110 + i * 55 + m * 60}) scale({i % 2 ? 1 : -1} 1) rotate(4.5)">
@@ -204,14 +204,14 @@
 	<path d="M-20 354Q160 342 320 350T660 346V440H-20Z" transform="translate(0 {drop})" fill="#1f2a44" />
 
 	{#each order as i (i)}
-		{@const r = rockets[i]}
+		{const r = $derived(rockets[i])}
 		{#if drop < 150}
 			<g transform="translate(0 {drop})">
 				<!-- Launch pad and the smoke rolling off it -->
 				<g transform="translate({r.lane} {DECK})">
 					{#if count <= 10}
 						<!-- Service tower; its arm swings clear just before liftoff. -->
-						{@const arm = 1 - clamp((t - 0.15) / 0.05)}
+						{const arm = $derived(1 - clamp((t - 0.15) / 0.05))}
 						<path d="M-31 16V-36M-23 16V-36" stroke="#94a3b8" stroke-width="2" />
 						<path d="M-31 10l8 -9l-8 -9l8 -9l-8 -9l8 -9" fill="none" stroke="#64748b" stroke-width="1.2" />
 						<path d="M-34 -36h14" stroke="#cbd5e1" stroke-width="2" />
@@ -234,7 +234,7 @@
 					</g>
 				</g>
 				{#if t > 0.08 && t < 0.5}
-					{@const puff = clamp((t - 0.08) / 0.42)}
+					{const puff = $derived(clamp((t - 0.08) / 0.42))}
 					<g fill="#cbd5e1" opacity={0.75 * (1 - puff)}>
 						<circle cx={r.lane - 14 - puff * 22} cy={DECK + 4 - puff * 8} r={6 + puff * 18} />
 						<circle cx={r.lane + 14 + puff * 22} cy={DECK + 4 - puff * 8} r={6 + puff * 18} />
@@ -289,7 +289,7 @@
 		{/if}
 
 		{#if r.exploded && r.y + r.fall < 400}
-			{@const y = r.y + r.fall}
+			{const y = $derived(r.y + r.fall)}
 			<g fill="#64748b">
 				{#each [1, 2, 3] as k (k)}
 					<circle cx={r.x + Math.sin(t * 60 + k * 2) * 5} cy={y - k * 15} r={4 + k * 2.5} opacity={0.6 - k * 0.15} />
@@ -305,7 +305,7 @@
 
 		<!-- The name rides above its rocket; a crowd's tags are staggered until the winner lands. -->
 		{#if !r.exploded}
-			{@const lift = (i % labelRows(count)) * 12 * (i === cast.winner ? 1 - landed : 1)}
+			{const lift = $derived((i % labelRows(count)) * 12 * (i === cast.winner ? 1 - landed : 1))}
 			<g transform="translate({r.x} {r.y - 40 - lift})">
 				<rect x="-33" y="-9" width="66" height="13" rx="3" fill={r.color} />
 				<text y="1" fill="#0b1026">{short(r.name)}</text>
@@ -314,8 +314,8 @@
 	{/each}
 
 	{#if landed > 0}
-		{@const r = rockets[cast.winner]}
-		{@const wave = clamp((t - LANDING) / 0.06)}
+		{const r = $derived(rockets[cast.winner])}
+		{const wave = $derived(clamp((t - LANDING) / 0.06))}
 		<ellipse cx={r.x} cy={r.y - 18} rx={10 + wave * 90} ry={3 + wave * 18} fill="none" stroke="#fde047" stroke-width={4 * (1 - wave)} />
 		<g transform="translate({r.x + 14} {r.y - 14}) scale({smooth(landed)})">
 			<path d="M0 12V-20" stroke="#334155" stroke-width="2" />
@@ -336,7 +336,7 @@
 <rect width="640" height="360" fill="#fff7ed" opacity={blast * 0.35} />
 
 {#if countdown}
-	{@const beat = (t / LIFTOFF) * 3 - (3 - countdown)}
+	{const beat = $derived((t / LIFTOFF) * 3 - (3 - countdown))}
 	<g transform="translate(320 180) scale({1.6 - beat * 0.6})" opacity={1 - beat * 0.6}>
 		<text class="huge" y="22" fill="#fde047">{countdown}</text>
 	</g>
@@ -347,7 +347,7 @@
 {/if}
 
 {#if landed > 0}
-	{@const winner = cast.entrants[cast.winner]}
+	{const winner = $derived(cast.entrants[cast.winner])}
 	<g transform="translate(320 318) scale({smooth(clamp(landed * 2))})">
 		<rect x="-150" y="-24" width="300" height="42" rx="8" fill="#0f172a" stroke={winner.color} stroke-width="3" />
 		<text class="big" y="4" fill="#fff">🚀 {short(winner.name, 18)} lands!</text>

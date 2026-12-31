@@ -80,11 +80,7 @@
   // box instead of the viewport - portal it to <body> to escape that
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
-    return {
-      destroy() {
-        node.remove();
-      },
-    };
+    return () => node.remove();
   }
 </script>
 
@@ -113,7 +109,7 @@
 
 {#if open}
   <div
-    use:portal
+    {@attach portal}
     class="fixed inset-0 z-100 flex items-start justify-center bg-black/20 pt-24 backdrop-blur-[2px]"
   >
     <div
@@ -141,7 +137,7 @@
             <span class="h-px flex-1 bg-border"></span>
           </div>
           {#each group.items as item (item.id)}
-            {@const index = THEMES.findIndex((t) => t.id === item.id)}
+            {const index = $derived(THEMES.findIndex((t) => t.id === item.id))}
             <button
               bind:this={itemEls[index]}
               onclick={() => confirm(item.id)}

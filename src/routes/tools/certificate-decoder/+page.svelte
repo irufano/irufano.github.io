@@ -131,7 +131,7 @@
 		<div class="min-w-0 space-y-6">
 			{#if result?.ok}
 				{#each result.certificates as certificate, i (i)}
-					{@const status = validity(certificate)}
+					{const status = $derived(validity(certificate))}
 					<article class="border border-border bg-bg-alt">
 						<header class="border-b border-border px-4 py-3">
 							<div class="flex flex-wrap items-center gap-2 font-mono text-xs">
