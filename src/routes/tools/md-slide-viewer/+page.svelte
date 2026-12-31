@@ -6,19 +6,19 @@
 		'Write Markdown slides separated by ---, then present them as a live slideshow with fullscreen presenting and keyboard navigation.';
 
 	import { tick } from 'svelte';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import Download from 'lucide-svelte/icons/download';
-	import Presentation from 'lucide-svelte/icons/presentation';
-	import Timer from 'lucide-svelte/icons/timer';
-	import BookOpen from 'lucide-svelte/icons/book-open';
-	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
-	import ChevronRight from 'lucide-svelte/icons/chevron-right';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
-	import X from 'lucide-svelte/icons/x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import Download from '@lucide/svelte/icons/download';
+	import Presentation from '@lucide/svelte/icons/presentation';
+	import Timer from '@lucide/svelte/icons/timer';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import X from '@lucide/svelte/icons/x';
 	import type { PageData } from './$types';
 	import {
 		slideViewerState,

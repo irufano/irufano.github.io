@@ -5,11 +5,11 @@
 	const description =
 		'Paste CSV, TSV, delimited data, or a DBeaver result and get a clean Markdown table, ready to paste into a README.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
 	import {
 		tableMdGeneratorState,
 		TABLE_EXAMPLE,

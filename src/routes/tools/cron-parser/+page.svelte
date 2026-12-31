@@ -4,9 +4,9 @@
 	const title = 'Cron Parser - Tools - irufano';
 	const description = 'Explain a cron expression in plain English, or build one from a date and time.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import CircleX from 'lucide-svelte/icons/circle-x';
-	import Info from 'lucide-svelte/icons/info';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import Info from '@lucide/svelte/icons/info';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';
 	import TimeZoneSelect from '#lib/components/TimeZoneSelect.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Clipboard from 'lucide-svelte/icons/clipboard';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
 	import ToolButton from './ToolButton.svelte';
 
 	let { onpaste }: { onpaste: (text: string) => void } = $props();

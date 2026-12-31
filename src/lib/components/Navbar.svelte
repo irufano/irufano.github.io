@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
 	import ThemeMenu from './ThemeMenu.svelte';
-	import Menu from 'lucide-svelte/icons/menu';
-	import X from 'lucide-svelte/icons/x';
+	import Menu from '@lucide/svelte/icons/menu';
+	import X from '@lucide/svelte/icons/x';
 	
 
 	const links = [

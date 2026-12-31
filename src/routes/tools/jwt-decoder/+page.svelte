@@ -4,14 +4,14 @@
 	const title = 'JWT Decoder - Tools - irufano';
 	const description = "Decode a JWT, inspect its claims, and verify its signature.";
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import CircleX from 'lucide-svelte/icons/circle-x';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import PasteButton from '#lib/components/PasteButton.svelte';
 	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
 	import {

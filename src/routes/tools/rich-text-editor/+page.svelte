@@ -5,20 +5,20 @@
 	const description = 'Format text visually with a WYSIWYG editor and copy the generated HTML.';
 
 	import { untrack } from 'svelte';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Bold from 'lucide-svelte/icons/bold';
-	import Italic from 'lucide-svelte/icons/italic';
-	import Underline from 'lucide-svelte/icons/underline';
-	import Strikethrough from 'lucide-svelte/icons/strikethrough';
-	import Heading1 from 'lucide-svelte/icons/heading-1';
-	import Heading2 from 'lucide-svelte/icons/heading-2';
-	import List from 'lucide-svelte/icons/list';
-	import ListOrdered from 'lucide-svelte/icons/list-ordered';
-	import Link2 from 'lucide-svelte/icons/link-2';
-	import Quote from 'lucide-svelte/icons/quote';
-	import RemoveFormatting from 'lucide-svelte/icons/remove-formatting';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Bold from '@lucide/svelte/icons/bold';
+	import Italic from '@lucide/svelte/icons/italic';
+	import Underline from '@lucide/svelte/icons/underline';
+	import Strikethrough from '@lucide/svelte/icons/strikethrough';
+	import Heading1 from '@lucide/svelte/icons/heading-1';
+	import Heading2 from '@lucide/svelte/icons/heading-2';
+	import List from '@lucide/svelte/icons/list';
+	import ListOrdered from '@lucide/svelte/icons/list-ordered';
+	import Link2 from '@lucide/svelte/icons/link-2';
+	import Quote from '@lucide/svelte/icons/quote';
+	import RemoveFormatting from '@lucide/svelte/icons/remove-formatting';
 	import '#lib/styles/post-content.css';
 	import { richTextEditorState } from '#lib/state/rich-text-editor.svelte.ts';
 

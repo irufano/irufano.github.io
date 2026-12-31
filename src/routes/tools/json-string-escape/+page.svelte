@@ -5,14 +5,14 @@
 	const description =
 		'Unescape a JSON-encoded string into valid JSON, or escape JSON back into a quoted string.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import {
 		jsonStringEscapeState,
 		JSON_STRING_ESCAPE_EXAMPLE,

@@ -1,8 +1,8 @@
 <!-- The highlight's items, edited as a form or as JSON. The saved JSON is the one source for both. -->
 <script lang="ts">
-	import ChevronUp from 'lucide-svelte/icons/chevron-up';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
-	import Trash from 'lucide-svelte/icons/trash-2';
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Trash from '@lucide/svelte/icons/trash-2';
 	import {
 		countdown,
 		parseHighlights,

@@ -5,9 +5,9 @@
   const description =
     "Test a regular expression against a string, see matches highlighted, and preview replacements.";
 
-  import Trash2 from "lucide-svelte/icons/trash-2";
-  import Wand2 from "lucide-svelte/icons/wand-2";
-  import CircleX from "lucide-svelte/icons/circle-x";
+  import Trash2 from "@lucide/svelte/icons/trash-2";
+  import Wand2 from "@lucide/svelte/icons/wand-2";
+  import CircleX from "@lucide/svelte/icons/circle-x";
   import {
     regexTesterState,
     REGEX_EXAMPLE,

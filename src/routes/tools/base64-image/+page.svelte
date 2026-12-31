@@ -5,18 +5,18 @@
 	const description =
 		'Convert an image to a Base64 data URI, or decode a Base64 string back into an image.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Upload from 'lucide-svelte/icons/upload';
-	import Download from 'lucide-svelte/icons/download';
-	import ImageOff from 'lucide-svelte/icons/image-off';
-	import Maximize2 from 'lucide-svelte/icons/maximize-2';
-	import X from 'lucide-svelte/icons/x';
-	import ZoomIn from 'lucide-svelte/icons/zoom-in';
-	import ZoomOut from 'lucide-svelte/icons/zoom-out';
-	import RotateCcw from 'lucide-svelte/icons/rotate-ccw';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Upload from '@lucide/svelte/icons/upload';
+	import Download from '@lucide/svelte/icons/download';
+	import ImageOff from '@lucide/svelte/icons/image-off';
+	import Maximize2 from '@lucide/svelte/icons/maximize-2';
+	import X from '@lucide/svelte/icons/x';
+	import ZoomIn from '@lucide/svelte/icons/zoom-in';
+	import ZoomOut from '@lucide/svelte/icons/zoom-out';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import {
 		base64ImageState,
 		IMAGE_MIME_OPTIONS,

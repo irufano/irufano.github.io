@@ -4,13 +4,13 @@
 	const title = 'JSON Formatter - Tools - irufano';
 	const description = 'Format, validate, and minify JSON with instant error feedback.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import {
 		jsonFormatterState,
 		JSON_EXAMPLE,

@@ -4,12 +4,12 @@
 	const title = 'Base64 Encode/Decode - Tools - irufano';
 	const description = 'Encode text to Base64 or decode Base64 back to text.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import { base64State, type Base64Mode } from '#lib/state/base64.svelte.ts';
 
 	let input = $state(base64State.input);

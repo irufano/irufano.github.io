@@ -4,10 +4,10 @@
 	const title = 'Character Counter - Tools - irufano';
 	const description = 'Count characters, words, sentences, lines, and paragraphs in your text.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
 	import { characterCounterState } from '#lib/state/character-counter.svelte.ts';
 
 	let text = $state(characterCounterState.text);

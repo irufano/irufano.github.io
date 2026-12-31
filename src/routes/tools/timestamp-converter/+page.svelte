@@ -4,9 +4,9 @@
 	const title = 'Timestamp Converter - Tools - irufano';
 	const description = 'Convert Unix timestamps to dates and dates to Unix time, in any time zone.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clock from 'lucide-svelte/icons/clock';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clock from '@lucide/svelte/icons/clock';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

@@ -4,8 +4,8 @@
 	const title = 'Dice & Coin - Tools - irufano';
 	const description = 'Roll dice from d4 to d100 or flip coins, with totals and history.';
 
-	import Dice5 from 'lucide-svelte/icons/dice-5';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
+	import Dice5 from '@lucide/svelte/icons/dice-5';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import Coin from '#lib/components/Coin.svelte';
 	import Die from '#lib/components/Die.svelte';

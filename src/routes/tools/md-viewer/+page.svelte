@@ -6,14 +6,14 @@
 		'Write or paste Markdown and see it rendered live, with the same math, code highlighting, callouts, tables, and diagrams as a blog post on this site.';
 
 	import { tick } from 'svelte';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import Download from 'lucide-svelte/icons/download';
-	import Maximize2 from 'lucide-svelte/icons/maximize-2';
-	import X from 'lucide-svelte/icons/x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import Download from '@lucide/svelte/icons/download';
+	import Maximize2 from '@lucide/svelte/icons/maximize-2';
+	import X from '@lucide/svelte/icons/x';
 	import { mdViewerState, MD_EXAMPLE, type ViewMode } from '#lib/state/md-viewer.svelte.ts';
 	import { renderMarkdown } from '#lib/markdown/index.ts';
 	import { renderMermaidBlocks } from '#lib/client/mermaid.ts';

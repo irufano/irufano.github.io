@@ -4,11 +4,11 @@
 	const title = 'Text Compare - Tools - irufano';
 	const description = 'Compare two texts and see added, removed, and changed words highlighted.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';
 	import {

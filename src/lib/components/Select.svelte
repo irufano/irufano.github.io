@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import type { HTMLSelectAttributes } from 'svelte/elements';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	let {
 		value = $bindable(),

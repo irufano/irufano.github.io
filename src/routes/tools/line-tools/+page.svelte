@@ -5,9 +5,9 @@
 	const title = 'Line Tools - Tools - irufano';
 	const description = 'Sort, deduplicate, trim, wrap, split, and join lines of text.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import RotateCcw from 'lucide-svelte/icons/rotate-ccw';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

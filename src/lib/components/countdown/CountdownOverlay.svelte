@@ -6,8 +6,8 @@
 	import { tick, untrack } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { fade, scale } from 'svelte/transition';
-	import Music from 'lucide-svelte/icons/music';
-	import X from 'lucide-svelte/icons/x';
+	import Music from '@lucide/svelte/icons/music';
+	import X from '@lucide/svelte/icons/x';
 	import CountdownHighlight from './CountdownHighlight.svelte';
 	import {
 		countdown,

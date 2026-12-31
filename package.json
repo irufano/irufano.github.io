@@ -28,6 +28,7 @@
 		"vite": "^8.4.6"
 	},
 	"dependencies": {
+		"@lucide/svelte": "^1.98.0",
 		"@scure/bip39": "^2.5.0",
 		"bcryptjs": "^3.0.3",
 		"croner": "^11.2.1",
@@ -36,7 +37,6 @@
 		"gray-matter": "^4.0.3",
 		"hast-util-to-string": "^3.0.1",
 		"katex": "^0.19.6",
-		"lucide-svelte": "^1.0.1",
 		"mdast-util-to-string": "^4.0.0",
 		"pele": "^1.13.0",
 		"rehype-katex": "^7.0.1",

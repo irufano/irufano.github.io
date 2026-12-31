@@ -6,10 +6,10 @@
 	const description =
 		'Compress, resize, and convert images to JPEG, WebP, or PNG in your browser, without uploading them.';
 
-	import Upload from 'lucide-svelte/icons/upload';
-	import Download from 'lucide-svelte/icons/download';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Upload from '@lucide/svelte/icons/upload';
+	import Download from '@lucide/svelte/icons/download';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import {
 		imageCompressorState as settings,

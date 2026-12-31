@@ -9,18 +9,18 @@
 	import PickerStage from '#lib/components/picker/PickerStage.svelte';
 	import { makeCast, type Cast } from '#lib/components/picker/scene.ts';
 	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
-	import Dices from 'lucide-svelte/icons/dices';
-	import Maximize from 'lucide-svelte/icons/maximize';
-	import Minimize from 'lucide-svelte/icons/minimize';
+	import Dices from '@lucide/svelte/icons/dices';
+	import Maximize from '@lucide/svelte/icons/maximize';
+	import Minimize from '@lucide/svelte/icons/minimize';
 	import ToolButton from '#lib/components/ToolButton.svelte';
-	import Shuffle from 'lucide-svelte/icons/shuffle';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import History from 'lucide-svelte/icons/history';
-	import ListRestart from 'lucide-svelte/icons/list-restart';
+	import Shuffle from '@lucide/svelte/icons/shuffle';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import History from '@lucide/svelte/icons/history';
+	import ListRestart from '@lucide/svelte/icons/list-restart';
 	import {
 		randomPickerState,
 		saveRandomPickerState,

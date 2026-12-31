@@ -4,9 +4,9 @@
 	const title = 'UUID Generator - Tools - irufano';
 	const description = 'Generate UUID v4, UUID v7, ULID, and Nano ID, and read the time inside an id.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

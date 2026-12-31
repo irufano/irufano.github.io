@@ -4,12 +4,12 @@
 	const title = 'URL Encoder & Parser - Tools - irufano';
 	const description = 'Encode or decode URL text, or split a URL into parts and edit its query.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import CircleX from 'lucide-svelte/icons/circle-x';
-	import Plus from 'lucide-svelte/icons/plus';
-	import X from 'lucide-svelte/icons/x';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import Plus from '@lucide/svelte/icons/plus';
+	import X from '@lucide/svelte/icons/x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

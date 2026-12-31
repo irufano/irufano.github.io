@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ShieldCheck from 'lucide-svelte/icons/shield-check';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 </script>
 
 <p class="mt-6 flex items-start gap-1.5 text-xs text-fg-muted">

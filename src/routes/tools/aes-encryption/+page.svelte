@@ -5,17 +5,17 @@
 	const description =
 		'Encrypt and decrypt text with AES-GCM using a passphrase, right in your browser.';
 
-	import Lock from 'lucide-svelte/icons/lock';
-	import KeyRound from 'lucide-svelte/icons/key-round';
-	import Eye from 'lucide-svelte/icons/eye';
-	import EyeOff from 'lucide-svelte/icons/eye-off';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
-	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import ShieldCheck from 'lucide-svelte/icons/shield-check';
+	import Lock from '@lucide/svelte/icons/lock';
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import {
 		aesEncryptionState,
 		type AesMode,

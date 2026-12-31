@@ -5,9 +5,9 @@
 	const description =
 		'Find and remove zero-width characters, special spaces, smart quotes, and lookalike letters.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

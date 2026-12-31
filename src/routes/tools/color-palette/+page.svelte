@@ -5,8 +5,8 @@
 	const description =
 		'Build color harmonies and a 50-950 shade scale from one color, and copy them as CSS variables.';
 
-	import Check from 'lucide-svelte/icons/check';
-	import Shuffle from 'lucide-svelte/icons/shuffle';
+	import Check from '@lucide/svelte/icons/check';
+	import Shuffle from '@lucide/svelte/icons/shuffle';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import { colorPaletteState } from '#lib/state/color-palette.svelte.ts';

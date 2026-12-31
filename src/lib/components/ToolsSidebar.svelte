@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import LogoMark from './LogoMark.svelte';
 	import { TOOLS, groupToolsByCategory, CATEGORY_ICONS } from '#lib/tools.ts';
-	import Wrench from 'lucide-svelte/icons/wrench';
+	import Wrench from '@lucide/svelte/icons/wrench';
 	import PanelLeftClose from './PanelLeftCloseIcon.svelte';
 	import PanelLeftOpen from './PanelLeftOpenIcon.svelte';
 

@@ -5,9 +5,9 @@
 	const description =
 		'Convert colors between HEX, RGB, and HSL, with a live preview and contrast ratio.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Shuffle from 'lucide-svelte/icons/shuffle';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Shuffle from '@lucide/svelte/icons/shuffle';
 	import {
 		hexToRgb,
 		rgbToHex,

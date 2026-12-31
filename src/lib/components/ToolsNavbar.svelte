@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ThemeMenu from './ThemeMenu.svelte';
-	import Menu from 'lucide-svelte/icons/menu';
-	import Wrench from 'lucide-svelte/icons/wrench';
+	import Menu from '@lucide/svelte/icons/menu';
+	import Wrench from '@lucide/svelte/icons/wrench';
 	import { TOOLS } from '#lib/tools.ts';
 
 	let { onmenu }: { onmenu?: () => void } = $props();

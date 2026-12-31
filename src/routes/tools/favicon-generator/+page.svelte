@@ -5,9 +5,9 @@
 	const description =
 		'Generate favicon.ico, PNG icons, and the HTML tags from an image, letter, or emoji.';
 
-	import Upload from 'lucide-svelte/icons/upload';
-	import Download from 'lucide-svelte/icons/download';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Upload from '@lucide/svelte/icons/upload';
+	import Download from '@lucide/svelte/icons/download';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';

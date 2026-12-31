@@ -5,11 +5,11 @@
 	const title = 'Bcrypt Hash & Verify - Tools - irufano';
 	const description = 'Hash a password with bcrypt, or check whether a password matches a hash.';
 
-	import Lock from 'lucide-svelte/icons/lock';
-	import CircleCheck from 'lucide-svelte/icons/circle-check';
-	import CircleX from 'lucide-svelte/icons/circle-x';
-	import ShieldCheck from 'lucide-svelte/icons/shield-check';
-	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
+	import Lock from '@lucide/svelte/icons/lock';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';
 	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';

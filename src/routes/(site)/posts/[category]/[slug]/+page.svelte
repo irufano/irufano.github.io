@@ -5,10 +5,10 @@
   import { renderMermaidBlocks } from "#lib/client/mermaid.ts";
   import { scrollToHeading } from "#lib/utils/scroll.ts";
   import Toc from "#lib/components/Toc.svelte";
-  import Copy from "lucide-svelte/icons/copy";
-  import Check from "lucide-svelte/icons/check";
-  import X from "lucide-svelte/icons/x";
-  import FileText from "lucide-svelte/icons/file-text";
+  import Copy from "@lucide/svelte/icons/copy";
+  import Check from "@lucide/svelte/icons/check";
+  import X from "@lucide/svelte/icons/x";
+  import FileText from "@lucide/svelte/icons/file-text";
   import Footer from "#lib/components/Footer.svelte";
   import "#lib/styles/post-content.css";
   import Seo from "#lib/components/Seo.svelte";

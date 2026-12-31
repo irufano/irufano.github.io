@@ -4,7 +4,7 @@
 	const title = 'Aspect Ratio Calculator - Tools - irufano';
 	const description = 'Find the aspect ratio of a size and scale it to a new width or height.';
 
-	import ArrowLeftRight from 'lucide-svelte/icons/arrow-left-right';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import { aspectRatioState as ratioState } from '#lib/state/aspect-ratio.svelte.ts';

@@ -5,9 +5,9 @@
 	const title = 'TOTP Generator - Tools - irufano';
 	const description = 'Generate time-based 2FA codes from a secret or otpauth link to test a login.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
-	import CircleX from 'lucide-svelte/icons/circle-x';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import CircleX from '@lucide/svelte/icons/circle-x';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';

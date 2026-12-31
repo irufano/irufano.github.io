@@ -4,11 +4,11 @@
 	const title = 'Certificate Decoder - Tools - irufano';
 	const description = 'Read the validity, domains, issuer, and fingerprints of an X.509 certificate.';
 
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import FolderOpen from 'lucide-svelte/icons/folder-open';
-	import CircleX from 'lucide-svelte/icons/circle-x';
-	import Info from 'lucide-svelte/icons/info';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import CircleX from '@lucide/svelte/icons/circle-x';
+	import Info from '@lucide/svelte/icons/info';
 	import ToolButton from '#lib/components/ToolButton.svelte';
 	import PasteButton from '#lib/components/PasteButton.svelte';
 	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';

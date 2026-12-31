@@ -1,50 +1,50 @@
-import CaseSensitive from 'lucide-svelte/icons/case-sensitive';
-import Lock from 'lucide-svelte/icons/lock';
-import FolderTree from 'lucide-svelte/icons/folder-tree';
-import Dices from 'lucide-svelte/icons/dices';
-import CodeXml from 'lucide-svelte/icons/code-xml';
-import FileText from 'lucide-svelte/icons/file-text';
-import Presentation from 'lucide-svelte/icons/presentation';
-import PenLine from 'lucide-svelte/icons/pen-line';
-import Braces from 'lucide-svelte/icons/braces';
-import Binary from 'lucide-svelte/icons/binary';
-import KeyRound from 'lucide-svelte/icons/key-round';
-import RegexIcon from 'lucide-svelte/icons/regex';
-import Hash from 'lucide-svelte/icons/hash';
-import Palette from 'lucide-svelte/icons/palette';
-import Image from 'lucide-svelte/icons/image';
-import Table from 'lucide-svelte/icons/table';
-import Type from 'lucide-svelte/icons/type';
-import FileCode from 'lucide-svelte/icons/file-code';
-import Shield from 'lucide-svelte/icons/shield';
-import Sparkles from 'lucide-svelte/icons/sparkles';
-import FileJson from 'lucide-svelte/icons/file-json';
-import Diff from 'lucide-svelte/icons/diff';
-import CaseUpper from 'lucide-svelte/icons/case-upper';
-import ListFilter from 'lucide-svelte/icons/list-filter';
-import ScanSearch from 'lucide-svelte/icons/scan-search';
-import FileCog from 'lucide-svelte/icons/file-cog';
-import Clock from 'lucide-svelte/icons/clock';
-import CalendarClock from 'lucide-svelte/icons/calendar-clock';
-import SwatchBook from 'lucide-svelte/icons/swatch-book';
-import ImageDown from 'lucide-svelte/icons/image-down';
-import AppWindow from 'lucide-svelte/icons/app-window';
-import Proportions from 'lucide-svelte/icons/proportions';
-import Dice5 from 'lucide-svelte/icons/dice-5';
-import PenTool from 'lucide-svelte/icons/pen-tool';
-import Link from 'lucide-svelte/icons/link';
-import IdCard from 'lucide-svelte/icons/id-card';
-import Vault from 'lucide-svelte/icons/vault';
-import FileBadge from 'lucide-svelte/icons/file-badge';
-import Timer from 'lucide-svelte/icons/timer';
-import LockKeyhole from 'lucide-svelte/icons/lock-keyhole';
-import type { ComponentType, SvelteComponent } from 'svelte';
+import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
+import Lock from '@lucide/svelte/icons/lock';
+import FolderTree from '@lucide/svelte/icons/folder-tree';
+import Dices from '@lucide/svelte/icons/dices';
+import CodeXml from '@lucide/svelte/icons/code-xml';
+import FileText from '@lucide/svelte/icons/file-text';
+import Presentation from '@lucide/svelte/icons/presentation';
+import PenLine from '@lucide/svelte/icons/pen-line';
+import Braces from '@lucide/svelte/icons/braces';
+import Binary from '@lucide/svelte/icons/binary';
+import KeyRound from '@lucide/svelte/icons/key-round';
+import RegexIcon from '@lucide/svelte/icons/regex';
+import Hash from '@lucide/svelte/icons/hash';
+import Palette from '@lucide/svelte/icons/palette';
+import Image from '@lucide/svelte/icons/image';
+import Table from '@lucide/svelte/icons/table';
+import Type from '@lucide/svelte/icons/type';
+import FileCode from '@lucide/svelte/icons/file-code';
+import Shield from '@lucide/svelte/icons/shield';
+import Sparkles from '@lucide/svelte/icons/sparkles';
+import FileJson from '@lucide/svelte/icons/file-json';
+import Diff from '@lucide/svelte/icons/diff';
+import CaseUpper from '@lucide/svelte/icons/case-upper';
+import ListFilter from '@lucide/svelte/icons/list-filter';
+import ScanSearch from '@lucide/svelte/icons/scan-search';
+import FileCog from '@lucide/svelte/icons/file-cog';
+import Clock from '@lucide/svelte/icons/clock';
+import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+import SwatchBook from '@lucide/svelte/icons/swatch-book';
+import ImageDown from '@lucide/svelte/icons/image-down';
+import AppWindow from '@lucide/svelte/icons/app-window';
+import Proportions from '@lucide/svelte/icons/proportions';
+import Dice5 from '@lucide/svelte/icons/dice-5';
+import PenTool from '@lucide/svelte/icons/pen-tool';
+import Link from '@lucide/svelte/icons/link';
+import IdCard from '@lucide/svelte/icons/id-card';
+import Vault from '@lucide/svelte/icons/vault';
+import FileBadge from '@lucide/svelte/icons/file-badge';
+import Timer from '@lucide/svelte/icons/timer';
+import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
+import type { Component } from 'svelte';
 
 export const TOOL_CATEGORIES = ['Text', 'Code & Data', 'Encoding & Security', 'Design', 'Random'] as const;
 
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 
-export const CATEGORY_ICONS: Record<ToolCategory, ComponentType<SvelteComponent>> = {
+export const CATEGORY_ICONS: Record<ToolCategory, Component<{ class?: string }>> = {
 	Text: Type,
 	'Code & Data': FileCode,
 	'Encoding & Security': Shield,
@@ -58,7 +58,7 @@ export type Tool = {
 	/** For the sidebar, when the label is too long to fit on one line there. */
 	shortLabel?: string;
 	description: string;
-	icon: ComponentType<SvelteComponent>;
+	icon: Component<{ class?: string }>;
 	category: ToolCategory;
 	tags: string[];
 };

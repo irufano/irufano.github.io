@@ -4,7 +4,7 @@
 	const title = 'Password & Secret Generator - Tools - irufano';
 	const description = 'Generate random passwords, passphrases, and secrets for API keys and tokens.';
 
-	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import LocalOnlyNote from '#lib/components/LocalOnlyNote.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl.svelte';

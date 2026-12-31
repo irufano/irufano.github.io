@@ -1,12 +1,12 @@
 <!-- The countdown settings: a modal when `onclose` is given, else part of the page. -->
 <script lang="ts">
-	import Timer from 'lucide-svelte/icons/timer';
-	import Music from 'lucide-svelte/icons/music';
-	import X from 'lucide-svelte/icons/x';
+	import Timer from '@lucide/svelte/icons/timer';
+	import Music from '@lucide/svelte/icons/music';
+	import X from '@lucide/svelte/icons/x';
 	import CountdownPreview from './CountdownPreview.svelte';
 	import HighlightItemsEditor from './HighlightItemsEditor.svelte';
-	import ChevronUp from 'lucide-svelte/icons/chevron-up';
-	import ChevronDown from 'lucide-svelte/icons/chevron-down';
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import {
 		countdown,
 		saveCountdown,

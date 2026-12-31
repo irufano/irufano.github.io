@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
 	import ToolButton from './ToolButton.svelte';
 
 	let { text, label }: { text: string; label?: string } = $props();

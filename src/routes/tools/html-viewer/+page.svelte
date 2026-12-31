@@ -6,18 +6,18 @@
 		'Write or paste HTML and see a live preview instantly. Build a page from scratch, then copy, download, or open it in a new tab.';
 
 	import { tick } from 'svelte';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
-	import Wand2 from 'lucide-svelte/icons/wand-2';
-	import Download from 'lucide-svelte/icons/download';
-	import ExternalLink from 'lucide-svelte/icons/external-link';
-	import Monitor from 'lucide-svelte/icons/monitor';
-	import Tablet from 'lucide-svelte/icons/tablet';
-	import Smartphone from 'lucide-svelte/icons/smartphone';
-	import Maximize2 from 'lucide-svelte/icons/maximize-2';
-	import X from 'lucide-svelte/icons/x';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
+	import Wand2 from '@lucide/svelte/icons/wand-2';
+	import Download from '@lucide/svelte/icons/download';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Monitor from '@lucide/svelte/icons/monitor';
+	import Tablet from '@lucide/svelte/icons/tablet';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import Maximize2 from '@lucide/svelte/icons/maximize-2';
+	import X from '@lucide/svelte/icons/x';
 	import { htmlViewerState, HTML_STARTER, type ViewMode, type DeviceMode } from '#lib/state/html-viewer.svelte.ts';
 
 	const INDENT = '  ';

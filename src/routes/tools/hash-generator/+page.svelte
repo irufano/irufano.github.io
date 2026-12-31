@@ -4,10 +4,10 @@
 	const title = 'Hash Generator - Tools - irufano';
 	const description = 'Generate MD5, SHA-1, SHA-256, SHA-384, and SHA-512 hashes from text.';
 
-	import Copy from 'lucide-svelte/icons/copy';
-	import Check from 'lucide-svelte/icons/check';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import Clipboard from 'lucide-svelte/icons/clipboard';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Clipboard from '@lucide/svelte/icons/clipboard';
 	import { hashGeneratorState } from '#lib/state/hash-generator.svelte.ts';
 	import { md5 } from '#lib/utils/md5.ts';
 
